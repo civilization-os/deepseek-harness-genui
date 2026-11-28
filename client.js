@@ -53,6 +53,17 @@ window.__ModuleLoader__.load({
       autoRetryDelayMs: 1500,
     };
 
+    /** Read persisted runtime configuration safely */
+    function loadRuntimeConfig() {
+      try {
+        if (typeof localStorage !== 'undefined') {
+          const raw = localStorage.getItem(STORAGE_CONFIG_KEY);
+          if (raw) return { ...DEFAULT_CONFIG, ...JSON.parse(raw) };
+        }
+      } catch (_) {}
+      return { ...DEFAULT_CONFIG };
+    }
+
     /** English strings */
     const en = {
       panel: 'GenUI',
@@ -123,28 +134,28 @@ window.__ModuleLoader__.load({
       '[data-platform=darwin] .dgen-head{padding-top:calc(28px + var(--dsh-frame-top-clearance,0px))}',
       '.dgen-title-row{display:flex;align-items:center;gap:12px}',
       '.dgen-title{margin:0;font-size:22px;font-weight:650;letter-spacing:-.4px;color:var(--dsw-alias-label-primary)}',
-      '.dgen-version-badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-brand-primary,#3b82f6) 12%,transparent);color:var(--dsw-alias-brand-primary,#3b82f6);border:1px solid color-mix(in srgb,var(--dsw-alias-brand-primary,#3b82f6) 35%,var(--dsw-alias-border-l4))}',
+      '.dgen-version-badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 14%,transparent);color:var(--dsw-alias-state-business-primary,#3b82f6);border:1px solid color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 35%,var(--dsw-alias-border-l4))}',
       '.dgen-intro{margin:0;font-size:13px;line-height:1.55;color:var(--dsw-alias-label-secondary)}',
 
       /* Top Primary Tabs */
       '.dgen-tabs{box-sizing:border-box;display:flex;align-items:center;gap:8px;margin-top:20px;border-bottom:1px solid var(--dsw-alias-border-l4)}',
       '.dgen-tab{position:relative;display:inline-flex;align-items:center;gap:8px;padding:8px 16px 11px;background:transparent;border:none;font-size:14px;font-weight:500;color:var(--dsw-alias-label-secondary);cursor:pointer;transition:color .16s ease}',
       '.dgen-tab:hover{color:var(--dsw-alias-label-primary)}',
-      '.dgen-tab.dgen-tab-active{color:var(--dsw-alias-brand-primary,#3b82f6);font-weight:650}',
-      '.dgen-tab.dgen-tab-active::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--dsw-alias-brand-primary,#3b82f6);border-radius:2px 2px 0 0}',
+      '.dgen-tab.dgen-tab-active{color:var(--dsw-alias-state-business-primary,#3b82f6);font-weight:650}',
+      '.dgen-tab.dgen-tab-active::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--dsw-alias-state-business-primary,#3b82f6);border-radius:2px 2px 0 0}',
 
       /* Category Subtabs (DSH Standard Filter Pattern) */
-      '.dgen-subtabs{display:flex;padding:3px;border:1px solid var(--dsw-alias-border-l4);border-radius:10px;background:var(--dsw-alias-bg-layer-1);overflow-x:auto;gap:2px;margin-bottom:12px}',
+      '.dgen-subtabs{display:flex;flex-wrap:wrap;padding:4px;border:1px solid var(--dsw-alias-border-l4);border-radius:10px;background:var(--dsw-alias-bg-layer-1);gap:4px;margin-bottom:12px}',
       '.dgen-subtab{padding:6px 14px;border:0;background:transparent;border-radius:8px;color:var(--dsw-alias-label-secondary);font-size:12px;font-weight:500;cursor:pointer;transition:all .16s ease;white-space:nowrap}',
       '.dgen-subtab:hover{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2)}',
       '.dgen-subtab.active{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-weight:600;box-shadow:0 1px 4px color-mix(in srgb,var(--dsw-alias-label-primary) 9%,transparent)}',
 
       /* Preset Chips */
-      '.dgen-preset-bar{display:flex;align-items:center;gap:8px;overflow-x:auto;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--dsw-alias-border-l4)}',
+      '.dgen-preset-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--dsw-alias-border-l4)}',
       '.dgen-preset-chip{flex-shrink:0;padding:5px 12px;border:1px solid var(--dsw-alias-border-l4);border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-size:12px;font-weight:500;cursor:pointer;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,color .16s ease}',
-      '.dgen-preset-chip:hover{border-color:color-mix(in srgb,var(--dsw-alias-brand-primary,#3b82f6) 42%,var(--dsw-alias-border-l4));color:var(--dsw-alias-label-primary);transform:translateY(-1px)}',
+      '.dgen-preset-chip:hover{border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 42%,var(--dsw-alias-border-l4));color:var(--dsw-alias-label-primary);transform:translateY(-1px)}',
       '.dgen-preset-chip:active{transform:scale(.97)}',
-      '.dgen-preset-chip.active{border-color:var(--dsw-alias-brand-primary,#3b82f6);background:color-mix(in srgb,var(--dsw-alias-brand-primary,#3b82f6) 12%,transparent);color:var(--dsw-alias-brand-primary,#3b82f6);font-weight:600}',
+      '.dgen-preset-chip.active{border-color:var(--dsw-alias-state-business-primary,#3b82f6);background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 14%,transparent);color:var(--dsw-alias-state-business-primary,#3b82f6);font-weight:600}',
 
       /* Content & Split Grid */
       '.dgen-content{box-sizing:border-box;width:100%;margin-top:20px}',
@@ -152,12 +163,13 @@ window.__ModuleLoader__.load({
       '@media(max-width:960px){.dgen-preview-grid{grid-template-columns:1fr}}',
 
       /* Panels (Standard DSH card: border-l4 + bg-layer-2) */
-      '.dgen-panel{box-sizing:border-box;border:1px solid var(--dsw-alias-border-l4);border-radius:14px;background:var(--dsw-alias-bg-layer-2);overflow:hidden;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}',
+      '.dgen-panel{box-sizing:border-box;border:1px solid var(--dsw-alias-border-l4);border-radius:14px;background:var(--dsw-alias-bg-layer-2);overflow:hidden;min-width:0;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}',
       '.dgen-panel-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 55%,transparent);border-bottom:1px solid var(--dsw-alias-border-l4)}',
+      '.dgen-panel-actions{display:flex;align-items:center;gap:6px}',
       '.dgen-panel-title{font-size:13px;font-weight:650;display:flex;align-items:center;gap:8px;color:var(--dsw-alias-label-primary)}',
       '.dgen-live-dot{width:7px;height:7px;border-radius:50%;background:#38a169;box-shadow:0 0 0 3px color-mix(in srgb,#38a169 18%,transparent)}',
       '.dgen-btn-xs{padding:5px 10px;border:1px solid var(--dsw-alias-border-l4);border-radius:7px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font-size:11px;font-weight:500;cursor:pointer;transition:all .16s ease}',
-      '.dgen-btn-xs:hover{border-color:color-mix(in srgb,var(--dsw-alias-brand-primary,#3b82f6) 42%,var(--dsw-alias-border-l4));color:var(--dsw-alias-label-primary)}',
+      '.dgen-btn-xs:hover{border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 42%,var(--dsw-alias-border-l4));color:var(--dsw-alias-label-primary)}',
       '.dgen-btn-xs:active{transform:scale(.97)}',
 
       /* Editor Input & Validation (Using bg-layer-1) */
@@ -179,11 +191,11 @@ window.__ModuleLoader__.load({
       /* KPI Metrics & Tiles */
       '.dgen-metric-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;width:100%}',
       '.dgen-metric-tile{box-sizing:border-box;background:var(--dsw-alias-bg-layer-1);border:1px solid color-mix(in srgb,var(--dsw-alias-border-l4) 75%,transparent);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;transition:border-color .15s ease}',
-      '.dgen-metric-tile:hover{border-color:color-mix(in srgb,var(--dsw-alias-brand-primary,#3b82f6) 40%,var(--dsw-alias-border-l4))}',
-      '.dgen-metric-box{display:flex;align-items:baseline;gap:6px;margin-top:2px}',
-      '.dgen-metric-val{font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}',
+      '.dgen-metric-tile:hover{border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 40%,var(--dsw-alias-border-l4))}',
+      '.dgen-metric-box{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;margin-top:2px}',
+      '.dgen-metric-val{font-size:21px;font-weight:700;letter-spacing:-.02em;line-height:1.2;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}',
       '.dgen-metric-unit{font-size:12px;color:var(--dsw-alias-label-secondary)}',
-      '.dgen-metric-change{font-size:11px;font-weight:650;padding:2px 7px;border-radius:999px}',
+      '.dgen-metric-change{font-size:11px;font-weight:650;padding:2px 7px;border-radius:999px;white-space:nowrap;flex-shrink:0}',
       '.dgen-metric-up{color:#38a169;background:color-mix(in srgb,#38a169 12%,transparent);border:1px solid color-mix(in srgb,#38a169 25%,transparent)}',
       '.dgen-metric-down{color:#e53e3e;background:color-mix(in srgb,#e53e3e 12%,transparent);border:1px solid color-mix(in srgb,#e53e3e 25%,transparent)}',
 
@@ -217,7 +229,7 @@ window.__ModuleLoader__.load({
 '.dgen-table-footer{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-top:1px solid var(--dsw-alias-border-l4);background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 50%,transparent);font-size:11px;color:var(--dsw-alias-label-secondary)}',
 '.dgen-form-error{color:var(--dsw-alias-status-danger,#ef4444);font-size:11px;margin-top:2px;display:flex;align-items:center;gap:4px}',
 '.dgen-task-duration{font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;background:color-mix(in srgb,var(--dsw-alias-label-secondary) 12%,transparent);color:var(--dsw-alias-label-secondary);font-family:ui-monospace,monospace}',
-'.dgen-code-inline{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em;padding:1px 5px;border-radius:4px;background:color-mix(in srgb,var(--dsw-alias-brand-primary,#3b82f6) 10%,transparent);color:var(--dsw-alias-brand-primary,#3b82f6);border:1px solid color-mix(in srgb,var(--dsw-alias-brand-primary,#3b82f6) 20%,transparent)}',
+'.dgen-code-inline{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em;padding:1px 5px;border-radius:4px;background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 10%,transparent);color:var(--dsw-alias-state-business-primary,#3b82f6);border:1px solid color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 20%,transparent)}',
       '.dgen-table th:hover{color:var(--dsw-alias-label-primary)}',
       '.dgen-table td{padding:10px 14px;border-bottom:1px solid var(--dsw-alias-border-l4);color:var(--dsw-alias-label-primary)}',
       '.dgen-table tr:last-child td{border-bottom:none}',
@@ -228,34 +240,34 @@ window.__ModuleLoader__.load({
       '.dgen-form-group{display:flex;flex-direction:column;gap:6px}',
       '.dgen-form-label{font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary)}',
       '.dgen-form-input{box-sizing:border-box;width:100%;padding:8px 10px;border:1px solid var(--dsw-alias-border-l4);border-radius:8px;outline:0;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;transition:border-color .16s ease,box-shadow .16s ease}',
-      '.dgen-form-input:focus{border-color:var(--dsw-alias-brand-primary,#3b82f6);box-shadow:0 0 0 3px color-mix(in srgb,var(--dsw-alias-brand-primary,#3b82f6) 13%,transparent)}',
+      '.dgen-form-input:focus{border-color:var(--dsw-alias-state-business-primary,#3b82f6);box-shadow:0 0 0 3px color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 13%,transparent)}',
 
       /* Tasks */
       '.dgen-task-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l4);transition:transform .16s ease,border-color .16s ease}',
-      '.dgen-task-item:hover{transform:translateX(2px);border-color:color-mix(in srgb,var(--dsw-alias-brand-primary,#3b82f6) 42%,var(--dsw-alias-border-l4))}',
+      '.dgen-task-item:hover{transform:translateX(2px);border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 42%,var(--dsw-alias-border-l4))}',
       '.dgen-task-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}',
       '.dgen-task-completed{background:#38a169;box-shadow:0 0 0 3px color-mix(in srgb,#38a169 18%,transparent)}',
-      '.dgen-task-running{background:var(--dsw-alias-brand-primary,#3b82f6);box-shadow:0 0 0 3px color-mix(in srgb,var(--dsw-alias-brand-primary,#3b82f6) 22%,transparent);animation:dgenBreathing 1.8s infinite ease-in-out}',
+      '.dgen-task-running{background:var(--dsw-alias-state-business-primary,#3b82f6);box-shadow:0 0 0 3px color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 22%,transparent);animation:dgenBreathing 1.8s infinite ease-in-out}',
       '.dgen-task-pending{background:#858585}',
       '.dgen-task-failed{background:#e53e3e}',
 
       /* Comparisons */
       '.dgen-compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:8px}',
       '.dgen-compare-col{background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l4);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;position:relative;transition:all .16s ease}',
-      '.dgen-compare-col:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--dsw-alias-brand-primary,#3b82f6) 42%,var(--dsw-alias-border-l4))}',
-      '.dgen-compare-recom{border-color:var(--dsw-alias-brand-primary,#3b82f6);background:color-mix(in srgb,var(--dsw-alias-brand-primary,#3b82f6) 6%,transparent)}',
-      '.dgen-badge-recom{position:absolute;top:-9px;right:10px;background:var(--dsw-alias-brand-primary,#3b82f6);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px}',
+      '.dgen-compare-col:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 42%,var(--dsw-alias-border-l4))}',
+      '.dgen-compare-recom{border-color:var(--dsw-alias-state-business-primary,#3b82f6);background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 8%,transparent)}',
+      '.dgen-badge-recom{position:absolute;top:-9px;right:10px;background:var(--dsw-alias-button-primary-fill,#2563eb);color:var(--dsw-alias-label-primary-foreground,#fff);font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,0.2)}',
 
       /* ER & Sequence */
       '.dgen-er-table{border:1px solid var(--dsw-alias-border-l4);border-radius:8px;background:var(--dsw-alias-bg-layer-2);overflow:hidden;min-width:180px}',
-      '.dgen-er-head{background:color-mix(in srgb,var(--dsw-alias-brand-primary,#3b82f6) 12%,transparent);color:var(--dsw-alias-brand-primary,#3b82f6);padding:7px 12px;font-size:12px;font-weight:700;border-bottom:1px solid var(--dsw-alias-border-l4)}',
+      '.dgen-er-head{background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 14%,transparent);color:var(--dsw-alias-state-business-primary,#3b82f6);padding:7px 12px;font-size:12px;font-weight:700;border-bottom:1px solid var(--dsw-alias-border-l4)}',
       '.dgen-er-row{display:flex;justify-content:space-between;padding:6px 12px;font-size:11px;border-bottom:1px solid color-mix(in srgb,var(--dsw-alias-border-l4) 50%,transparent)}',
       '.dgen-seq-box{display:flex;flex-direction:column;gap:14px;padding:12px 0}',
       '.dgen-seq-actors{display:flex;justify-content:space-around;padding-bottom:10px;border-bottom:1px dashed var(--dsw-alias-border-l4)}',
       '.dgen-seq-actor{padding:5px 12px;border-radius:6px;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l4);font-size:12px;font-weight:600}',
       '.dgen-seq-msg{display:flex;align-items:center;justify-content:center;position:relative;padding:6px 0;font-size:11px;color:var(--dsw-alias-label-secondary)}',
-      '.dgen-seq-arrow{height:1.5px;background:var(--dsw-alias-brand-primary,#3b82f6);width:70%;position:relative}',
-      '.dgen-seq-arrow::after{content:"▶";position:absolute;right:-5px;top:-5px;font-size:9px;color:var(--dsw-alias-brand-primary,#3b82f6)}',
+      '.dgen-seq-arrow{height:1.5px;background:var(--dsw-alias-state-business-primary,#3b82f6);width:70%;position:relative}',
+      '.dgen-seq-arrow::after{content:"▶";position:absolute;right:-5px;top:-5px;font-size:9px;color:var(--dsw-alias-state-business-primary,#3b82f6)}',
 
       /* Event Console */
       '.dgen-console-box{margin-top:18px;border:1px solid var(--dsw-alias-border-l4);border-radius:14px;background:var(--dsw-alias-bg-layer-2);overflow:hidden}',
@@ -264,31 +276,44 @@ window.__ModuleLoader__.load({
       '.dgen-event-time{color:var(--dsw-alias-label-tertiary);flex-shrink:0}',
       '.dgen-event-cat{padding:2px 7px;border-radius:999px;font-size:10px;font-weight:600;text-transform:uppercase;border:1px solid var(--dsw-alias-border-l4)}',
       '.dgen-event-cat-local{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary)}',
-      '.dgen-event-cat-action{background:color-mix(in srgb,var(--dsw-alias-brand-primary,#3b82f6) 12%,transparent);color:var(--dsw-alias-brand-primary,#3b82f6);border-color:color-mix(in srgb,var(--dsw-alias-brand-primary,#3b82f6) 30%,var(--dsw-alias-border-l4))}',
+      '.dgen-event-cat-action{background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 14%,transparent);color:var(--dsw-alias-state-business-primary,#3b82f6);border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 30%,var(--dsw-alias-border-l4))}',
       '.dgen-event-cat-agent{background:color-mix(in srgb,#8b5cf6 12%,transparent);color:#8b5cf6;border-color:color-mix(in srgb,#8b5cf6 30%,var(--dsw-alias-border-l4))}',
       '.dgen-event-id{color:var(--dsw-alias-label-primary);font-weight:600}',
       '.dgen-event-payload{color:var(--dsw-alias-label-secondary);word-break:break-all}',
 
       /* Common Elements */
-      '.dgen-btn-primary{border:1px solid var(--dsw-alias-brand-primary,#3b82f6);background:var(--dsw-alias-brand-primary,#3b82f6);color:#fff;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;transition:opacity .16s ease,transform .16s ease}',
+      '.dgen-btn-primary{border:1px solid var(--dsw-alias-button-primary-fill,#2563eb);background:var(--dsw-alias-button-primary-fill,#2563eb);color:var(--dsw-alias-label-primary-foreground,#fff);border-radius:8px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;transition:opacity .16s ease,transform .16s ease}',
       '.dgen-btn-primary:hover{opacity:.9;transform:translateY(-1px)}',
       '.dgen-btn-primary:active{transform:scale(.97)}',
       '.dgen-btn-secondary{padding:7px 14px;border:1px solid var(--dsw-alias-border-l4);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:inherit;font-size:12px;cursor:pointer;transition:all .16s ease}',
-      '.dgen-btn-secondary:hover{border-color:color-mix(in srgb,var(--dsw-alias-brand-primary,#3b82f6) 42%,var(--dsw-alias-border-l4))}',
+      '.dgen-btn-secondary:hover{border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 42%,var(--dsw-alias-border-l4))}',
       '.dgen-toast{padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;background:color-mix(in srgb,#38a169 12%,transparent);color:#38a169;border:1px solid color-mix(in srgb,#38a169 35%,transparent)}',
-      '.dgen-callout{padding:12px 14px;border-radius:8px;border-left:3px solid var(--dsw-alias-brand-primary,#3b82f6);background:color-mix(in srgb,var(--dsw-alias-brand-primary,#3b82f6) 8%,transparent);font-size:12px;line-height:1.55;color:var(--dsw-alias-label-primary)}',
+      '.dgen-callout{padding:12px 14px;border-radius:8px;border-left:3px solid var(--dsw-alias-state-business-primary,#3b82f6);background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 10%,transparent);font-size:12px;line-height:1.55;color:var(--dsw-alias-label-primary)}',
+      '.dgen-callout-success{border-left-color:var(--dsw-alias-state-success-primary,#22c55e);background:color-mix(in srgb,var(--dsw-alias-state-success-primary,#22c55e) 10%,transparent)}',
+      '.dgen-callout-warning{border-left-color:var(--dsw-alias-state-warn-primary,#f59e0b);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary,#f59e0b) 10%,transparent)}',
+      '.dgen-callout-danger{border-left-color:var(--dsw-alias-state-error-primary,#f25a5a);background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#f25a5a) 10%,transparent)}',
       '.dgen-fallback-box{padding:12px 14px;border-radius:8px;border:1px dashed #d69e2e;background:color-mix(in srgb,#d69e2e 8%,transparent);color:var(--dsw-alias-label-primary);font-size:12px}',
-      '.dgen-approval-box{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,#d69e2e 10%,transparent);border:1px solid color-mix(in srgb,#d69e2e 30%,var(--dsw-alias-border-l4))}',
+      '.dgen-approval-card,.dgen-timeline-card,.dgen-checklist-card{box-sizing:border-box;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l4);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}',
+      '.dgen-approval-cmd{padding:9px 12px;border-radius:8px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l4);font-family:ui-monospace,SFMono-Regular,Consolas,Monaco,monospace;font-size:12px;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}',
+      '.dgen-approval-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed var(--dsw-alias-border-l4)}',
+      '.dgen-timeline-list{display:flex;flex-direction:column;gap:0;padding-left:6px}',
+      '.dgen-timeline-item{position:relative;display:flex;gap:12px;padding-bottom:14px}',
+      '.dgen-timeline-item:last-child{padding-bottom:0}',
+      '.dgen-timeline-item::before{content:"";position:absolute;left:4px;top:14px;bottom:0;width:1.5px;background:var(--dsw-alias-border-l4)}',
+      '.dgen-timeline-item:last-child::before{display:none}',
+      '.dgen-timeline-dot{width:9px;height:9px;border-radius:50%;margin-top:4px;flex-shrink:0;z-index:1;background:var(--dsw-alias-label-tertiary,#858585)}',
+      '.dgen-checklist-item{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border-radius:8px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l4);cursor:pointer;transition:border-color .15s ease}',
+      '.dgen-checklist-item:hover{border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 42%,var(--dsw-alias-border-l4))}',
 
       /* Form controls for settings */
-      '.dgen-switch{position:relative;display:inline-block;width:38px;height:22px;cursor:pointer}',
+      '.dgen-switch{position:relative;display:inline-block;width:38px;height:22px;flex-shrink:0;cursor:pointer}',
       '.dgen-switch input{opacity:0;width:0;height:0}',
-      '.dgen-slider{position:absolute;cursor:pointer;inset:0;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l4);border-radius:22px;transition:.2s}',
-      '.dgen-slider:before{position:absolute;content:"";height:16px;width:16px;left:2px;bottom:2px;background:var(--dsw-alias-label-secondary);border-radius:50%;transition:.2s}',
-      'input:checked + .dgen-slider{background:var(--dsw-alias-brand-primary,#3b82f6);border-color:var(--dsw-alias-brand-primary,#3b82f6)}',
-      'input:checked + .dgen-slider:before{transform:translateX(16px);background:#fff}',
+      '.dgen-slider{position:absolute;cursor:pointer;inset:0;background:var(--dsw-alias-border-l2,var(--dsw-alias-bg-layer-1));border:1px solid var(--dsw-alias-border-l4);border-radius:22px;transition:.2s}',
+      '.dgen-slider:before{position:absolute;content:"";height:16px;width:16px;left:2px;bottom:2px;background:var(--dsw-alias-switch-thumb,#fff);border-radius:50%;box-shadow:0 1px 2px rgba(0,0,0,0.22);transition:.2s}',
+      '.dgen-switch input:checked + .dgen-slider{background:var(--dsw-alias-state-business-primary,#4176e6);border-color:var(--dsw-alias-state-business-primary,#4176e6)}',
+      '.dgen-switch input:checked + .dgen-slider:before{transform:translateX(16px);background:#fff}',
       '.dgen-input-num{width:88px;padding:6px 10px;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l4);border-radius:6px;color:inherit;font-size:13px;outline:none}',
-      '.dgen-input-num:focus{border-color:var(--dsw-alias-brand-primary,#3b82f6)}',
+      '.dgen-input-num:focus{border-color:var(--dsw-alias-state-business-primary,#3b82f6)}',
 
       /* Animations */
       '@keyframes dgenReveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}',
@@ -300,7 +325,7 @@ window.__ModuleLoader__.load({
       '.dgen-heatmap-hcell{font-size:10px;color:var(--dsw-alias-label-tertiary);text-align:center;font-family:ui-monospace,monospace}',
       '.dgen-heatmap-ylabel{font-size:11px;font-weight:600;color:var(--dsw-alias-label-secondary);text-align:right;padding-right:8px}',
       '.dgen-heatmap-cell{aspect-ratio:1;border-radius:5px;border:1px solid color-mix(in srgb,var(--dsw-alias-border-l4) 80%,transparent);cursor:pointer;transition:transform .12s ease,box-shadow .12s ease;position:relative}',
-      '.dgen-heatmap-cell:hover{transform:scale(1.18);z-index:3;box-shadow:0 4px 12px rgba(0,0,0,0.15);border-color:var(--dsw-alias-brand-primary,#3b82f6)}',
+      '.dgen-heatmap-cell:hover{transform:scale(1.18);z-index:3;box-shadow:0 4px 12px rgba(0,0,0,0.15);border-color:var(--dsw-alias-state-business-primary,#3b82f6)}',
       '.dgen-heatmap-legend{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:10px;border-top:1px dashed var(--dsw-alias-border-l4);font-size:11px;color:var(--dsw-alias-label-secondary);flex-wrap:wrap;gap:8px}',
       '.dgen-heatmap-ramp{display:flex;align-items:center;gap:4px}',
       '.dgen-heatmap-swatch{width:14px;height:14px;border-radius:3px;border:1px solid color-mix(in srgb,var(--dsw-alias-border-l4) 80%,transparent)}',
@@ -309,7 +334,7 @@ window.__ModuleLoader__.load({
       '.dgen-mermaid-output{width:100%;display:flex;justify-content:center;overflow-x:auto;padding:8px 0}',
       '.dgen-mermaid-output svg{max-width:100%;height:auto;display:block;margin:0 auto}',
       '.dgen-diagram-loading{display:flex;align-items:center;justify-content:center;gap:8px;padding:32px 0;font-size:12px;color:var(--dsw-alias-label-secondary)}',
-      '.dgen-spinner{width:16px;height:16px;border:2px solid color-mix(in srgb,var(--dsw-alias-brand-primary,#3b82f6) 25%,transparent);border-top-color:var(--dsw-alias-brand-primary,#3b82f6);border-radius:50%;animation:dgenSpin .8s linear infinite}',
+      '.dgen-spinner{width:16px;height:16px;border:2px solid color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 25%,transparent);border-top-color:var(--dsw-alias-state-business-primary,#3b82f6);border-radius:50%;animation:dgenSpin .8s linear infinite}',
       '@keyframes dgenSpin{to{transform:rotate(360deg)}}',
 
       /* React Flow & Topology Architecture Canvas */
@@ -347,11 +372,11 @@ window.__ModuleLoader__.load({
       '.dgen-image-lightbox img{max-width:90vw;max-height:90vh;border-radius:8px;box-shadow:0 16px 48px rgba(0,0,0,0.5);object-fit:contain}',
       '.dgen-gallery-thumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:4px}',
       '.dgen-gallery-thumb{width:64px;height:48px;border-radius:4px;border:2px solid var(--dsw-alias-border-l4);overflow:hidden;cursor:pointer;flex-shrink:0;opacity:0.65;transition:all 0.2s}',
-      '.dgen-gallery-thumb.active{border-color:var(--dsw-alias-brand-primary,#3b82f6);opacity:1;box-shadow:0 0 0 1px var(--dsw-alias-brand-primary,#3b82f6)}',
+      '.dgen-gallery-thumb.active{border-color:var(--dsw-alias-state-business-primary,#3b82f6);opacity:1;box-shadow:0 0 0 1px var(--dsw-alias-state-business-primary,#3b82f6)}',
       '.dgen-gallery-thumb img{width:100%;height:100%;object-fit:cover}',
       '.dgen-audio-box{display:flex;align-items:center;gap:12px;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l4);border-radius:8px;padding:10px 14px}',
       '.dgen-audio-wave{display:flex;align-items:center;gap:3px;height:24px}',
-      '.dgen-audio-bar{width:3px;background:var(--dsw-alias-brand-primary,#3b82f6);border-radius:2px;animation:dgenAudioPulse 1.2s ease-in-out infinite alternate}',
+      '.dgen-audio-bar{width:3px;background:var(--dsw-alias-state-business-primary,#3b82f6);border-radius:2px;animation:dgenAudioPulse 1.2s ease-in-out infinite alternate}',
       '@keyframes dgenAudioPulse{0%{height:4px}100%{height:20px}}',
       '.dgen-video-wrap{width:100%;border-radius:8px;overflow:hidden;background:#000;position:relative}',
       '.dgen-diff-box{border:1px solid var(--dsw-alias-border-l4);border-radius:8px;overflow:hidden;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:11px;background:var(--dsw-alias-bg-layer-1)}',
@@ -363,7 +388,7 @@ window.__ModuleLoader__.load({
       '.dgen-diff-same{color:var(--dsw-alias-label-primary)}',
       '.dgen-tree-box{padding:8px 12px;font-family:inherit;font-size:12px;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l4);border-radius:6px}',
       '.dgen-tree-node{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:4px;cursor:pointer;user-select:none}',
-      '.dgen-tree-node:hover{background:color-mix(in srgb,var(--dsw-alias-brand-primary,#3b82f6) 8%,transparent)}',
+      '.dgen-tree-node:hover{background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 8%,transparent)}',
       '.dgen-terminal-box{background:#0d1117;border:1px solid #30363d;border-radius:8px;overflow:hidden;color:#c9d1d9;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:11px}',
       '.dgen-terminal-head{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;background:#161b22;border-bottom:1px solid #30363d}',
       '.dgen-terminal-dots{display:flex;gap:6px}',
@@ -372,12 +397,12 @@ window.__ModuleLoader__.load({
       '.dgen-terminal-line{margin-bottom:4px;line-height:1.6}',
       '.dgen-accordion-item{border:1px solid var(--dsw-alias-border-l4);border-radius:6px;margin-bottom:8px;overflow:hidden;background:var(--dsw-alias-bg-layer-1)}',
       '.dgen-accordion-head{padding:10px 14px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-weight:500;user-select:none}',
-      '.dgen-accordion-head:hover{background:color-mix(in srgb,var(--dsw-alias-brand-primary,#3b82f6) 6%,transparent)}',
+      '.dgen-accordion-head:hover{background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 6%,transparent)}',
       '.dgen-accordion-body{padding:12px 14px;border-top:1px solid var(--dsw-alias-border-l4);background:var(--dsw-alias-bg-layer-2);font-size:12px}',
       '.dgen-ctrl-input{width:100%;padding:6px 10px;border-radius:6px;border:1px solid var(--dsw-alias-border-l4);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:12px;outline:none;box-sizing:border-box}',
-      '.dgen-ctrl-input:focus{border-color:var(--dsw-alias-brand-primary,#3b82f6)}',
+      '.dgen-ctrl-input:focus{border-color:var(--dsw-alias-state-business-primary,#3b82f6)}',
       '.dgen-ctrl-select{padding:6px 10px;border-radius:6px;border:1px solid var(--dsw-alias-border-l4);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:12px;outline:none;cursor:pointer}',
-      '.dgen-range-input{width:100%;height:6px;background:var(--dsw-alias-border-l4,#e2e8f0);border-radius:999px;outline:none;cursor:pointer;accent-color:var(--dsw-alias-brand-primary,#3b82f6);margin:6px 0}',
+      '.dgen-range-input{width:100%;height:6px;background:var(--dsw-alias-border-l4,#e2e8f0);border-radius:999px;outline:none;cursor:pointer;accent-color:var(--dsw-alias-state-business-primary,#3b82f6);margin:6px 0}',
 
       /* --- Chat In-Place Direct Rendering Styles (Single Unified Card Container) --- */
       '.dgen-chat-block-mount{margin:10px 0;width:100%;box-sizing:border-box}',
@@ -388,9 +413,9 @@ window.__ModuleLoader__.load({
       /* --- High-Fidelity Skeleton Screen Animations --- */
       '@keyframes dgen-skeleton-shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}',
       '@keyframes dgen-pulse-dot{0%,100%{opacity:.4;transform:scale(.9)}50%{opacity:1;transform:scale(1.2)}}',
-      '.dgen-skeleton-card{background:var(--dsw-alias-bg-layer-2,#ffffff);border:1px dashed color-mix(in srgb,var(--dsw-alias-brand-primary,#3b82f6) 38%,var(--dsw-alias-border-l3,#cbd5e1))!important;box-shadow:0 4px 16px rgba(59,130,246,0.06)!important}',
-      '.dgen-skeleton-box{background:linear-gradient(90deg,color-mix(in srgb,var(--dsw-alias-bg-layer-1,#f1f5f9) 92%,var(--dsw-alias-border-l3,#cbd5e1)) 25%,color-mix(in srgb,var(--dsw-alias-brand-primary,#3b82f6) 12%,var(--dsw-alias-bg-layer-2,#ffffff)) 45%,color-mix(in srgb,var(--dsw-alias-bg-layer-1,#f1f5f9) 92%,var(--dsw-alias-border-l3,#cbd5e1)) 65%);background-size:200% 100%;animation:dgen-skeleton-shimmer 1.8s ease-in-out infinite;border-radius:var(--dsw-radius-sm,4px)}',
-      '.dgen-skeleton-dot{width:8px;height:8px;border-radius:50%;background:var(--dsw-alias-brand-primary,#3b82f6);box-shadow:0 0 8px var(--dsw-alias-brand-primary,#3b82f6);animation:dgen-pulse-dot 1.2s ease-in-out infinite;flex-shrink:0}',
+      '.dgen-skeleton-card{background:var(--dsw-alias-bg-layer-2,#ffffff);border:1px dashed color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 38%,var(--dsw-alias-border-l3,#cbd5e1))!important;box-shadow:0 4px 16px rgba(59,130,246,0.06)!important}',
+      '.dgen-skeleton-box{background:linear-gradient(90deg,color-mix(in srgb,var(--dsw-alias-bg-layer-1,#f1f5f9) 92%,var(--dsw-alias-border-l3,#cbd5e1)) 25%,color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 12%,var(--dsw-alias-bg-layer-2,#ffffff)) 45%,color-mix(in srgb,var(--dsw-alias-bg-layer-1,#f1f5f9) 92%,var(--dsw-alias-border-l3,#cbd5e1)) 65%);background-size:200% 100%;animation:dgen-skeleton-shimmer 1.8s ease-in-out infinite;border-radius:var(--dsw-radius-sm,4px)}',
+      '.dgen-skeleton-dot{width:8px;height:8px;border-radius:50%;background:var(--dsw-alias-state-business-primary,#3b82f6);box-shadow:0 0 8px var(--dsw-alias-state-business-primary,#3b82f6);animation:dgen-pulse-dot 1.2s ease-in-out infinite;flex-shrink:0}',
 
       /* --- Model Input Validation & Bounded Retry Card Styles --- */
       '.dgen-chat-retry-wrap{margin:10px 0;width:100%;box-sizing:border-box;background:var(--dsw-alias-bg-layer-2,#ffffff);border:1px solid color-mix(in srgb,#f59e0b 45%,var(--dsw-alias-border-l4,#e2e8f0));border-radius:12px;padding:16px 18px;box-shadow:0 2px 8px rgba(245,158,11,0.08)}',
@@ -404,10 +429,10 @@ window.__ModuleLoader__.load({
       '.dgen-retry-error-text{font-weight:600;color:#dc2626;margin-bottom:4px}',
       '.dgen-retry-error-meta{color:var(--dsw-alias-label-secondary,#64748b);font-size:11px}',
       '.dgen-retry-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}',
-      '.dgen-retry-btn-primary{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:6px;background:var(--dsw-alias-brand-primary,#3b82f6);color:#ffffff;border:none;font-size:12px;font-weight:550;cursor:pointer;transition:opacity .15s ease,transform .1s ease}',
+      '.dgen-retry-btn-primary{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:6px;background:var(--dsw-alias-button-primary-fill,#2563eb);color:var(--dsw-alias-label-primary-foreground,#ffffff);border:none;font-size:12px;font-weight:600;cursor:pointer;transition:opacity .15s ease,transform .1s ease}',
       '.dgen-retry-btn-primary:hover{opacity:0.92;transform:translateY(-1px)}',
       '.dgen-retry-btn-secondary{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:6px;background:var(--dsw-alias-bg-layer-1,#f1f5f9);color:var(--dsw-alias-label-primary,#0f172a);border:1px solid var(--dsw-alias-border-l4,#cbd5e1);font-size:12px;cursor:pointer;transition:background .15s ease}',
-      '.dgen-retry-btn-secondary:hover{background:color-mix(in srgb,var(--dsw-alias-brand-primary,#3b82f6) 10%,var(--dsw-alias-bg-layer-1,#f1f5f9))}',
+      '.dgen-retry-btn-secondary:hover{background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 10%,var(--dsw-alias-bg-layer-1,#f1f5f9))}',
       '.dgen-retry-status-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dsw-alias-label-secondary,#64748b);margin-bottom:10px}',
       '.dgen-retry-progress-bar{width:100%;height:3px;background:color-mix(in srgb,#f59e0b 20%,transparent);border-radius:999px;overflow:hidden;margin-bottom:12px}',
       '.dgen-retry-progress-inner{height:100%;background:#f59e0b;transition:width 1s linear}',
@@ -415,10 +440,23 @@ window.__ModuleLoader__.load({
 
     ].join('');
 
+    /** Escape XML special characters for safe SVG string interpolation */
+    function escapeXml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
     /**
      * Pure Offline Vector SVG Generator for Air-Gap Environments
      */
     function getOfflineDemoImage(title, subtitle, accent = '#3b82f6') {
+      const safeTitle = escapeXml(title);
+      const safeSubtitle = escapeXml(subtitle);
+      const safeAccent = /^#[0-9a-fA-F]{3,8}$/.test(String(accent || '')) ? accent : '#3b82f6';
       const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">' +
         '<defs>' +
           '<linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">' +
@@ -426,7 +464,7 @@ window.__ModuleLoader__.load({
             '<stop offset="100%" stop-color="#1e293b"/>' +
           '</linearGradient>' +
           '<linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">' +
-            '<stop offset="0%" stop-color="' + accent + '"/>' +
+            '<stop offset="0%" stop-color="' + safeAccent + '"/>' +
             '<stop offset="100%" stop-color="#38bdf8"/>' +
           '</linearGradient>' +
           '<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">' +
@@ -435,25 +473,25 @@ window.__ModuleLoader__.load({
         '</defs>' +
         '<rect width="800" height="450" fill="url(#bg)"/>' +
         '<rect width="800" height="450" fill="url(#grid)"/>' +
-        '<circle cx="400" cy="225" r="160" fill="none" stroke="' + accent + '" stroke-opacity="0.15" stroke-width="2"/>' +
-        '<circle cx="400" cy="225" r="110" fill="none" stroke="' + accent + '" stroke-opacity="0.25" stroke-width="1.5" stroke-dasharray="6 4"/>' +
-        '<circle cx="400" cy="225" r="60" fill="none" stroke="' + accent + '" stroke-opacity="0.35" stroke-width="1"/>' +
+        '<circle cx="400" cy="225" r="160" fill="none" stroke="' + safeAccent + '" stroke-opacity="0.15" stroke-width="2"/>' +
+        '<circle cx="400" cy="225" r="110" fill="none" stroke="' + safeAccent + '" stroke-opacity="0.25" stroke-width="1.5" stroke-dasharray="6 4"/>' +
+        '<circle cx="400" cy="225" r="60" fill="none" stroke="' + safeAccent + '" stroke-opacity="0.35" stroke-width="1"/>' +
         '<circle cx="400" cy="225" r="32" fill="url(#accent)"/>' +
-        '<circle cx="250" cy="170" r="22" fill="#1e293b" stroke="' + accent + '" stroke-width="2"/>' +
-        '<circle cx="550" cy="170" r="22" fill="#1e293b" stroke="' + accent + '" stroke-width="2"/>' +
-        '<circle cx="250" cy="280" r="22" fill="#1e293b" stroke="' + accent + '" stroke-width="2"/>' +
-        '<circle cx="550" cy="280" r="22" fill="#1e293b" stroke="' + accent + '" stroke-width="2"/>' +
-        '<line x1="250" y1="170" x2="400" y2="225" stroke="' + accent + '" stroke-width="1.5" stroke-dasharray="4 3"/>' +
-        '<line x1="550" y1="170" x2="400" y2="225" stroke="' + accent + '" stroke-width="1.5" stroke-dasharray="4 3"/>' +
-        '<line x1="250" y1="280" x2="400" y2="225" stroke="' + accent + '" stroke-width="1.5" stroke-dasharray="4 3"/>' +
-        '<line x1="550" y1="280" x2="400" y2="225" stroke="' + accent + '" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+        '<circle cx="250" cy="170" r="22" fill="#1e293b" stroke="' + safeAccent + '" stroke-width="2"/>' +
+        '<circle cx="550" cy="170" r="22" fill="#1e293b" stroke="' + safeAccent + '" stroke-width="2"/>' +
+        '<circle cx="250" cy="280" r="22" fill="#1e293b" stroke="' + safeAccent + '" stroke-width="2"/>' +
+        '<circle cx="550" cy="280" r="22" fill="#1e293b" stroke="' + safeAccent + '" stroke-width="2"/>' +
+        '<line x1="250" y1="170" x2="400" y2="225" stroke="' + safeAccent + '" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+        '<line x1="550" y1="170" x2="400" y2="225" stroke="' + safeAccent + '" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+        '<line x1="250" y1="280" x2="400" y2="225" stroke="' + safeAccent + '" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+        '<line x1="550" y1="280" x2="400" y2="225" stroke="' + safeAccent + '" stroke-width="1.5" stroke-dasharray="4 3"/>' +
         '<text x="400" y="229" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#ffffff">CORE</text>' +
         '<text x="250" y="174" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" font-weight="bold" fill="#38bdf8">EDGE</text>' +
         '<text x="550" y="174" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" font-weight="bold" fill="#38bdf8">GATE</text>' +
         '<text x="250" y="284" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" font-weight="bold" fill="#38bdf8">CACHE</text>' +
         '<text x="550" y="284" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" font-weight="bold" fill="#38bdf8">DB</text>' +
-        '<text x="400" y="68" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#f8fafc">' + title + '</text>' +
-        '<text x="400" y="96" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">' + subtitle + '</text>' +
+        '<text x="400" y="68" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#f8fafc">' + safeTitle + '</text>' +
+        '<text x="400" y="96" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">' + safeSubtitle + '</text>' +
         '<rect x="40" y="392" width="160" height="28" rx="6" fill="rgba(15,23,42,0.85)" stroke="rgba(255,255,255,0.1)"/>' +
         '<circle cx="56" cy="406" r="4.5" fill="#22c55e"/>' +
         '<text x="68" y="410" font-family="system-ui, sans-serif" font-size="10" fill="#e2e8f0">Cluster Health 99.9%</text>' +
@@ -538,6 +576,55 @@ window.__ModuleLoader__.load({
                       { title: '1. 为什么采用 DSH Unified UI 统一变量？', content: '使用 --dsw-alias-* 能够确保无论宿主处于亮色还是暗色模式，卡片、文本、边框及图表均能完美契合宿主视觉主题。' },
                       { title: '2. 图片和图表加载失败如何防止影响主功能？', content: 'GenUI 内置 SafeRendererHost 与 ComponentErrorBoundary 双层屏障，发生渲染异常时自动转换为行内警示卡片，彻底避免 host slot 崩溃。' },
                       { title: '3. 如何在 React Flow 与 Mermaid 视图间切换？', content: '拓扑图组件右上方常驻模式切换按钮，用户可随时在动态泳道画布与声明式文本语法间来回切换。' }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            id: 'basic-callout',
+            name: '💡 提示与告警框 (Callout)',
+            dsl: {
+              protocol: 'agent-genui',
+              version: '1.0',
+              id: 'ui_basic_callout',
+              title: '分级信息与风险提示',
+              layout: { type: 'stack', gap: 'md' },
+              children: [
+                { id: 'co-info', type: 'callout', version: '1', props: { tone: 'info', title: '架构提示', message: '检测到当前运行在无外网环境，所有 Mermaid 图表已自动走本地离线引擎渲染。' } },
+                { id: 'co-warn', type: 'callout', version: '1', props: { tone: 'warning', title: '性能告警', message: '支付网关 P99 延迟较基准值上升 18%，建议检查上游连接池水位。' } },
+                { id: 'co-ok', type: 'callout', version: '1', props: { tone: 'success', title: '健康核验通过', message: '全部 3 个可用区节点副本与持久化磁盘状态正常。' } }
+              ]
+            }
+          },
+          {
+            id: 'basic-table',
+            name: '📋 结构化数据表 (Table)',
+            dsl: {
+              protocol: 'agent-genui',
+              version: '1.0',
+              id: 'ui_basic_table',
+              title: '活跃微服务节点清单',
+              layout: { type: 'stack', gap: 'md' },
+              children: [
+                {
+                  id: 'tbl-1',
+                  type: 'table',
+                  version: '1',
+                  props: {
+                    title: '核心服务运行状态表（点击表头可排序）',
+                    columns: [
+                      { key: 'service', title: '服务名称' },
+                      { key: 'instances', title: '在线实例' },
+                      { key: 'p99', title: 'P99 延迟' },
+                      { key: 'status', title: '健康状态' }
+                    ],
+                    data: [
+                      { service: 'api-gateway', instances: '6/6', p99: '14ms', status: '🟢 正常' },
+                      { service: 'agent-runtime', instances: '8/8', p99: '32ms', status: '🟢 正常' },
+                      { service: 'ssh-mcp-bridge', instances: '1/1', p99: '48ms', status: '🟢 工具可用' },
+                      { service: 'billing-worker', instances: '3/4', p99: '142ms', status: '🟡 轻微延迟' }
                     ]
                   }
                 }
@@ -746,7 +833,19 @@ window.__ModuleLoader__.load({
                   version: '1',
                   props: {
                     chartType: 'heatmap',
-                    title: '7x24h 集群吞吐密度热力图'
+                    title: '7x24h 集群吞吐密度热力图',
+                    yLabels: ['周一 (Mon)', '周二 (Tue)', '周三 (Wed)', '周四 (Thu)', '周五 (Fri)', '周六 (Sat)', '周日 (Sun)'],
+                    xLabels: ['00:00', '02:00', '04:00', '06:00', '08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00', '22:00'],
+                    dataset: [
+                      [12,  8,  6, 25, 75, 88, 55, 92, 85, 62, 38, 20],
+                      [15, 10,  8, 30, 82, 95, 60, 98, 90, 70, 42, 22],
+                      [18, 12, 10, 35, 88, 98, 65, 100, 95, 75, 45, 25],
+                      [16, 11,  9, 32, 80, 92, 58, 96, 88, 68, 40, 22],
+                      [14,  9,  7, 28, 72, 85, 62, 82, 75, 60, 48, 30],
+                      [20, 15, 10, 15, 30, 45, 52, 65, 70, 72, 65, 40],
+                      [18, 12,  8, 12, 25, 40, 48, 58, 68, 78, 55, 28]
+                    ],
+                    summary: '峰值窗口: 周三 14:00 (100%)'
                   }
                 }
               ]
@@ -859,6 +958,66 @@ window.__ModuleLoader__.load({
                     value: 99.8,
                     unit: '%',
                     target: 99.9
+                  }
+                }
+              ]
+            }
+          },
+          {
+            id: 'chart-area',
+            name: '🌊 面积趋势图 (Area)',
+            dsl: {
+              protocol: 'agent-genui',
+              version: '1.0',
+              id: 'ui_chart_area',
+              title: '内存与 Token 吞吐累积趋势',
+              layout: { type: 'stack', gap: 'md' },
+              children: [
+                {
+                  id: 'area-1',
+                  type: 'chart',
+                  version: '1',
+                  props: {
+                    chartType: 'area',
+                    title: '小时级上下文吞吐量 (K Tokens)',
+                    yAxisUnit: 'k',
+                    series: [
+                      { label: '09:00', value: 180 },
+                      { label: '11:00', value: 340 },
+                      { label: '13:00', value: 290 },
+                      { label: '15:00', value: 520 },
+                      { label: '17:00', value: 640 },
+                      { label: '19:00', value: 470 }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            id: 'chart-radar',
+            name: '🕸️ 多维雷达图 (Radar)',
+            dsl: {
+              protocol: 'agent-genui',
+              version: '1.0',
+              id: 'ui_chart_radar',
+              title: '系统工程成熟度五维评估',
+              layout: { type: 'stack', gap: 'md' },
+              children: [
+                {
+                  id: 'radar-1',
+                  type: 'chart',
+                  version: '1',
+                  props: {
+                    chartType: 'radar',
+                    title: '平台可靠性与可观测性维度得分',
+                    series: [
+                      { label: '响应速度', value: 92 },
+                      { label: '高可用容错', value: 96 },
+                      { label: '安全合规', value: 88 },
+                      { label: '可维护性', value: 84 },
+                      { label: '资源效率', value: 79 }
+                    ]
                   }
                 }
               ]
@@ -1337,7 +1496,7 @@ window.__ModuleLoader__.load({
                   version: '1',
                   props: {
                     title: 'DeepSeek-V3 / R1 专用 GenUI 提示词规范',
-                    content: '### 🎯 模型角色与行为准则\\n当你需要为用户呈现数据图表、架构拓扑、技术方案选型对比或交互控件时，除了简短的文字总结外，**必须**输出符合 `agent-genui` 规范的代码块：\\n\\n\`\`\`genui\\n{\\n  "protocol": "agent-genui",\\n  "version": "1.0",\\n  "id": "ui_task_example",\\n  "title": "任务结果展示",\\n  "layout": { "type": "stack", "gap": "md" },\\n  "children": [ ... ]\\n}\\n\`\`\`\\n\\n### 📌 关键规则\\n1. **图表必须配备坐标系**：输出折线/面积/散点图时必须提供 X 轴基线与刻度，热力图采用 7x24h 矩阵。\\n2. **方案对比使用 `comparison`**：标明 `recommendedOptionId`，方便用户单选并一键提交采纳。\\n3. **架构拓扑使用 `diagram` (architecture)**：声明分层清晰的 tiers，用户可在 React Flow 画布与 Mermaid 之间自由切换。'
+                    content: '### 🎯 模型角色与行为准则\n当你需要为用户呈现数据图表、架构拓扑、技术方案选型对比或交互控件时，除了简短的文字总结外，**必须**输出符合 `agent-genui` 规范的代码块：\n\n```agent-genui\n{\n  "protocol": "agent-genui",\n  "version": "1.0",\n  "id": "ui_task_example",\n  "title": "任务结果展示",\n  "layout": { "type": "stack", "gap": "md" },\n  "children": [ ... ]\n}\n```\n\n### 📌 关键规则\n1. **图表必须配备坐标系**：输出折线/面积/散点图时必须提供 X 轴基线与刻度，热力图采用 7x24h 矩阵。\n2. **方案对比使用 `comparison`**：标明 `recommendedOptionId`，方便用户单选并一键提交采纳。\n3. **架构拓扑使用 `diagram` (architecture)**：声明分层清晰的 tiers，用户可在 React Flow 画布与 Mermaid 之间自由切换。'
                   }
                 },
                 {
@@ -1346,7 +1505,242 @@ window.__ModuleLoader__.load({
                   version: '1',
                   props: {
                     language: 'markdown',
-                    code: '【DeepSeek System Prompt 模板】\n你是一名高级 AI 工程师。当用户要求展示系统架构、多方案选型或数据分析时：\n1. 优先使用 ```genui 标准 JSON 渲染高保真 UI；\n2. 遵循 7 大维度组件体系：card, metric, chart (line/bar/scatter/heatmap), diagram (architecture/sequence), comparison, taskPlan；\n3. 保持数据真实完整，坐标轴单位清晰。'
+                    code: '【DeepSeek System Prompt 模板】\n你是一名高级 AI 工程师。当用户要求展示系统架构、多方案选型或数据分析时：\n1. 优先使用 ```agent-genui 标准 JSON 渲染高保真 UI；\n2. 遵循多维度组件体系：card, metric, chart, diagram, table, comparison, taskPlan, approval, timeline, checklist；\n3. 保持数据真实完整，坐标轴单位清晰。'
+                  }
+                }
+              ]
+            }
+          },
+          {
+            id: 'agent-approval',
+            name: '🛡️ 运维安全审批 (Approval)',
+            dsl: {
+              protocol: 'agent-genui',
+              version: '1.0',
+              id: 'ui_agent_approval',
+              title: '高风险远程命令执行确认',
+              layout: { type: 'stack', gap: 'md' },
+              children: [
+                {
+                  id: 'appr-1',
+                  type: 'approval',
+                  version: '1',
+                  props: {
+                    title: '生产集群 Nginx 配置重载确认',
+                    riskLevel: 'high',
+                    summary: '将通过 ssh-mcp 在 prod-gateway-01 上校验并热重载反向代理规则。',
+                    command: 'ssh prod-gateway-01 "sudo nginx -t && sudo systemctl reload nginx"',
+                    impact: [
+                      '影响主机：prod-gateway-01（公网入口节点）',
+                      '变更范围：/etc/nginx/conf.d/upstream.conf',
+                      '预期耗时：约 1~2 秒平滑重载，现有长连接不中断'
+                    ],
+                    approveLabel: '批准执行',
+                    rejectLabel: '拒绝操作'
+                  }
+                }
+              ]
+            }
+          },
+          {
+            id: 'agent-timeline',
+            name: '🕒 故障排查时间线 (Timeline)',
+            dsl: {
+              protocol: 'agent-genui',
+              version: '1.0',
+              id: 'ui_agent_timeline',
+              title: '接口 P99 飙升故障复盘时间线',
+              layout: { type: 'stack', gap: 'md' },
+              children: [
+                {
+                  id: 'tl-1',
+                  type: 'timeline',
+                  version: '1',
+                  props: {
+                    title: '故障处置与恢复审计轨迹',
+                    items: [
+                      { id: 'e1', time: '21:14:02', title: '触发延迟告警', description: 'api-gateway P99 延迟突破 350ms 阈值。', status: 'warning', actor: 'Prometheus' },
+                      { id: 'e2', time: '21:15:18', title: '定位慢查询与锁等待', description: 'Agent 通过监控与日志排查发现订单归档任务占用数据库连接池。', status: 'completed', actor: 'DeepSeek Agent' },
+                      { id: 'e3', time: '21:16:40', title: '限流降级并清理僵死连接', description: '已将批处理并发从 32 下调至 4 并释放空闲连接。', status: 'running', actor: 'ssh-mcp' },
+                      { id: 'e4', time: '21:18:00', title: '全链路指标回归验证', description: '等待连续 3 个采样周期低于 40ms 后自动结案。', status: 'pending', actor: 'SLO Guard' }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'cat-composite',
+        label: '🧩 组合看板',
+        items: [
+          {
+            id: 'comp-ops-dashboard',
+            name: '🖥️ 运维监控诊断看板',
+            dsl: {
+              protocol: 'agent-genui',
+              version: '1.0',
+              id: 'ui_comp_ops_dashboard',
+              title: '生产集群实时健康诊断看板',
+              layout: { type: 'stack', gap: 'md' },
+              children: [
+                { id: 'dash-m1', type: 'metric', version: '1', props: { title: '当前 QPS 吞吐', value: '12,480', unit: 'req/s', change: '+16.4%', changeType: 'up' } },
+                { id: 'dash-m2', type: 'metric', version: '1', props: { title: 'P99 响应延迟', value: '26', unit: 'ms', change: '-5.2ms', changeType: 'down', invertColor: true } },
+                { id: 'dash-m3', type: 'metric', version: '1', props: { title: '5xx 错误率', value: '0.03', unit: '%', change: '-0.02%', changeType: 'down', invertColor: true } },
+                { id: 'dash-m4', type: 'metric', version: '1', props: { title: '在线节点数', value: '18 / 18', change: '100% 在线', changeType: 'up' } },
+                {
+                  id: 'dash-chart',
+                  type: 'chart',
+                  version: '1',
+                  props: {
+                    chartType: 'area',
+                    title: '近 6 小时集群请求负载走势 (k req/s)',
+                    yAxisUnit: 'k',
+                    series: [
+                      { label: '16:00', value: 7.4 },
+                      { label: '17:00', value: 8.9 },
+                      { label: '18:00', value: 10.2 },
+                      { label: '19:00', value: 11.8 },
+                      { label: '20:00', value: 13.1 },
+                      { label: '21:00', value: 12.5 }
+                    ]
+                  }
+                },
+                {
+                  id: 'dash-callout',
+                  type: 'callout',
+                  version: '1',
+                  props: {
+                    tone: 'success',
+                    title: '自动诊断结论',
+                    message: '整体吞吐稳步上升且 P99 延迟持续下降；仅 billing-worker 出现轻微慢查询波动，建议观察 10 分钟。'
+                  }
+                },
+                {
+                  id: 'dash-table',
+                  type: 'table',
+                  version: '1',
+                  props: {
+                    title: '关键接口明细',
+                    columns: [
+                      { key: 'endpoint', title: '接口路由' },
+                      { key: 'qps', title: 'QPS' },
+                      { key: 'p99', title: 'P99' },
+                      { key: 'health', title: '状态' }
+                    ],
+                    data: [
+                      { endpoint: 'POST /v1/chat/completions', qps: '6,120', p99: '29ms', health: '🟢 正常' },
+                      { endpoint: 'GET /v1/models', qps: '4,050', p99: '8ms', health: '🟢 正常' },
+                      { endpoint: 'POST /v1/billing/settle', qps: '410', p99: '118ms', health: '🟡 关注' }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            id: 'comp-release-gate',
+            name: '🚀 发布变更审查与审批',
+            dsl: {
+              protocol: 'agent-genui',
+              version: '1.0',
+              id: 'ui_comp_release_gate',
+              title: '生产配置发布审查总览',
+              layout: { type: 'stack', gap: 'md' },
+              children: [
+                {
+                  id: 'rel-callout',
+                  type: 'callout',
+                  version: '1',
+                  props: {
+                    tone: 'warning',
+                    title: '变更影响提示',
+                    message: '本次更新将调整网关超时时间与最大连接数上限，建议先核对下方 Diff 与预检清单后再批准发布。'
+                  }
+                },
+                {
+                  id: 'rel-diff',
+                  type: 'diffViewer',
+                  version: '1',
+                  props: {
+                    title: 'nginx-upstream.conf 变更对照',
+                    oldHeader: '当前线上 (v2.3)',
+                    newHeader: '待发布 (v2.4)',
+                    oldCode: 'proxy_read_timeout 30s;\nkeepalive 64;',
+                    newCode: 'proxy_read_timeout 60s;\nkeepalive 256;'
+                  }
+                },
+                {
+                  id: 'rel-check',
+                  type: 'checklist',
+                  version: '1',
+                  props: {
+                    title: '上线前安全核验清单',
+                    description: '请确认所有必选项完成后再触发远程变更。',
+                    confirmLabel: '提交核验状态',
+                    items: [
+                      { id: 'c1', label: '已完成 nginx -t 语法校验', checked: true, required: true, tag: '必选' },
+                      { id: 'c2', label: '已完成当前配置快照备份 (/etc/nginx/backup)', checked: true, required: true, tag: '必选' },
+                      { id: 'c3', label: '已通知值班群进入发布观察窗口', checked: false, note: '建议保留 10 分钟灰度回滚观察期' }
+                    ]
+                  }
+                },
+                {
+                  id: 'rel-approval',
+                  type: 'approval',
+                  version: '1',
+                  props: {
+                    title: '执行远程热重载审批',
+                    riskLevel: 'medium',
+                    command: 'ssh prod-gateway-01 "sudo systemctl reload nginx"',
+                    summary: '确认后将下发平滑重载指令。',
+                    approveLabel: '批准并执行',
+                    rejectLabel: '暂缓发布'
+                  }
+                }
+              ]
+            }
+          },
+          {
+            id: 'comp-model-eval',
+            name: '⚖️ 多维模型能力评估',
+            dsl: {
+              protocol: 'agent-genui',
+              version: '1.0',
+              id: 'ui_comp_model_eval',
+              title: '推理模型选型与五维基准评估',
+              layout: { type: 'stack', gap: 'md' },
+              children: [
+                { id: 'ev-m1', type: 'metric', version: '1', props: { title: '候选模型', value: 'DeepSeek-V3', change: '推荐主力底座', changeType: 'up' } },
+                { id: 'ev-m2', type: 'metric', version: '1', props: { title: '平均首字延迟', value: '320', unit: 'ms', change: '-24%', changeType: 'down', invertColor: true } },
+                {
+                  id: 'ev-radar',
+                  type: 'chart',
+                  version: '1',
+                  props: {
+                    chartType: 'radar',
+                    title: '综合能力雷达评分',
+                    series: [
+                      { label: '代码生成', value: 94 },
+                      { label: '工具调用', value: 91 },
+                      { label: '长文本', value: 89 },
+                      { label: '响应速度', value: 93 },
+                      { label: '性价比', value: 97 }
+                    ]
+                  }
+                },
+                {
+                  id: 'ev-comp',
+                  type: 'comparison',
+                  version: '1',
+                  props: {
+                    recommendedOptionId: 'v3',
+                    recommendationReason: '在工具调用准确率与首字延迟之间平衡最佳，适合作为默认 Agent 主力模型。',
+                    options: [
+                      { id: 'v3', label: 'DeepSeek-V3（通用快速）', score: 94, pros: ['工具调用稳定', '延迟低、成本优'], cons: ['超复杂数学推演略弱于 R1'] },
+                      { id: 'r1', label: 'DeepSeek-R1（深度推理）', score: 92, pros: ['复杂规划与多步证明能力强'], cons: ['思考耗时与 Token 消耗更高'] }
+                    ]
                   }
                 }
               ]
@@ -1355,6 +1749,94 @@ window.__ModuleLoader__.load({
         ]
       }
     ];
+
+    /**
+     * Transform JSON-like text outside of double-quoted string literals.
+     * Ensures comments, trailing commas, or unquoted keys inside string values are never corrupted.
+     */
+    function transformOutsideJsonStrings(text) {
+      let out = '';
+      let i = 0;
+      const len = text.length;
+      while (i < len) {
+        const ch = text[i];
+        // Preserve double-quoted strings verbatim
+        if (ch === '"') {
+          out += ch;
+          i++;
+          while (i < len) {
+            const c = text[i];
+            out += c;
+            i++;
+            if (c === '\\' && i < len) {
+              out += text[i];
+              i++;
+            } else if (c === '"') {
+              break;
+            }
+          }
+          continue;
+        }
+        // Strip /* ... */ comments outside strings
+        if (ch === '/' && text[i + 1] === '*') {
+          i += 2;
+          while (i < len && !(text[i] === '*' && text[i + 1] === '/')) i++;
+          i += 2;
+          continue;
+        }
+        // Strip // ... comments outside strings
+        if (ch === '/' && text[i + 1] === '/') {
+          i += 2;
+          while (i < len && text[i] !== '\n' && text[i] !== '\r') i++;
+          continue;
+        }
+        // Normalize curly quotes outside strings
+        if (ch === '\u201C' || ch === '\u201D') {
+          out += '"';
+          i++;
+          continue;
+        }
+        if (ch === '\u2018' || ch === '\u2019') {
+          out += "'";
+          i++;
+          continue;
+        }
+        // Skip trailing comma before } or ]
+        if (ch === ',') {
+          let j = i + 1;
+          while (j < len && /\s/.test(text[j])) j++;
+          if (text[j] === '}' || text[j] === ']') {
+            i++;
+            continue;
+          }
+        }
+        // Convert Python True/False/None tokens outside strings
+        if (/[A-Za-z_$]/.test(ch)) {
+          let j = i + 1;
+          while (j < len && /[A-Za-z0-9_$-]/.test(text[j])) j++;
+          const ident = text.slice(i, j);
+          if (ident === 'True') { out += 'true'; i = j; continue; }
+          if (ident === 'False') { out += 'false'; i = j; continue; }
+          if (ident === 'None') { out += 'null'; i = j; continue; }
+          // Quote unquoted object key when preceded by { or , (ignoring whitespace) and followed by :
+          let k = j;
+          while (k < len && /\s/.test(text[k])) k++;
+          let p = out.length - 1;
+          while (p >= 0 && /\s/.test(out[p])) p--;
+          if (text[k] === ':' && (p < 0 || out[p] === '{' || out[p] === ',')) {
+            out += '"' + ident + '"';
+            i = j;
+            continue;
+          }
+          out += ident;
+          i = j;
+          continue;
+        }
+        out += ch;
+        i++;
+      }
+      return out;
+    }
 
     /**
      * Lenient JSON Pre-Repair & Sanitization (Section 7.2)
@@ -1370,24 +1852,10 @@ window.__ModuleLoader__.load({
         text = text.replace(/^```[a-zA-Z0-9_-]*\r?\n/, '').replace(/\r?\n```\s*$/, '').trim();
       }
 
-      // 2. Normalize smart/curly quotes
-      text = text.replace(/[\u201C\u201D]/g, '"').replace(/[\u2018\u2019]/g, "'");
+      // 2. String-safe comment removal, trailing comma stripping, Python literal & unquoted key repair
+      text = transformOutsideJsonStrings(text);
 
-      // 3. Replace Python constants
-      text = text.replace(/\bTrue\b/g, 'true')
-                 .replace(/\bFalse\b/g, 'false')
-                 .replace(/\bNone\b/g, 'null');
-
-      // 4. Remove comments (single line // and multi line /* ... */)
-      text = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^\\:])\/\/.*$/gm, '$1');
-
-      // 5. Remove trailing commas before } or ]
-      text = text.replace(/,(\s*[}\]])/g, '$1');
-
-      // 6. Fix common unquoted object keys: { protocol: "agent-genui" }
-      text = text.replace(/([{,]\s*)([a-zA-Z_$][a-zA-Z0-9_$-]*)\s*:/g, '$1"$2":');
-
-      // 7. Balance unclosed brackets if truncated
+      // 3. Balance unclosed brackets if truncated
       let openBraces = 0;
       let openBrackets = 0;
       let inString = false;
@@ -1538,8 +2006,9 @@ window.__ModuleLoader__.load({
             repairs,
           };
         } else {
+          const origVersion = parsed.version;
           parsed.version = '1.0';
-          repairs.push(`已自动将版本 ${parsed.version} 降级兼容为 1.0`);
+          repairs.push(`已自动将版本 ${origVersion} 降级兼容为 1.0`);
         }
       }
 
@@ -1617,7 +2086,7 @@ window.__ModuleLoader__.load({
         'card', 'metric', 'code', 'chart', 'diagram', 'table', 'form', 'comparison', 'taskPlan',
         'callout', 'text', 'markdown', 'list', 'badge', 'accordion', 'grid', 'stack', 'split',
         'container', 'button', 'input', 'select', 'switch', 'slider', 'datePicker', 'diffViewer',
-        'diff', 'jsonViewer', 'treeView', 'terminal', 'image', 'imageGallery', 'audio', 'video', 'approval'
+        'diff', 'jsonViewer', 'treeView', 'terminal', 'image', 'imageGallery', 'audio', 'video', 'approval', 'timeline', 'checklist'
       ];
       const seenIds = new Set();
 
@@ -1697,11 +2166,13 @@ window.__ModuleLoader__.load({
 
         // Component-specific contract checks
         if (child.type === 'chart') {
-          if (!child.props.series && !child.props.data && !child.props.dataset) {
+          const p = child.props;
+          const hasChartData = Boolean(p.series || p.data || p.dataset || p.points || typeof p.value === 'number');
+          if (!hasChartData) {
             return {
               valid: false,
               errorType: 'CHART_MISSING_DATA',
-              error: `chart 组件 (${child.id}) 缺失必要的数据集配置 (props.series 或 props.data 数组)`,
+              error: `chart 组件 (${child.id}) 缺失必要的数据集配置 (props.series / data / dataset / points / value)`,
               path: `${path}.props.series`,
               dsl: null,
               repairs,
@@ -1710,7 +2181,7 @@ window.__ModuleLoader__.load({
         }
 
         if (child.type === 'diagram') {
-          if (!child.props.dsl && !child.props.nodes && !child.props.code && !child.props.content && !child.props.diagramType) {
+          if (!child.props.dsl && !child.props.nodes && !child.props.code && !child.props.content && !child.props.mermaidCode && !child.props.diagramType) {
             return {
               valid: false,
               errorType: 'DIAGRAM_MISSING_CONTENT',
@@ -1761,7 +2232,7 @@ window.__ModuleLoader__.load({
         'card', 'metric', 'code', 'chart', 'diagram', 'table', 'form', 'comparison', 'taskPlan',
         'callout', 'text', 'markdown', 'list', 'badge', 'accordion', 'grid', 'stack', 'split',
         'container', 'button', 'input', 'select', 'switch', 'slider', 'datePicker', 'diffViewer',
-        'diff', 'jsonViewer', 'treeView', 'terminal', 'image', 'imageGallery', 'audio', 'video', 'approval'
+        'diff', 'jsonViewer', 'treeView', 'terminal', 'image', 'imageGallery', 'audio', 'video', 'approval', 'timeline', 'checklist'
       ];
       const seenIds = new Set();
 
@@ -1826,48 +2297,66 @@ window.__ModuleLoader__.load({
      * Mermaid Engine & Compilers (Aligning with agent-genui-system-design.md)
      */
     let _mermaidReady = false;
+    let _mermaidThemeDark = null;
     let _mermaidPromise = null;
+
+    function isHostDarkTheme() {
+      if (typeof document === 'undefined') return false;
+      return Boolean(
+        document.body?.hasAttribute('data-ds-dark-theme') ||
+        document.documentElement?.hasAttribute('data-ds-dark-theme') ||
+        document.body?.classList.contains('dark') ||
+        document.documentElement?.classList.contains('dark')
+      );
+    }
+
+    function initMermaidWithTheme(mmd) {
+      const isDark = isHostDarkTheme();
+      if (_mermaidReady && _mermaidThemeDark === isDark) return;
+      mmd.initialize({
+        startOnLoad: false,
+        securityLevel: 'strict',
+        suppressErrorRendering: true,
+        theme: isDark ? 'dark' : 'neutral',
+        fontFamily: 'system-ui, -apple-system, sans-serif',
+        themeVariables: {
+          fontSize: '12px',
+          primaryColor: isDark ? '#1e293b' : '#f8fafc',
+          primaryBorderColor: isDark ? '#7aaaff' : '#4176e6',
+          primaryTextColor: isDark ? '#f8fafc' : '#0f172a',
+          lineColor: isDark ? '#7aaaff' : '#4176e6',
+          textColor: isDark ? '#f8fafc' : '#0f172a',
+          mainBkg: isDark ? '#1b1b1c' : '#ffffff',
+          nodeBorder: isDark ? '#43454a' : '#e2e8f0',
+          actorBkg: isDark ? '#232324' : '#f8fafc',
+          actorBorder: isDark ? '#7aaaff' : '#4176e6',
+          actorTextColor: isDark ? '#f8fafc' : '#0f172a',
+          actorLineColor: isDark ? '#61666b' : '#cbd5e1',
+          signalColor: isDark ? '#7aaaff' : '#4176e6',
+          signalTextColor: isDark ? '#f8fafc' : '#0f172a',
+          labelBoxBkgColor: isDark ? '#1b1b1c' : '#ffffff',
+          labelBoxBorderColor: isDark ? '#43454a' : '#e2e8f0',
+          labelTextColor: isDark ? '#f8fafc' : '#0f172a',
+          loopTextColor: isDark ? '#f8fafc' : '#0f172a',
+          noteBkgColor: isDark ? '#232324' : '#eff6ff',
+          noteBorderColor: isDark ? '#7aaaff' : '#4176e6',
+          noteTextColor: isDark ? '#f8fafc' : '#1e3a8a',
+          edgeLabelBackground: isDark ? '#232324' : '#ffffff',
+          attributeBackgroundColorEven: isDark ? '#232324' : '#f8fafc',
+          attributeBackgroundColorOdd: isDark ? '#1b1b1c' : '#ffffff',
+        }
+      });
+      _mermaidReady = true;
+      _mermaidThemeDark = isDark;
+    }
 
     function ensureMermaid() {
       if (typeof window === 'undefined') return Promise.resolve(null);
       if (window.mermaid) {
-        if (!_mermaidReady) {
-          try {
-            const isDark = document.body.classList.contains('dark') || document.documentElement.classList.contains('dark');
-            window.mermaid.initialize({
-              startOnLoad: false,
-              securityLevel: 'loose',
-              suppressErrorRendering: true,
-              theme: isDark ? 'dark' : 'neutral',
-              fontFamily: 'system-ui, -apple-system, sans-serif',
-              themeVariables: {
-                fontSize: '12px',
-                primaryColor: isDark ? '#1e293b' : '#f8fafc',
-                primaryBorderColor: 'var(--dsw-alias-brand-primary, #3b82f6)',
-                primaryTextColor: isDark ? '#f8fafc' : '#0f172a',
-                lineColor: 'var(--dsw-alias-brand-primary, #3b82f6)',
-                textColor: isDark ? '#f8fafc' : '#0f172a',
-                mainBkg: isDark ? '#0f172a' : '#ffffff',
-                nodeBorder: 'var(--dsw-alias-border-l4, #e2e8f0)',
-                actorBkg: isDark ? '#1e293b' : '#f8fafc',
-                actorBorder: 'var(--dsw-alias-brand-primary, #3b82f6)',
-                actorTextColor: isDark ? '#f8fafc' : '#0f172a',
-                actorLineColor: 'var(--dsw-alias-border-l4, #cbd5e1)',
-                signalColor: 'var(--dsw-alias-brand-primary, #3b82f6)',
-                signalTextColor: isDark ? '#f8fafc' : '#0f172a',
-                labelBoxBkgColor: isDark ? '#0f172a' : '#ffffff',
-                labelBoxBorderColor: 'var(--dsw-alias-border-l4, #e2e8f0)',
-                labelTextColor: isDark ? '#f8fafc' : '#0f172a',
-                loopTextColor: isDark ? '#f8fafc' : '#0f172a',
-                noteBkgColor: isDark ? '#1e293b' : '#eff6ff',
-                noteBorderColor: 'var(--dsw-alias-brand-primary, #3b82f6)',
-                noteTextColor: isDark ? '#f8fafc' : '#1e3a8a'
-              }
-            });
-            _mermaidReady = true;
-          } catch (e) {
-            console.warn('[GenUI Mermaid init warning]:', e);
-          }
+        try {
+          initMermaidWithTheme(window.mermaid);
+        } catch (e) {
+          console.warn('[GenUI Mermaid init warning]:', e);
         }
         return Promise.resolve(window.mermaid);
       }
@@ -1879,15 +2368,7 @@ window.__ModuleLoader__.load({
             s.src = src;
             s.onload = () => {
               try {
-                const isDark = document.body.classList.contains('dark') || document.documentElement.classList.contains('dark');
-                window.mermaid.initialize({
-                  startOnLoad: false,
-                  securityLevel: 'loose',
-                  suppressErrorRendering: true,
-                  theme: isDark ? 'dark' : 'neutral',
-                  fontFamily: 'system-ui, -apple-system, sans-serif',
-                });
-                _mermaidReady = true;
+                initMermaidWithTheme(window.mermaid);
                 resolve(window.mermaid);
               } catch (e) {
                 if (fallback) fallback();
@@ -2136,8 +2617,8 @@ window.__ModuleLoader__.load({
             setLoading(false);
             return;
           }
+          const uniqueId = 'dgen-mmd-' + Math.random().toString(36).slice(2, 9);
           try {
-            const uniqueId = 'dgen-mmd-' + Math.random().toString(36).slice(2, 9);
             const { svg } = await mmd.render(uniqueId, code);
             if (!cancelled) {
               setSvgHtml(svg);
@@ -2194,7 +2675,7 @@ window.__ModuleLoader__.load({
         title ? h('div', { className: 'dgen-node-card-head' },
           h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
             h('h3', { className: 'dgen-node-title' }, title),
-            h('span', { style: { fontSize: '10px', padding: '2px 7px', borderRadius: '4px', background: 'color-mix(in srgb, var(--dsw-alias-brand-primary,#3b82f6) 12%, transparent)', color: 'var(--dsw-alias-brand-primary,#3b82f6)', fontWeight: 600 } }, 'Mermaid')
+            h('span', { style: { fontSize: '10px', padding: '2px 7px', borderRadius: '4px', background: 'color-mix(in srgb, var(--dsw-alias-state-business-primary,#3b82f6) 12%, transparent)', color: 'var(--dsw-alias-state-business-primary,#3b82f6)', fontWeight: 600 } }, 'Mermaid')
           )
         ) : null,
         h(MermaidDiagramBody, { code, fallbackSvg })
@@ -2211,6 +2692,12 @@ window.__ModuleLoader__.load({
     function ComparisonCard({ options = [], criteria = [], recommendedOptionId, recommendationReason, onSelect }) {
       const [selectedId, setSelectedId] = useState(recommendedOptionId || options[0]?.id || null);
       const [submitted, setSubmitted] = useState(false);
+      const radioName = useMemo(() => 'dgen-compare-' + Math.random().toString(36).slice(2, 8), []);
+
+      useEffect(() => {
+        setSelectedId(recommendedOptionId || options[0]?.id || null);
+        setSubmitted(false);
+      }, [recommendedOptionId, options]);
 
       const handleChoose = (optId) => {
         setSelectedId(optId);
@@ -2225,6 +2712,8 @@ window.__ModuleLoader__.load({
         }
       };
 
+      const selectedOpt = options.find((o) => o.id === selectedId);
+
       return h('div', { className: 'dgen-comparison-card' },
         recommendationReason && h('div', { className: 'dgen-callout', style: { marginBottom: '8px' } },
           h('strong', null, '💡 推荐决策方案: '),
@@ -2234,39 +2723,54 @@ window.__ModuleLoader__.load({
           options.map((opt) => {
             const isSelected = opt.id === selectedId;
             const isRecom = opt.id === recommendedOptionId;
+            const optTitle = opt.label || opt.name || opt.id;
             return h('div', {
               key: opt.id,
               className: 'dgen-compare-col' + (isSelected ? ' selected' : '') + (isRecom ? ' dgen-compare-recom' : ''),
               style: {
                 cursor: 'pointer',
-                borderColor: isSelected ? 'var(--dsw-alias-brand-primary,#3b82f6)' : (isRecom ? 'color-mix(in srgb, var(--dsw-alias-brand-primary,#3b82f6) 40%, var(--dsw-alias-border-l4))' : 'var(--dsw-alias-border-l4)'),
-                background: isSelected ? 'color-mix(in srgb, var(--dsw-alias-brand-primary,#3b82f6) 10%, var(--dsw-alias-bg-layer-2))' : 'var(--dsw-alias-bg-layer-1)',
-                boxShadow: isSelected ? '0 0 0 2px color-mix(in srgb, var(--dsw-alias-brand-primary,#3b82f6) 30%, transparent)' : 'none',
+                borderColor: isSelected ? 'var(--dsw-alias-state-business-primary,#3b82f6)' : (isRecom ? 'color-mix(in srgb, var(--dsw-alias-state-business-primary,#3b82f6) 40%, var(--dsw-alias-border-l4))' : 'var(--dsw-alias-border-l4)'),
+                background: isSelected ? 'color-mix(in srgb, var(--dsw-alias-state-business-primary,#3b82f6) 10%, var(--dsw-alias-bg-layer-2))' : 'var(--dsw-alias-bg-layer-1)',
+                boxShadow: isSelected ? '0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-business-primary,#3b82f6) 30%, transparent)' : 'none',
                 position: 'relative',
               },
               onClick: () => handleChoose(opt.id)
             },
               isRecom && h('span', { className: 'dgen-badge-recom' }, '推荐'),
-              h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' } },
-                h('input', {
-                  type: 'radio',
-                  name: 'dgen-compare-radio',
-                  checked: isSelected,
-                  onChange: () => handleChoose(opt.id),
-                  style: { cursor: 'pointer', accentColor: 'var(--dsw-alias-brand-primary,#3b82f6)', margin: 0 }
-                }),
-                h('strong', { style: { fontSize: '13px', color: 'var(--dsw-alias-label-primary)' } }, opt.label)
+              h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' } },
+                h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
+                  h('input', {
+                    type: 'radio',
+                    name: radioName,
+                    checked: isSelected,
+                    onChange: () => handleChoose(opt.id),
+                    style: { cursor: 'pointer', accentColor: 'var(--dsw-alias-state-business-primary,#3b82f6)', margin: 0 }
+                  }),
+                  h('strong', { style: { fontSize: '13px', color: 'var(--dsw-alias-label-primary)' } }, optTitle)
+                ),
+                opt.score !== undefined && h('span', { className: 'dgen-version-badge' }, `${opt.score} 分`)
               ),
-              criteria.map((c) =>
-                h('div', { key: c.key, style: { fontSize: '11px', lineHeight: '1.5', display: 'flex', flexDirection: 'column', marginTop: '4px' } },
+              Array.isArray(opt.pros) && opt.pros.length > 0 && h('div', { style: { fontSize: '11px', color: 'var(--dsw-alias-label-secondary)', lineHeight: '1.5' } },
+                h('div', { style: { color: '#38a169', fontWeight: 600 } }, '✓ 优势'),
+                opt.pros.map((p, pi) => h('div', { key: pi }, '• ' + p))
+              ),
+              Array.isArray(opt.cons) && opt.cons.length > 0 && h('div', { style: { fontSize: '11px', color: 'var(--dsw-alias-label-secondary)', lineHeight: '1.5' } },
+                h('div', { style: { color: '#e53e3e', fontWeight: 600 } }, '✕ 劣势'),
+                opt.cons.map((c, ci) => h('div', { key: ci }, '• ' + c))
+              ),
+              criteria.map((c, ci) => {
+                if (typeof c === 'string') {
+                  return h('div', { key: ci, style: { fontSize: '11px', color: 'var(--dsw-alias-label-secondary)' } }, '• ' + c);
+                }
+                return h('div', { key: c.key || ci, style: { fontSize: '11px', lineHeight: '1.5', display: 'flex', flexDirection: 'column', marginTop: '4px' } },
                   h('span', { style: { color: 'var(--dsw-alias-label-secondary)', fontWeight: 600 } }, c.label),
                   h('span', { style: { color: 'var(--dsw-alias-label-primary)' } }, c.values?.[opt.id] || '-')
-                )
-              ),
+                );
+              }),
               h('button', {
                 type: 'button',
                 className: isSelected ? 'dgen-btn-primary' : 'dgen-btn-xs',
-                style: { marginTop: '10px', width: '100%' },
+                style: { marginTop: 'auto', paddingTop: '6px', width: '100%' },
                 onClick: (e) => {
                   e.stopPropagation();
                   handleChoose(opt.id);
@@ -2289,7 +2793,7 @@ window.__ModuleLoader__.load({
         },
           h('div', { style: { fontSize: '12px', color: 'var(--dsw-alias-label-secondary)' } },
             '已选方案: ',
-            h('strong', { style: { color: 'var(--dsw-alias-brand-primary,#3b82f6)', fontSize: '13px' } }, options.find((o) => o.id === selectedId)?.label || '未选择'),
+            h('strong', { style: { color: 'var(--dsw-alias-state-business-primary,#3b82f6)', fontSize: '13px' } }, selectedOpt ? (selectedOpt.label || selectedOpt.name || selectedOpt.id) : '未选择'),
             submitted && h('span', { style: { marginLeft: '10px', color: '#38a169', fontWeight: 600 } }, '✓ 已提交确认采纳')
           ),
           h('button', {
@@ -2458,8 +2962,8 @@ window.__ModuleLoader__.load({
                 fontSize: '10px',
                 padding: '2px 7px',
                 borderRadius: '4px',
-                background: mode === 'mermaid' ? 'color-mix(in srgb, var(--dsw-alias-brand-primary,#3b82f6) 12%, transparent)' : 'color-mix(in srgb, #8b5cf6 14%, transparent)',
-                color: mode === 'mermaid' ? 'var(--dsw-alias-brand-primary,#3b82f6)' : '#8b5cf6',
+                background: mode === 'mermaid' ? 'color-mix(in srgb, var(--dsw-alias-state-business-primary,#3b82f6) 12%, transparent)' : 'color-mix(in srgb, #8b5cf6 14%, transparent)',
+                color: mode === 'mermaid' ? 'var(--dsw-alias-state-business-primary,#3b82f6)' : '#8b5cf6',
                 fontWeight: 600
               }
             }, mode === 'mermaid' ? 'Mermaid 规范拓扑 (精准 DAG)' : '交互式泳道拓扑')
@@ -2468,9 +2972,9 @@ window.__ModuleLoader__.load({
             h('button', {
               className: 'dgen-btn-xs',
               style: mode === 'mermaid' ? {
-                background: 'color-mix(in srgb, var(--dsw-alias-brand-primary,#3b82f6) 12%, transparent)',
-                color: 'var(--dsw-alias-brand-primary,#3b82f6)',
-                borderColor: 'var(--dsw-alias-brand-primary,#3b82f6)',
+                background: 'color-mix(in srgb, var(--dsw-alias-state-business-primary,#3b82f6) 12%, transparent)',
+                color: 'var(--dsw-alias-state-business-primary,#3b82f6)',
+                borderColor: 'var(--dsw-alias-state-business-primary,#3b82f6)',
                 fontWeight: 600
               } : {},
               onClick: () => setMode('mermaid')
@@ -2478,9 +2982,9 @@ window.__ModuleLoader__.load({
             h('button', {
               className: 'dgen-btn-xs',
               style: mode === 'topology' ? {
-                background: 'color-mix(in srgb, var(--dsw-alias-brand-primary,#3b82f6) 12%, transparent)',
-                color: 'var(--dsw-alias-brand-primary,#3b82f6)',
-                borderColor: 'var(--dsw-alias-brand-primary,#3b82f6)',
+                background: 'color-mix(in srgb, var(--dsw-alias-state-business-primary,#3b82f6) 12%, transparent)',
+                color: 'var(--dsw-alias-state-business-primary,#3b82f6)',
+                borderColor: 'var(--dsw-alias-state-business-primary,#3b82f6)',
                 fontWeight: 600
               } : {},
               onClick: () => setMode('topology')
@@ -2581,19 +3085,19 @@ window.__ModuleLoader__.load({
       const getHeatStyle = (val) => {
         let bg;
         if (val < 18) {
-          bg = 'color-mix(in srgb, var(--dsw-alias-brand-primary,#3b82f6) 8%, var(--dsw-alias-bg-layer-1))';
+          bg = 'color-mix(in srgb, var(--dsw-alias-state-business-primary,#3b82f6) 8%, var(--dsw-alias-bg-layer-1))';
         } else if (val < 40) {
-          bg = 'color-mix(in srgb, var(--dsw-alias-brand-primary,#3b82f6) 26%, var(--dsw-alias-bg-layer-1))';
+          bg = 'color-mix(in srgb, var(--dsw-alias-state-business-primary,#3b82f6) 26%, var(--dsw-alias-bg-layer-1))';
         } else if (val < 65) {
-          bg = 'color-mix(in srgb, var(--dsw-alias-brand-primary,#3b82f6) 52%, var(--dsw-alias-bg-layer-1))';
+          bg = 'color-mix(in srgb, var(--dsw-alias-state-business-primary,#3b82f6) 52%, var(--dsw-alias-bg-layer-1))';
         } else if (val < 85) {
-          bg = 'color-mix(in srgb, var(--dsw-alias-brand-primary,#3b82f6) 78%, var(--dsw-alias-bg-layer-1))';
+          bg = 'color-mix(in srgb, var(--dsw-alias-state-business-primary,#3b82f6) 78%, var(--dsw-alias-bg-layer-1))';
         } else {
-          bg = 'var(--dsw-alias-brand-primary,#3b82f6)';
+          bg = 'var(--dsw-alias-state-business-primary,#3b82f6)';
         }
         return {
           background: bg,
-          borderColor: val > 65 ? 'var(--dsw-alias-brand-primary,#3b82f6)' : 'var(--dsw-alias-border-l4)',
+          borderColor: val > 65 ? 'var(--dsw-alias-state-business-primary,#3b82f6)' : 'var(--dsw-alias-border-l4)',
         };
       };
 
@@ -2621,8 +3125,8 @@ window.__ModuleLoader__.load({
               fontWeight: 600,
               padding: '3px 8px',
               borderRadius: '6px',
-              background: 'color-mix(in srgb, var(--dsw-alias-brand-primary,#3b82f6) 12%, transparent)',
-              color: 'var(--dsw-alias-brand-primary,#3b82f6)'
+              background: 'color-mix(in srgb, var(--dsw-alias-state-business-primary,#3b82f6) 12%, transparent)',
+              color: 'var(--dsw-alias-state-business-primary,#3b82f6)'
             }
           }, (WEEKDAYS[hoveredCell.r] || '') + ' ' + (TIME_SLOTS[hoveredCell.c] || '') + ' · 值: ' + hoveredCell.val) : null
         ),
@@ -2836,14 +3340,21 @@ window.__ModuleLoader__.load({
      * Component: VideoPlayer (Native Container with Poster & Fallback)
      */
     function VideoPlayer({ src, poster, title, duration }) {
+      const safeSrc = useMemo(() => {
+        if (!src || typeof src !== 'string') return '';
+        const clean = src.trim().toLowerCase();
+        const ok = clean.startsWith('http://') || clean.startsWith('https://') || clean.startsWith('data:video/') || clean.startsWith('/') || clean.startsWith('./');
+        return ok ? src : '';
+      }, [src]);
+
       return h('div', { className: 'dgen-media-block' },
         h('div', { className: 'dgen-node-card-head' },
           h('h3', { className: 'dgen-node-title' }, title || '视频多媒体播放器 (Video Player)'),
           duration && h('span', { className: 'dgen-version-badge' }, duration)
         ),
         h('div', { className: 'dgen-video-wrap' },
-          src ? h('video', {
-            src,
+          safeSrc ? h('video', {
+            src: safeSrc,
             poster,
             controls: true,
             style: { width: '100%', maxHeight: '320px', borderRadius: '6px' }
@@ -2945,7 +3456,7 @@ window.__ModuleLoader__.load({
       const renderValue = (val, path = 'root', depth = 0) => {
         if (val === null) return h('span', { style: { color: '#a0aec0' } }, 'null');
         if (typeof val === 'boolean') return h('span', { style: { color: '#805ad5', fontWeight: 600 } }, String(val));
-        if (typeof val === 'number') return h('span', { style: { color: 'var(--dsw-alias-brand-primary,#3b82f6)', fontWeight: 600 } }, String(val));
+        if (typeof val === 'number') return h('span', { style: { color: 'var(--dsw-alias-state-business-primary,#3b82f6)', fontWeight: 600 } }, String(val));
         if (typeof val === 'string') return h('span', { style: { color: '#38a169' } }, '"' + val + '"');
 
         const isArr = Array.isArray(val);
@@ -3134,7 +3645,7 @@ window.__ModuleLoader__.load({
           }
           if (line.startsWith('- ') || line.startsWith('* ')) {
             return h('div', { key: i, style: { display: 'flex', gap: '6px', margin: '3px 0', fontSize: '12px', color: 'var(--dsw-alias-label-primary)' } },
-              h('span', { style: { color: 'var(--dsw-alias-brand-primary,#3b82f6)' } }, '•'),
+              h('span', { style: { color: 'var(--dsw-alias-state-business-primary,#3b82f6)' } }, '•'),
               h('span', null, line.slice(2))
             );
           }
@@ -3144,7 +3655,7 @@ window.__ModuleLoader__.load({
               style: {
                 margin: '6px 0',
                 padding: '6px 12px',
-                borderLeft: '3px solid var(--dsw-alias-brand-primary,#3b82f6)',
+                borderLeft: '3px solid var(--dsw-alias-state-business-primary,#3b82f6)',
                 background: 'var(--dsw-alias-bg-layer-1)',
                 fontSize: '12px',
                 color: 'var(--dsw-alias-label-secondary)'
@@ -3252,7 +3763,11 @@ window.__ModuleLoader__.load({
     }
 
     function SelectControl({ label, options = [], value, context }) {
-      const [val, setVal] = useState(value || options[0]?.value || options[0] || '');
+      const defaultVal = value ?? (typeof options[0] === 'object' ? options[0]?.value : options[0]) ?? '';
+      const [val, setVal] = useState(defaultVal);
+      useEffect(() => {
+        setVal(value ?? (typeof options[0] === 'object' ? options[0]?.value : options[0]) ?? '');
+      }, [value, options]);
       const handleChange = (e) => {
         setVal(e.target.value);
         context?.dispatchEvent?.('select_change', { value: e.target.value });
@@ -3273,6 +3788,9 @@ window.__ModuleLoader__.load({
 
     function SwitchControl({ label, checked, context }) {
       const [isOn, setIsOn] = useState(Boolean(checked));
+      useEffect(() => {
+        setIsOn(Boolean(checked));
+      }, [checked]);
       const handleToggle = () => {
         const next = !isOn;
         setIsOn(next);
@@ -3318,7 +3836,7 @@ window.__ModuleLoader__.load({
       return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px', marginBottom: '8px' } },
         h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px' } },
           h('span', { style: { color: 'var(--dsw-alias-label-secondary)', fontWeight: 600 } }, label || '数值调节'),
-          h('span', { style: { color: 'var(--dsw-alias-brand-primary,#3b82f6)', fontWeight: 700 } }, val + (unit || ''))
+          h('span', { style: { color: 'var(--dsw-alias-state-business-primary,#3b82f6)', fontWeight: 700 } }, val + (unit || ''))
         ),
         h('input', {
           type: 'range',
@@ -3327,7 +3845,7 @@ window.__ModuleLoader__.load({
           step,
           value: val,
           className: 'dgen-range-input',
-          style: { width: '100%', margin: '4px 0', cursor: 'pointer', accentColor: 'var(--dsw-alias-brand-primary,#3b82f6)' },
+          style: { width: '100%', margin: '4px 0', cursor: 'pointer', accentColor: 'var(--dsw-alias-state-business-primary,#3b82f6)' },
           onInput: handleInput,
           onChange: handleInput,
           onPointerUp: handleCommit,
@@ -3341,6 +3859,9 @@ window.__ModuleLoader__.load({
 
     function DatePickerControl({ label, value, context }) {
       const [date, setDate] = useState(value || new Date().toISOString().split('T')[0]);
+      useEffect(() => {
+        if (value !== undefined) setDate(value || '');
+      }, [value]);
       const handleChange = (e) => {
         setDate(e.target.value);
         context?.dispatchEvent?.('date_change', { date: e.target.value });
@@ -3358,27 +3879,33 @@ window.__ModuleLoader__.load({
 
     /**
      * Component: SafeRendererHost (Fault-Tolerant Sandbox Host)
-     * Executes renderer functions inside try-catch to guarantee DSH slot isolation.
+     * Renders component renderers as proper React components under ComponentErrorBoundary
+     * so React Hooks rules are always preserved.
      */
-    function SafeRendererHost({ renderer, node, context }) {
+    function SafeRendererHost({ renderer: RendererComp, node, context }) {
+      const childContext = useMemo(() => ({
+        ...context,
+        componentId: node.id,
+        dispatchEvent: (event, payload, category = 'local') => {
+          context.onEvent?.({
+            protocol: 'agent-genui-event',
+            version: '1.0',
+            eventId: 'evt_' + Math.random().toString(36).substring(2, 8),
+            uiId: context.uiId,
+            componentId: node.id,
+            event,
+            payload,
+            category,
+            timestamp: new Date().toLocaleTimeString(),
+          });
+        },
+      }), [context, node.id]);
+
+      if (RendererComp && RendererComp.__isReactComponent) {
+        return h(RendererComp, { ...(node.props || {}), context: childContext });
+      }
       try {
-        return renderer(node.props || {}, {
-          ...context,
-          componentId: node.id,
-          dispatchEvent: (event, payload, category = 'local') => {
-            context.onEvent?.({
-              protocol: 'agent-genui-event',
-              version: '1.0',
-              eventId: 'evt_' + Math.random().toString(36).substring(2, 8),
-              uiId: context.uiId,
-              componentId: node.id,
-              event,
-              payload,
-              category,
-              timestamp: new Date().toLocaleTimeString(),
-            });
-          },
-        });
+        return RendererComp(node.props || {}, childContext);
       } catch (err) {
         console.error('[GenUI Host Isolation] Renderer caught exception for node [' + node.type + ']:', err);
         return h('div', { className: 'dgen-fallback-box' },
@@ -3413,6 +3940,197 @@ window.__ModuleLoader__.load({
         parts.push(text.slice(lastIdx));
       }
       return parts.length > 0 ? parts : text;
+    }
+
+    /**
+     * Component: ApprovalCard (High-Risk Action / Command Approval)
+     */
+    function ApprovalCard({ title, summary, description, reason, command, target, riskLevel = 'high', impact, approveLabel = '批准执行', rejectLabel = '拒绝操作', action = 'approval_decision', context }) {
+      const [decision, setDecision] = useState('');
+      const riskMap = {
+        high: { label: '高风险', color: 'var(--dsw-alias-state-error-primary,#f25a5a)' },
+        medium: { label: '中风险', color: 'var(--dsw-alias-state-warn-primary,#f59e0b)' },
+        low: { label: '低风险', color: 'var(--dsw-alias-state-business-primary,#3b82f6)' }
+      };
+      const risk = riskMap[riskLevel] || riskMap.high;
+      const impactList = Array.isArray(impact) ? impact : (impact ? [impact] : []);
+      const cmdText = command || target || '';
+      const descText = summary || description || reason || '';
+
+      const handleDecide = (next) => {
+        setDecision(next);
+        context?.dispatchEvent?.(action, { decision: next, command: cmdText, riskLevel }, 'agent');
+      };
+
+      return h('div', { className: 'dgen-approval-card' },
+        h('div', { className: 'dgen-node-card-head', style: { marginBottom: '2px' } },
+          h('h3', { className: 'dgen-node-title' }, title || '操作安全确认'),
+          h('span', {
+            style: {
+              fontSize: '11px',
+              fontWeight: 650,
+              padding: '2px 9px',
+              borderRadius: '999px',
+              color: risk.color,
+              background: `color-mix(in srgb, ${risk.color} 14%, transparent)`,
+              border: `1px solid color-mix(in srgb, ${risk.color} 32%, transparent)`
+            }
+          }, risk.label)
+        ),
+        descText && h('p', { className: 'dgen-node-desc' }, descText),
+        cmdText && h('div', { className: 'dgen-approval-cmd' }, h('code', null, cmdText)),
+        impactList.length > 0 && h('ul', { style: { margin: '2px 0 0', paddingLeft: '18px', fontSize: '12px', color: 'var(--dsw-alias-label-secondary)', lineHeight: 1.55 } },
+          impactList.map((line, i) => h('li', { key: i }, line))
+        ),
+        h('div', { className: 'dgen-approval-actions' },
+          h('div', { style: { fontSize: '12px', color: 'var(--dsw-alias-label-secondary)' } },
+            decision === 'approved'
+              ? h('span', { style: { color: 'var(--dsw-alias-state-success-primary,#22c55e)', fontWeight: 650 } }, '✓ 已批准操作')
+              : decision === 'rejected'
+                ? h('span', { style: { color: 'var(--dsw-alias-state-error-primary,#f25a5a)', fontWeight: 650 } }, '✕ 已拒绝执行')
+                : '等待人工确认后继续'
+          ),
+          h('div', { style: { display: 'flex', gap: '8px' } },
+            h('button', {
+              type: 'button',
+              className: 'dgen-btn-secondary',
+              style: decision === 'rejected' ? { borderColor: 'var(--dsw-alias-state-error-primary,#f25a5a)', color: 'var(--dsw-alias-state-error-primary,#f25a5a)' } : undefined,
+              onClick: () => handleDecide('rejected')
+            }, rejectLabel),
+            h('button', {
+              type: 'button',
+              className: 'dgen-btn-primary',
+              onClick: () => handleDecide('approved')
+            }, approveLabel)
+          )
+        )
+      );
+    }
+
+    /**
+     * Component: TimelineCard (Chronological Audit / Incident Trail)
+     */
+    function TimelineCard({ title, subtitle, items, events, context }) {
+      const list = items || events || [];
+      const dotColors = {
+        completed: 'var(--dsw-alias-state-success-primary,#22c55e)',
+        running: 'var(--dsw-alias-state-business-primary,#3b82f6)',
+        warning: 'var(--dsw-alias-state-warn-primary,#f59e0b)',
+        failed: 'var(--dsw-alias-state-error-primary,#f25a5a)',
+        pending: 'var(--dsw-alias-label-tertiary,#858585)'
+      };
+      return h('div', { className: 'dgen-timeline-card' },
+        (title || subtitle) && h('div', { className: 'dgen-node-card-head', style: { marginBottom: '4px' } },
+          h('h3', { className: 'dgen-node-title' }, title || '事件时间线'),
+          subtitle && h('span', { style: { fontSize: '11px', color: 'var(--dsw-alias-label-tertiary)' } }, subtitle)
+        ),
+        h('div', { className: 'dgen-timeline-list' },
+          list.map((ev, idx) => {
+            const st = ev.status || 'completed';
+            const color = dotColors[st] || dotColors.completed;
+            return h('div', {
+              key: ev.id || idx,
+              className: 'dgen-timeline-item',
+              style: { cursor: 'pointer' },
+              onClick: () => context?.dispatchEvent?.('timeline_inspect', { id: ev.id || idx, time: ev.time, title: ev.title, status: st }, 'local')
+            },
+              h('span', {
+                className: 'dgen-timeline-dot',
+                style: { background: color, boxShadow: `0 0 0 3px color-mix(in srgb, ${color} 20%, transparent)` }
+              }),
+              h('div', { style: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '3px' } },
+                h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' } },
+                  h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
+                    ev.time && h('span', { className: 'dgen-task-duration' }, ev.time),
+                    h('strong', { style: { fontSize: '13px', color: 'var(--dsw-alias-label-primary)' } }, ev.title || ev.label)
+                  ),
+                  (ev.actor || ev.tag) && h('span', { className: 'dgen-version-badge' }, ev.actor || ev.tag)
+                ),
+                (ev.description || ev.details) && h('div', { style: { fontSize: '12px', color: 'var(--dsw-alias-label-secondary)', lineHeight: 1.5 } }, ev.description || ev.details)
+              )
+            );
+          })
+        )
+      );
+    }
+
+    /**
+     * Component: ChecklistCard (Interactive Verification Checklist)
+     */
+    function ChecklistCard({ title, description, items = [], confirmLabel, context }) {
+      const [checkedMap, setCheckedMap] = useState(() => {
+        const init = {};
+        items.forEach((it, idx) => { init[it.id || idx] = Boolean(it.checked); });
+        return init;
+      });
+      const [submitted, setSubmitted] = useState(false);
+
+      useEffect(() => {
+        const next = {};
+        items.forEach((it, idx) => { next[it.id || idx] = Boolean(it.checked); });
+        setCheckedMap(next);
+        setSubmitted(false);
+      }, [items]);
+
+      const doneCount = items.filter((it, idx) => checkedMap[it.id || idx]).length;
+      const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+      const missingRequired = items.some((it, idx) => it.required && !checkedMap[it.id || idx]);
+
+      const toggle = (key, it) => {
+        const nextVal = !checkedMap[key];
+        setCheckedMap((prev) => ({ ...prev, [key]: nextVal }));
+        setSubmitted(false);
+        context?.dispatchEvent?.('checklist_toggle', { itemId: key, label: it.label, checked: nextVal }, 'local');
+      };
+
+      const handleSubmit = () => {
+        setSubmitted(true);
+        const checkedIds = items.filter((it, idx) => checkedMap[it.id || idx]).map((it, idx) => it.id || idx);
+        context?.dispatchEvent?.('checklist_submit', { completed: doneCount, total: items.length, checkedIds }, 'agent');
+      };
+
+      return h('div', { className: 'dgen-checklist-card' },
+        h('div', { className: 'dgen-node-card-head', style: { marginBottom: '2px' } },
+          h('h3', { className: 'dgen-node-title' }, title || '核验检查清单'),
+          h('span', { className: 'dgen-version-badge' }, `${doneCount} / ${items.length} 已完成`)
+        ),
+        description && h('p', { className: 'dgen-node-desc' }, description),
+        h('div', { style: { width: '100%', height: '5px', background: 'color-mix(in srgb, var(--dsw-alias-border-l4) 50%, transparent)', borderRadius: '3px', overflow: 'hidden' } },
+          h('div', { style: { width: `${pct}%`, height: '100%', background: 'var(--dsw-alias-state-success-primary,#22c55e)', transition: 'width .2s ease' } })
+        ),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
+          items.map((it, idx) => {
+            const key = it.id || idx;
+            const isChecked = Boolean(checkedMap[key]);
+            return h('label', { key, className: 'dgen-checklist-item' },
+              h('input', {
+                type: 'checkbox',
+                checked: isChecked,
+                onChange: () => toggle(key, it),
+                style: { marginTop: '2px', accentColor: 'var(--dsw-alias-state-business-primary,#3b82f6)', cursor: 'pointer' }
+              }),
+              h('div', { style: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '3px' } },
+                h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
+                  h('span', { style: { fontSize: '13px', fontWeight: 500, color: 'var(--dsw-alias-label-primary)', textDecoration: isChecked ? 'line-through' : 'none', opacity: isChecked ? 0.72 : 1 } }, renderSimpleInline(it.label || it.title || '')),
+                  it.tag && h('span', { className: 'dgen-version-badge' }, it.tag)
+                ),
+                it.note && h('span', { style: { fontSize: '11.5px', color: 'var(--dsw-alias-label-tertiary)' } }, it.note)
+              )
+            );
+          })
+        ),
+        confirmLabel && h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', paddingTop: '6px' } },
+          h('span', { style: { fontSize: '12px', color: submitted ? 'var(--dsw-alias-state-success-primary,#22c55e)' : 'var(--dsw-alias-label-secondary)' } },
+            submitted ? '✓ 已记录核验结果' : (missingRequired ? '请先完成所有必选项' : '全部必选项已就绪')
+          ),
+          h('button', {
+            type: 'button',
+            className: 'dgen-btn-primary',
+            disabled: missingRequired,
+            onClick: handleSubmit
+          }, confirmLabel)
+        )
+      );
     }
 
     const Renderers = {
@@ -3455,8 +4173,8 @@ window.__ModuleLoader__.load({
                     width: '32px',
                     height: '32px',
                     borderRadius: '8px',
-                    background: 'color-mix(in srgb, var(--dsw-alias-brand-primary,#3b82f6) 12%, transparent)',
-                    color: 'var(--dsw-alias-brand-primary,#3b82f6)',
+                    background: 'color-mix(in srgb, var(--dsw-alias-state-business-primary,#3b82f6) 12%, transparent)',
+                    color: 'var(--dsw-alias-state-business-primary,#3b82f6)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -3507,7 +4225,7 @@ window.__ModuleLoader__.load({
         );
       },
 
-      code(props) {
+      code: Object.assign(function CodeCard(props) {
         const [copied, setCopied] = useState(false);
         const handleCopy = () => {
           if (navigator.clipboard) {
@@ -3536,12 +4254,12 @@ window.__ModuleLoader__.load({
             )
           )
         );
-      },
+      }, { __isReactComponent: true }),
 
       chart(props, context) {
         const chartType = props.chartType || 'line';
-        const series = props.series || [];
-        const unit = props.unit || props.yAxisLabel || '';
+        const series = props.series || props.data || [];
+        const unit = props.unit || props.yAxisUnit || props.yAxisLabel || '';
         const xAxisTitle = props.xAxisLabel || props.xLabel || '';
 
         // 统一 X 轴刻度防重叠抽样计算：点数过多时等距保留 6~8 个关键刻度
@@ -3585,7 +4303,7 @@ window.__ModuleLoader__.load({
               // Line
               h('polyline', {
                 fill: 'none',
-                stroke: 'var(--dsw-alias-brand-primary,#3b82f6)',
+                stroke: 'var(--dsw-alias-state-business-primary,#3b82f6)',
                 strokeWidth: '2.5',
                 strokeLinecap: 'round',
                 points: pts,
@@ -3600,7 +4318,7 @@ window.__ModuleLoader__.load({
                     cx,
                     cy,
                     r: 3.8,
-                    fill: 'var(--dsw-alias-brand-primary,#3b82f6)',
+                    fill: 'var(--dsw-alias-state-business-primary,#3b82f6)',
                     stroke: 'var(--dsw-alias-bg-layer-2)',
                     strokeWidth: 1.5,
                     style: { cursor: 'pointer' }
@@ -3640,8 +4358,8 @@ window.__ModuleLoader__.load({
             h('svg', { viewBox: '0 0 350 140', style: { width: '100%', height: '155px', marginTop: '6px' } },
               h('defs', null,
                 h('linearGradient', { id: gradId, x1: '0', y1: '0', x2: '0', y2: '1' },
-                  h('stop', { offset: '0%', stopColor: 'var(--dsw-alias-brand-primary,#3b82f6)', stopOpacity: 0.4 }),
-                  h('stop', { offset: '100%', stopColor: 'var(--dsw-alias-brand-primary,#3b82f6)', stopOpacity: 0.02 })
+                  h('stop', { offset: '0%', stopColor: 'var(--dsw-alias-state-business-primary,#3b82f6)', stopOpacity: 0.4 }),
+                  h('stop', { offset: '100%', stopColor: 'var(--dsw-alias-state-business-primary,#3b82f6)', stopOpacity: 0.02 })
                 )
               ),
               [0, 0.33, 0.66, 1].map((ratio, i) => {
@@ -3657,7 +4375,7 @@ window.__ModuleLoader__.load({
               h('polygon', { fill: `url(#${gradId})`, points: polyPts }),
               h('polyline', {
                 fill: 'none',
-                stroke: 'var(--dsw-alias-brand-primary,#3b82f6)',
+                stroke: 'var(--dsw-alias-state-business-primary,#3b82f6)',
                 strokeWidth: '2.2',
                 strokeLinecap: 'round',
                 points: linePts.join(' '),
@@ -3671,7 +4389,7 @@ window.__ModuleLoader__.load({
                     cx,
                     cy,
                     r: 3.5,
-                    fill: 'var(--dsw-alias-brand-primary,#3b82f6)',
+                    fill: 'var(--dsw-alias-state-business-primary,#3b82f6)',
                     stroke: 'var(--dsw-alias-bg-layer-2)',
                     strokeWidth: 1.5,
                     style: { cursor: 'pointer' }
@@ -3725,7 +4443,7 @@ window.__ModuleLoader__.load({
                     width: barW,
                     height: hVal,
                     rx: 3,
-                    fill: s.color || 'var(--dsw-alias-brand-primary,#3b82f6)',
+                    fill: s.color || 'var(--dsw-alias-state-business-primary,#3b82f6)',
                     style: { cursor: 'pointer', transition: 'opacity .15s' }
                   },
                     h('title', null, `${s.label}: ${s.value}${unit}`)
@@ -3834,7 +4552,7 @@ window.__ModuleLoader__.load({
               h('path', {
                 d: 'M 15 75 A 55 55 0 0 1 125 75',
                 fill: 'none',
-                stroke: pct > 85 ? '#38a169' : pct > 60 ? 'var(--dsw-alias-brand-primary,#3b82f6)' : (pct > 30 ? '#d69e2e' : '#e53e3e'),
+                stroke: pct > 85 ? '#38a169' : pct > 60 ? 'var(--dsw-alias-state-business-primary,#3b82f6)' : (pct > 30 ? '#d69e2e' : '#e53e3e'),
                 strokeWidth: 12,
                 strokeLinecap: 'round',
                 strokeDasharray: '172.78',
@@ -3891,7 +4609,7 @@ window.__ModuleLoader__.load({
                   cx,
                   cy,
                   r: 4.5,
-                  fill: p.color || 'var(--dsw-alias-brand-primary,#3b82f6)',
+                  fill: p.color || 'var(--dsw-alias-state-business-primary,#3b82f6)',
                   stroke: 'var(--dsw-alias-bg-layer-2)',
                   strokeWidth: 1.5,
                   style: { cursor: 'pointer' }
@@ -3914,6 +4632,62 @@ window.__ModuleLoader__.load({
             summary: props.summary,
             context
           });
+        }
+
+        // 8. Radar Chart
+        if (chartType === 'radar') {
+          const items = series.length > 0 ? series : [
+            { label: '性能', value: 85 },
+            { label: '可靠性', value: 92 },
+            { label: '可维护性', value: 78 },
+            { label: '安全性', value: 88 },
+            { label: '成本效率', value: 75 }
+          ];
+          const maxVal = Math.max(...items.map((s) => s.max || s.value || 0), 100);
+          const cx = 110;
+          const cy = 95;
+          const rMax = 68;
+          const n = items.length;
+          const pointAt = (idx, ratio) => {
+            const angle = (Math.PI * 2 * idx) / n - Math.PI / 2;
+            return [cx + Math.cos(angle) * rMax * ratio, cy + Math.sin(angle) * rMax * ratio];
+          };
+          const polyPts = items.map((s, idx) => pointAt(idx, Math.min(Math.max((s.value || 0) / maxVal, 0), 1)).join(',')).join(' ');
+          return h('div', { className: 'dgen-chart-block', style: { alignItems: 'center' } },
+            props.title && h('h3', { className: 'dgen-node-title' }, props.title),
+            props.description && h('p', { className: 'dgen-node-desc', style: { margin: '0 0 6px' } }, props.description),
+            h('svg', { viewBox: '0 0 220 195', style: { width: '100%', maxWidth: '280px', height: '190px' } },
+              [0.25, 0.5, 0.75, 1].map((lv, li) =>
+                h('polygon', {
+                  key: li,
+                  fill: 'none',
+                  stroke: 'var(--dsw-alias-border-l4)',
+                  strokeWidth: 1,
+                  points: items.map((_, idx) => pointAt(idx, lv).join(',')).join(' ')
+                })
+              ),
+              items.map((s, idx) => {
+                const [ex, ey] = pointAt(idx, 1);
+                const [lx, ly] = pointAt(idx, 1.22);
+                return h('g', { key: idx },
+                  h('line', { x1: cx, y1: cy, x2: ex, y2: ey, stroke: 'var(--dsw-alias-border-l4)', strokeWidth: 1 }),
+                  h('text', { x: lx, y: ly + 3, textAnchor: 'middle', fontSize: 9, fill: 'var(--dsw-alias-label-secondary)' }, s.label)
+                );
+              }),
+              h('polygon', {
+                fill: 'color-mix(in srgb, var(--dsw-alias-state-business-primary,#3b82f6) 24%, transparent)',
+                stroke: 'var(--dsw-alias-state-business-primary,#3b82f6)',
+                strokeWidth: 2,
+                points: polyPts
+              }),
+              items.map((s, idx) => {
+                const [px, py] = pointAt(idx, Math.min(Math.max((s.value || 0) / maxVal, 0), 1));
+                return h('circle', { key: idx, cx: px, cy: py, r: 3.5, fill: 'var(--dsw-alias-state-business-primary,#3b82f6)' },
+                  h('title', null, `${s.label}: ${s.value}${unit}`)
+                );
+              })
+            )
+          );
         }
 
         return h('div', null, '未知图表格式');
@@ -3950,7 +4724,7 @@ window.__ModuleLoader__.load({
                     fontWeight: 500,
                   },
                 }, n.label),
-                i < nodes.length - 1 && h('span', { style: { color: 'var(--dsw-alias-brand-primary,#3b82f6)', fontWeight: 700 } }, '➔')
+                i < nodes.length - 1 && h('span', { style: { color: 'var(--dsw-alias-state-business-primary,#3b82f6)', fontWeight: 700 } }, '➔')
               )
             )
           );
@@ -3990,7 +4764,7 @@ window.__ModuleLoader__.load({
             },
               h('defs', null,
                 h('marker', { id: 'dgen-seq-arr', viewBox: '0 0 10 10', refX: '8', refY: '5', markerWidth: '6', markerHeight: '6', orient: 'auto' },
-                  h('path', { d: 'M 0 1 L 10 5 L 0 9 z', fill: 'var(--dsw-alias-brand-primary,#3b82f6)' })
+                  h('path', { d: 'M 0 1 L 10 5 L 0 9 z', fill: 'var(--dsw-alias-state-business-primary,#3b82f6)' })
                 )
               ),
               actors.map((act, i) => {
@@ -4011,7 +4785,7 @@ window.__ModuleLoader__.load({
 
                 if (x1 === x2) {
                   return h('g', { key: i },
-                    h('path', { d: `M ${x1} ${y} h 28 v 16 h -28`, fill: 'none', stroke: 'var(--dsw-alias-brand-primary,#3b82f6)', markerEnd: 'url(#dgen-seq-arr)' }),
+                    h('path', { d: `M ${x1} ${y} h 28 v 16 h -28`, fill: 'none', stroke: 'var(--dsw-alias-state-business-primary,#3b82f6)', markerEnd: 'url(#dgen-seq-arr)' }),
                     h('text', { x: x1 + 34, y: y + 12, fontSize: '10', fill: 'var(--dsw-alias-label-secondary)' }, st.msg)
                   );
                 }
@@ -4019,7 +4793,7 @@ window.__ModuleLoader__.load({
                 return h('g', { key: i },
                   h('line', {
                     x1, y1: y, x2, y2: y,
-                    stroke: 'var(--dsw-alias-brand-primary,#3b82f6)',
+                    stroke: 'var(--dsw-alias-state-business-primary,#3b82f6)',
                     strokeWidth: '1.6',
                     strokeDasharray: isReturn ? '4 3' : 'none',
                     markerEnd: 'url(#dgen-seq-arr)'
@@ -4080,7 +4854,7 @@ window.__ModuleLoader__.load({
         return h('div', null, '未知图表格式');
       },
 
-      table(props, context) {
+      table: Object.assign(function TableCard(props) {
         const rawRows = useMemo(() => {
           if (Array.isArray(props.rows)) return props.rows;
           if (Array.isArray(props.data)) return props.data;
@@ -4205,9 +4979,10 @@ window.__ModuleLoader__.load({
             h('span', null, `显示 1-${sortedRows.length} 条，共 ${rawRows.length} 条`)
           )
         );
-      },
+      }, { __isReactComponent: true }),
 
-      form(props, context) {
+      form: Object.assign(function FormCard(props) {
+        const context = props.context;
         const fields = props.fields || [];
         const [formData, setFormData] = useState({});
 
@@ -4274,7 +5049,7 @@ window.__ModuleLoader__.load({
             }, props.resetText)
           )
         );
-      },
+      }, { __isReactComponent: true }),
 
       comparison(props, context) {
         return h(ComparisonCard, {
@@ -4283,13 +5058,13 @@ window.__ModuleLoader__.load({
           recommendedOptionId: props.recommendedOptionId,
           recommendationReason: props.recommendationReason,
           onSelect: (chosen) => {
-            context.dispatchEvent('choose_option', { optionId: chosen.id, label: chosen.label }, 'agent');
+            context.dispatchEvent('choose_option', { optionId: chosen.id, label: chosen.label || chosen.name }, 'agent');
           }
         });
       },
 
       taskPlan(props, context) {
-        const items = props.items || [];
+        const items = props.items || props.steps || [];
         const completedCount = items.filter((i) => i.status === 'completed').length;
         const percent = Math.round((completedCount / (items.length || 1)) * 100);
 
@@ -4320,7 +5095,7 @@ window.__ModuleLoader__.load({
                   ),
                   (it.details || it.description) && h('span', { style: { fontSize: '11px', color: 'var(--dsw-alias-label-secondary)', lineHeight: 1.4 } }, it.details || it.description)
                 ),
-                h('span', { style: { fontSize: '11px', textTransform: 'capitalize', fontWeight: 600, color: it.status === 'completed' ? '#38a169' : (it.status === 'running' ? 'var(--dsw-alias-brand-primary,#3b82f6)' : (it.status === 'failed' ? '#e53e3e' : 'var(--dsw-alias-label-secondary)')) } },
+                h('span', { style: { fontSize: '11px', textTransform: 'capitalize', fontWeight: 600, color: it.status === 'completed' ? '#38a169' : (it.status === 'running' ? 'var(--dsw-alias-state-business-primary,#3b82f6)' : (it.status === 'failed' ? '#e53e3e' : 'var(--dsw-alias-label-secondary)')) } },
                   it.status === 'completed' ? '✓ 完成' : (it.status === 'running' ? '● 进行中' : (it.status === 'failed' ? '✕ 失败' : '○ 待就绪'))
                 )
               )
@@ -4330,9 +5105,10 @@ window.__ModuleLoader__.load({
       },
 
       callout(props) {
-        return h('div', { className: 'dgen-callout' },
+        const tone = ['success', 'warning', 'danger'].includes(props.tone) ? ` dgen-callout-${props.tone}` : '';
+        return h('div', { className: `dgen-callout${tone}` },
           props.title && h('strong', { style: { display: 'block', marginBottom: '2px' } }, props.title),
-          h('span', null, props.message || '')
+          h('span', null, props.message || props.content || '')
         );
       },
 
@@ -4368,7 +5144,7 @@ window.__ModuleLoader__.load({
                 }
               },
                 h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
-                  h('span', { style: { color: 'var(--dsw-alias-brand-primary,#3b82f6)' } }, icon || '•'),
+                  h('span', { style: { color: 'var(--dsw-alias-state-business-primary,#3b82f6)' } }, icon || '•'),
                   h('span', null, text)
                 ),
                 badge && h('span', { className: 'dgen-version-badge' }, badge)
@@ -4383,7 +5159,7 @@ window.__ModuleLoader__.load({
           success: '#38a169',
           warning: '#d69e2e',
           danger: '#e53e3e',
-          info: 'var(--dsw-alias-brand-primary,#3b82f6)'
+          info: 'var(--dsw-alias-state-business-primary,#3b82f6)'
         };
         const color = toneColors[props.tone] || toneColors.info;
         return h('span', {
@@ -4543,6 +5319,18 @@ window.__ModuleLoader__.load({
 
       video(props) {
         return h(VideoPlayer, props);
+      },
+
+      approval(props, context) {
+        return h(ApprovalCard, { ...props, context });
+      },
+
+      timeline(props, context) {
+        return h(TimelineCard, { ...props, context });
+      },
+
+      checklist(props, context) {
+        return h(ChecklistCard, { ...props, context });
       },
 
     };
@@ -4751,19 +5539,13 @@ window.__ModuleLoader__.load({
     function dispatchModelRetryPrompt(promptText, hostEl, nextAttempt) {
       if (typeof document === 'undefined') return false;
 
-      if (hostEl) {
-        hostEl.setAttribute('data-dgen-retry-count', String(nextAttempt));
-        hostEl.setAttribute('data-dgen-retry-marker', 'true');
-      }
-
       const candidates = [
         document.querySelector('[data-composer-input="true"]'),
         document.querySelector('[data-composer-input]'),
         document.querySelector('[data-composer-card] [contenteditable="true"]'),
+        document.querySelector('[data-composer-card] textarea:not([readonly])'),
         document.querySelector('div[role="textbox"][contenteditable="true"]'),
         document.querySelector('[contenteditable="true"][role="textbox"]'),
-        document.querySelector('[contenteditable="true"]'),
-        document.querySelector('textarea:not([readonly]):not([class*="search"])'),
       ].filter(Boolean);
 
       const target = candidates[0];
@@ -4772,6 +5554,11 @@ window.__ModuleLoader__.load({
           if (navigator.clipboard) navigator.clipboard.writeText(promptText);
         } catch (_) {}
         return false;
+      }
+
+      if (hostEl) {
+        hostEl.setAttribute('data-dgen-retry-count', String(nextAttempt));
+        hostEl.setAttribute('data-dgen-retry-marker', 'true');
       }
 
       target.focus();
@@ -4809,9 +5596,10 @@ window.__ModuleLoader__.load({
       }
 
       setTimeout(() => {
-        const sendBtn = document.querySelector(
-          '[data-composer-send="true"], button[aria-label*="发送"], button[aria-label*="Send"], button[title*="发送"], button[title*="Send"], button[type="submit"]'
-        ) || target.closest('form')?.querySelector('button[type="submit"]');
+        const composerRoot = target.closest('[data-composer-card]') || document;
+        const sendBtn = composerRoot.querySelector(
+          '[data-composer-send="true"], button[aria-label*="发送"], button[aria-label*="Send"], button[title*="发送"], button[title*="Send"]'
+        );
 
         if (sendBtn && !sendBtn.disabled) {
           sendBtn.click();
@@ -4831,19 +5619,51 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * Component: ModelRetryCard (Interactive Model Repair & Bounded 3-Attempt Retry)
-     * Handles model input validation failures with deterministic diagnostics and 3-attempt bounded retry.
+     * Component: ModelRetryCard (Interactive Model Repair & Bounded Retry)
+     * Handles model input validation failures with deterministic diagnostics and bounded retry.
      */
-    function ModelRetryCard({ rawCode, parseError, errorType, errorPath, repairs, hostPre, onOpenInPlayground }) {
+    function ModelRetryCard({ rawCode, parseError, errorType, errorPath, repairs, hostPre, config, onOpenInPlayground }) {
+      const maxRetries = Math.min(Math.max(Number(config?.maxRepairAttempts) || 3, 1), 5);
+      const delayMs = typeof config?.autoRetryDelayMs === 'number' ? config.autoRetryDelayMs : 1500;
+      const initialCountdown = Math.max(1, Math.ceil(delayMs / 1000));
+      const autoDisabled = config?.modelRetryEnabled === false || config?.autoTriggerModelRetry === false || delayMs <= 0;
+
       const [attempt, setAttempt] = useState(() => detectConversationRetryAttempt(hostPre));
       const [isRetrying, setIsRetrying] = useState(false);
-      const [countdown, setCountdown] = useState(2);
-      const [autoRetryPaused, setAutoRetryPaused] = useState(false);
+      const [countdown, setCountdown] = useState(initialCountdown);
+      const [autoRetryPaused, setAutoRetryPaused] = useState(autoDisabled);
       const [showRaw, setShowRaw] = useState(false);
       const [copied, setCopied] = useState(false);
+      const [dispatchError, setDispatchError] = useState('');
 
-      const maxRetries = 3;
       const isExhausted = attempt >= maxRetries;
+
+      const handleTriggerRetry = useCallback(() => {
+        if (isRetrying || attempt >= maxRetries) return;
+        setDispatchError('');
+        const nextAttempt = attempt + 1;
+
+        const prompt = buildModelRepairPrompt({
+          error: parseError,
+          errorType,
+          path: errorPath,
+          repairs,
+          attempt,
+          rawCode,
+        });
+
+        const success = dispatchModelRetryPrompt(prompt, hostPre, nextAttempt);
+        if (success) {
+          setAttempt(nextAttempt);
+          setIsRetrying(true);
+        } else {
+          setAutoRetryPaused(true);
+          setDispatchError('未找到聊天输入框，已将修复指令复制至剪贴板，请手动粘贴发送。');
+          try {
+            navigator.clipboard?.writeText(prompt);
+          } catch (_) {}
+        }
+      }, [isRetrying, attempt, maxRetries, parseError, errorType, errorPath, repairs, rawCode, hostPre]);
 
       // Auto retry countdown timer
       useEffect(() => {
@@ -4857,30 +5677,7 @@ window.__ModuleLoader__.load({
         } else if (countdown === 0) {
           handleTriggerRetry();
         }
-      }, [countdown, isExhausted, isRetrying, autoRetryPaused]);
-
-      const handleTriggerRetry = () => {
-        if (isRetrying || attempt >= maxRetries) return;
-        setIsRetrying(true);
-        const nextAttempt = attempt + 1;
-        setAttempt(nextAttempt);
-
-        const prompt = buildModelRepairPrompt({
-          error: parseError,
-          errorType,
-          path: errorPath,
-          repairs,
-          attempt,
-          rawCode,
-        });
-
-        const success = dispatchModelRetryPrompt(prompt, hostPre, nextAttempt);
-        if (!success) {
-          try {
-            navigator.clipboard?.writeText(prompt);
-          } catch (_) {}
-        }
-      };
+      }, [countdown, isExhausted, isRetrying, autoRetryPaused, handleTriggerRetry]);
 
       const handleCopyPrompt = () => {
         const prompt = buildModelRepairPrompt({
@@ -4902,8 +5699,9 @@ window.__ModuleLoader__.load({
       const handleResetAndRetry = () => {
         setAttempt(0);
         setIsRetrying(false);
-        setAutoRetryPaused(false);
-        setCountdown(2);
+        setAutoRetryPaused(autoDisabled);
+        setCountdown(initialCountdown);
+        setDispatchError('');
         if (hostPre) {
           hostPre.removeAttribute('data-dgen-retry-count');
           hostPre.removeAttribute('data-dgen-retry-marker');
@@ -4929,7 +5727,7 @@ window.__ModuleLoader__.load({
           h('span', {
             className: `dgen-retry-badge ${isExhausted ? 'dgen-retry-badge-exhausted' : ''}`
           },
-            isExhausted ? '重试熔断 (3/3)' : `重试进度: ${attempt + 1} / ${maxRetries} 次`
+            isExhausted ? `重试熔断 (${maxRetries}/${maxRetries})` : `重试进度: ${attempt + 1} / ${maxRetries} 次`
           )
         ),
 
@@ -4943,24 +5741,27 @@ window.__ModuleLoader__.load({
           ),
           repairs && repairs.length > 0 && h('div', { className: 'dgen-retry-error-meta', style: { marginTop: '2px' } },
             `自愈处理: ${repairs.join('；')}`
+          ),
+          dispatchError && h('div', { className: 'dgen-retry-error-meta', style: { marginTop: '4px', color: '#d97706' } },
+            dispatchError
           )
         ),
 
         // Retrying status indicator
         isRetrying && h('div', { className: 'dgen-retry-status-row' },
           h('div', { className: 'dgen-skeleton-dot' }),
-          h('span', null, `已向模型发送修复指令，等待模型重新输出合规数据 (第 ${attempt}/3 次)...`)
+          h('span', null, `已向模型发送修复指令，等待模型重新输出合规数据 (第 ${attempt}/${maxRetries} 次)...`)
         ),
 
         // Auto retry countdown & progress bar
         !isExhausted && !isRetrying && !autoRetryPaused && countdown > 0 && h('div', null,
           h('div', { className: 'dgen-retry-status-row' },
-            h('span', null, `🤖 即将在 ${countdown} 秒后自动请求模型重新生成 (第 ${attempt + 1}/3 次)...`)
+            h('span', null, `🤖 即将在 ${countdown} 秒后自动请求模型重新生成 (第 ${attempt + 1}/${maxRetries} 次)...`)
           ),
           h('div', { className: 'dgen-retry-progress-bar' },
             h('div', {
               className: 'dgen-retry-progress-inner',
-              style: { width: `${(countdown / 2) * 100}%` }
+              style: { width: `${(countdown / initialCountdown) * 100}%` }
             })
           )
         ),
@@ -4974,7 +5775,7 @@ window.__ModuleLoader__.load({
             lineHeight: 1.5
           }
         },
-          '已连续 3 次尝试让模型重试修复该输入数据，但模型生成的内容仍未能通过协议校验。为避免死循环消耗 Token，已终止自动重试。您可以展开查看原始数据排查问题，或手动重置后重新发起。'
+          `已连续 ${maxRetries} 次尝试让模型重试修复该输入数据，但模型生成的内容仍未能通过协议校验。为避免死循环消耗 Token，已终止自动重试。您可以展开查看原始数据排查问题，或手动重置后重新发起。`
         ),
 
         // Action Buttons Row
@@ -5046,19 +5847,37 @@ window.__ModuleLoader__.load({
      * Component: ChatGenuiCard (Pure, Borderless Native Component in Conversation Flow)
      * Renders pure components directly into the conversation flow without nested wrappers or debug buttons.
      */
-    function ChatGenuiCard({ rawCode, hostPre, onOpenInPlayground }) {
+    function ChatGenuiCard({ rawCode, hostPre, isSettled, onOpenInPlayground }) {
+      const [runtimeConfig, setRuntimeConfig] = useState(() => loadRuntimeConfig());
+
+      useEffect(() => {
+        const refreshConfig = () => setRuntimeConfig(loadRuntimeConfig());
+        window.addEventListener('dsh-genui-config-updated', refreshConfig);
+        window.addEventListener('storage', refreshConfig);
+        return () => {
+          window.removeEventListener('dsh-genui-config-updated', refreshConfig);
+          window.removeEventListener('storage', refreshConfig);
+        };
+      }, []);
+
       const parsed = useMemo(() => {
-        return validateModelInput(rawCode, DEFAULT_CONFIG);
-      }, [rawCode]);
+        return validateModelInput(rawCode, runtimeConfig);
+      }, [rawCode, runtimeConfig]);
 
       const dsl = parsed.dsl;
-      const isStreaming = !parsed.valid && rawCode.includes('agent-genui') && !rawCode.trim().endsWith('}');
+      const isStreaming = !parsed.valid && !isSettled;
 
       if (isStreaming) {
         return h(GenuiSkeletonCard, { rawCode });
       }
 
       if (!parsed.valid || !dsl) {
+        if (runtimeConfig.modelRetryEnabled === false) {
+          return h('div', { className: 'dgen-fallback-box', style: { margin: '8px 0' } },
+            h('strong', null, '⚠️ GenUI 数据校验未通过'),
+            h('p', { style: { margin: '4px 0 0', fontSize: '12px' } }, parsed.error || 'DSL 格式不满足 agent-genui 协议规范')
+          );
+        }
         return h(ModelRetryCard, {
           rawCode,
           parseError: parsed.error,
@@ -5066,6 +5885,7 @@ window.__ModuleLoader__.load({
           errorPath: parsed.path,
           repairs: parsed.repairs,
           hostPre,
+          config: runtimeConfig,
           onOpenInPlayground,
         });
       }
@@ -5091,6 +5911,8 @@ window.__ModuleLoader__.load({
     let _chatObserver = null;
     let _scanTimer = null;
     const _mountRoots = new WeakMap();
+    const _mountedContainers = new Set();
+    const _settleTimers = new Set();
 
     function ensureGlobalStyles() {
       if (typeof document === 'undefined') return;
@@ -5101,6 +5923,19 @@ window.__ModuleLoader__.load({
       document.head.appendChild(styleEl);
     }
 
+    function cleanupDetachedMounts() {
+      for (const container of Array.from(_mountedContainers)) {
+        if (!container.isConnected) {
+          const root = _mountRoots.get(container);
+          if (root) {
+            try { root.unmount(); } catch (_) {}
+            _mountRoots.delete(container);
+          }
+          _mountedContainers.delete(container);
+        }
+      }
+    }
+
     function scheduleChatScan() {
       if (_scanTimer) return;
       _scanTimer = setTimeout(() => {
@@ -5109,19 +5944,42 @@ window.__ModuleLoader__.load({
       }, 40);
     }
 
+    function renderMountContainer(mountContainer, raw, pre, isSettled) {
+      const Component = h(ChatGenuiCard, {
+        rawCode: raw,
+        hostPre: pre,
+        isSettled,
+        onOpenInPlayground: (targetDsl) => {
+          window.__DSH_PENDING_GENUI_DSL__ = targetDsl;
+          window.dispatchEvent(new CustomEvent('dsh-load-genui-dsl'));
+          const sidebarBtn = document.querySelector('[data-tab-id="deepseek-genui"], button[title*="GenUI"]');
+          if (sidebarBtn) {
+            sidebarBtn.click();
+          }
+        }
+      });
+
+      if (createRoot) {
+        let root = _mountRoots.get(mountContainer);
+        if (!root) {
+          root = createRoot(mountContainer);
+          _mountRoots.set(mountContainer, root);
+        }
+        _mountedContainers.add(mountContainer);
+        root.render(Component);
+      } else if (ReactDOM && ReactDOM.render) {
+        ReactDOM.render(Component, mountContainer);
+      }
+    }
+
     function scanAndMountGenuiBlocks() {
       if (typeof document === 'undefined') return;
 
       ensureGlobalStyles();
+      cleanupDetachedMounts();
 
-      // Check user preference in settings
-      try {
-        const stored = localStorage.getItem(STORAGE_CONFIG_KEY);
-        if (stored) {
-          const cfg = JSON.parse(stored);
-          if (cfg.chatInPlaceEnabled === false) return;
-        }
-      } catch (_) {}
+      const runtimeCfg = loadRuntimeConfig();
+      if (runtimeCfg.chatInPlaceEnabled === false) return;
 
       const pres = document.querySelectorAll('pre');
       pres.forEach((pre) => {
@@ -5137,18 +5995,15 @@ window.__ModuleLoader__.load({
         if (!raw.includes('agent-genui')) return;
 
         const cls = ((pre.className || '') + ' ' + (codeEl.className || '')).toLowerCase();
-        const isCandidate = cls.includes('agent-genui') || cls.includes('genui') || cls.includes('json') || (raw.startsWith('{') && raw.includes('"protocol"'));
-        if (!isCandidate) return;
+        const isExplicitGenui = cls.includes('agent-genui') || cls.includes('language-genui') || cls.includes('genui');
 
-        let parsed = null;
-        try {
-          parsed = JSON.parse(raw);
-        } catch (_) {}
-
-        if (parsed && parsed.protocol !== 'agent-genui') return;
+        // For non-explicit fences (e.g. ```json), only intercept if it cleanly parses as an agent-genui payload
+        const validated = validateModelInput(raw, runtimeCfg);
+        if (!isExplicitGenui && !(validated.valid && validated.dsl?.protocol === 'agent-genui')) {
+          return;
+        }
 
         // Locate outer code block card wrapper in DSH markdown renderer
-        // In DSH, markdown code blocks are wrapped in an element with [data-code-block-banner] and outer card styles
         let hostEl = pre;
         const banner = pre.parentElement?.querySelector('[data-code-block-banner]')
           || pre.closest(':has(>[data-code-block-banner])');
@@ -5172,36 +6027,44 @@ window.__ModuleLoader__.load({
         hostEl.style.display = 'none';
         pre.style.display = 'none';
 
-        const isComplete = Boolean(parsed || raw.trim().endsWith('}') || raw.includes('```'));
-        if (isComplete) {
+        if (validated.valid) {
+          if (pre._dgenSettleTimer) {
+            clearTimeout(pre._dgenSettleTimer);
+            _settleTimers.delete(pre._dgenSettleTimer);
+            pre._dgenSettleTimer = null;
+          }
           pre.setAttribute('data-dgen-intercepted', 'ready');
-        } else {
-          pre.setAttribute('data-dgen-intercepted', 'streaming');
+          pre.setAttribute('data-dgen-settled', 'true');
+          renderMountContainer(mountContainer, raw, pre, true);
+          return;
         }
 
-        const Component = h(ChatGenuiCard, {
-          rawCode: raw,
-          hostPre: pre,
-          onOpenInPlayground: (targetDsl) => {
-            window.__DSH_PENDING_GENUI_DSL__ = targetDsl;
-            window.dispatchEvent(new CustomEvent('dsh-load-genui-dsl'));
-            const sidebarBtn = document.querySelector('[data-tab-id="deepseek-genui"], button[title*="GenUI"]');
-            if (sidebarBtn) {
-              sidebarBtn.click();
+        // Streaming or incomplete explicit agent-genui block: wait for text to stabilize before treating as error
+        pre.setAttribute('data-dgen-intercepted', 'streaming');
+        const settled = pre.getAttribute('data-dgen-settled') === 'true' && pre._dgenLastRaw === raw;
+        if (pre._dgenLastRaw !== raw) {
+          pre._dgenLastRaw = raw;
+          pre.removeAttribute('data-dgen-settled');
+          if (pre._dgenSettleTimer) {
+            clearTimeout(pre._dgenSettleTimer);
+            _settleTimers.delete(pre._dgenSettleTimer);
+          }
+          const tId = setTimeout(() => {
+            _settleTimers.delete(tId);
+            pre._dgenSettleTimer = null;
+            if (!pre.isConnected) return;
+            pre.setAttribute('data-dgen-settled', 'true');
+            const latestRaw = ((pre.querySelector('code') || pre).textContent || '').trim();
+            if (latestRaw === pre._dgenLastRaw) {
+              pre.setAttribute('data-dgen-intercepted', 'ready');
+              renderMountContainer(mountContainer, latestRaw, pre, true);
             }
-          }
-        });
-
-        if (createRoot) {
-          let root = _mountRoots.get(mountContainer);
-          if (!root) {
-            root = createRoot(mountContainer);
-            _mountRoots.set(mountContainer, root);
-          }
-          root.render(Component);
-        } else if (ReactDOM && ReactDOM.render) {
-          ReactDOM.render(Component, mountContainer);
+          }, 700);
+          pre._dgenSettleTimer = tId;
+          _settleTimers.add(tId);
         }
+
+        renderMountContainer(mountContainer, raw, pre, settled);
       });
     }
 
@@ -5452,13 +6315,6 @@ window.__ModuleLoader__.load({
         setEvents((prev) => [eventObj, ...prev.slice(0, 49)]);
       }, [config.logEvents]);
 
-      const layoutClass = useMemo(() => {
-        const type = normalizedDsl?.layout?.type || 'stack';
-        if (type === 'grid') return 'dgen-layout-grid';
-        if (type === 'row') return 'dgen-layout-row';
-        return 'dgen-layout-stack';
-      }, [normalizedDsl?.layout?.type]);
-
       return h('div', { style: { display: 'flex', flexDirection: 'column' } },
         // 1. Subcategory Tab Bar (DSH Filter Pattern)
         h('nav', { className: 'dgen-subtabs', role: 'tablist', 'aria-label': 'Visual Categories' },
@@ -5630,6 +6486,7 @@ window.__ModuleLoader__.load({
         setConfig(newCfg);
         try {
           localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(newCfg));
+          window.dispatchEvent(new CustomEvent('dsh-genui-config-updated'));
         } catch (_) {}
       };
 
@@ -5638,7 +6495,7 @@ window.__ModuleLoader__.load({
         h('header', { className: 'dgen-head' },
           h('div', { className: 'dgen-title-row' },
             h('h1', { className: 'dgen-title' }, t('page.title')),
-            h('span', { className: 'dgen-version-badge' }, 'v1.0.4')
+            h('span', { className: 'dgen-version-badge' }, 'v1.0.5')
           ),
           h('p', { className: 'dgen-intro' }, t('page.description'))
         ),
@@ -5712,8 +6569,12 @@ window.__ModuleLoader__.load({
         // 2. Chat In-Place Codeblock Interceptor & Live Card Replacer
         if (typeof document !== 'undefined') {
           ensureGlobalStyles();
-          _chatObserver = new MutationObserver(() => {
-            scheduleChatScan();
+          _chatObserver = new MutationObserver((mutations) => {
+            const relevant = mutations.some((m) => {
+              const el = m.target && m.target.nodeType === 1 ? m.target : m.target?.parentElement;
+              return !el || (!el.closest('.dgen-chat-block-mount') && !el.closest('.dgen-page'));
+            });
+            if (relevant) scheduleChatScan();
           });
           _chatObserver.observe(document.body, {
             childList: true,
@@ -5729,6 +6590,24 @@ window.__ModuleLoader__.load({
               _chatObserver.disconnect();
               _chatObserver = null;
             }
+            if (_scanTimer) {
+              clearTimeout(_scanTimer);
+              _scanTimer = null;
+            }
+            for (const tId of _settleTimers) {
+              clearTimeout(tId);
+            }
+            _settleTimers.clear();
+            for (const container of Array.from(_mountedContainers)) {
+              const root = _mountRoots.get(container);
+              if (root) {
+                try { root.unmount(); } catch (_) {}
+                _mountRoots.delete(container);
+              }
+              _mountedContainers.delete(container);
+            }
+            const styleEl = document.getElementById('dgen-global-styles');
+            if (styleEl) styleEl.remove();
           });
         }
       },

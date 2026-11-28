@@ -39,14 +39,21 @@ Agent GenUI（Generative UI）全功能生成式界面运行时与可视化组�
 
 | 维度 | 组件覆盖 | 核心特性说明 |
 | :--- | :--- | :--- |
-| **1. 基础展示** | `Text`, `Markdown`, `List`, `Badge`, `Tabs`, `Accordion`, `Tooltip`, `Popover` | 原生 Markdown 解析排版、状态角标胶囊（成功/警告/危险）、抽屉式平滑折叠面板（Accordion）。 |
+| **1. 基础展示** | `Text`, `Markdown`, `List`, `Badge`, `Accordion`, `Callout` | 原生 Markdown 解析排版、状态角标胶囊（成功/警告/危险）、抽屉式平滑折叠面板（Accordion）。 |
 | **2. 布局容器** | `Card`, `Grid`, `Stack`, `Split` (分栏), `Container` (嵌套容器) | 响应式多列网格、弹性堆叠（水平/垂直）、双列分栏对照，完美自适应窗口拉伸。 |
-| **3. 交互控件** | `Button`, `Input`, `Select`, `Checkbox`, `Radio`, `Switch`, `Slider`, `DatePicker` | 全量接入 DSH 控件规范，受控双向绑定；**滑块支持拖动手势 60fps 平滑渲染与松手单次 Commit 提交（彻底避免高频滑动刷屏）**，文本输入配备 400ms 防抖与回车即时提交，事件统一经由 `agent-genui-event` 分发上报。 |
-| **4. 数据可视化** | `Line`, `Area`, `Bar`, `Donut`, `Pie`, `Radar`, `Scatter`, `Heatmap`, `Funnel`, `Gauge` | **全量配备笛卡尔坐标系**：X/Y 轴基线、数值网格、刻度标签、单位显示、悬浮数值 Tooltip 与图例色阶。 |
+| **3. 交互控件** | `Button`, `Input`, `Select`, `Switch`, `Slider`, `DatePicker`, `Form` | 全量接入 DSH 控件规范，受控双向绑定；**滑块支持拖动手势 60fps 平滑渲染与松手单次 Commit 提交（彻底避免高频滑动刷屏）**，文本输入配备 400ms 防抖与回车即时提交，事件统一经由 `agent-genui-event` 分发上报。 |
+| **4. 数据可视化** | `Line`, `Area`, `Bar`, `Donut`, `Pie`, `Radar`, `Scatter`, `Heatmap`, `Gauge` | **全量配备笛卡尔坐标系**：X/Y 轴基线、数值网格、刻度标签、单位显示、悬浮数值 Tooltip 与图例色阶。 |
 | **5. 图形可视化** | `Flowchart`, `Sequence`, `ER`, `StateMachine`, `Architecture`, `Mindmap / Network` | **React Flow 画布 & Mermaid 10.x 双引擎**：架构拓扑常驻自由切换，时序图真实生命线与定向箭头。 |
 | **6. 开发者 UI** | `Code`, `Diff Viewer`, `JSON Viewer`, `Tree View`, `Terminal` | 行号高亮与复制、Git 级版本对比（增删着色）、交互式 JSON 树折叠、文件目录树、仿真控制台日志。 |
 | **7. 多媒体体系** | `SafeImage`, `Image Gallery`, `Audio Player`, `Video Player` | 协议安全校验、加载失败优雅兜底、点击全屏大图预览、多图缩略图画廊、仿声波动态音频播报。 |
-| **+ Agent 决策** | `Comparison`, `Task Plan`, `Metric`, `Callout` | 方案横向多维对比（支持单选 + 确认采纳提交）、多阶段分布式任务编排执行流水线。 |
+| **+ Agent 决策与人机协同** | `Comparison`, `Task Plan`, `Approval`, `Timeline`, `Checklist`, `Metric`, `Callout` | 方案横向多维对比（支持单选与采纳提交）、任务流水线、高危操作审批确认、审计事件时间线、必选项核验清单与分级提示框，并提供「组合看板」复合模板。 |
+
+---
+
+## 🚀 1.0.5 轻量化引导、新交互组件与组合看板扩展
+
+- **按需 Skill 认知与无状态预校验**：`index.js` 通过 `systemPrompt` 轻量化声明（`order: 9050`、`interpolate: false`）与 `agent-genui` Skill 注册协同，并新增 `genui_validate` 无状态结构校验工具，声明 `engines.dsh: >=0.2.0 <0.3.0`。
+- **新增交互原语与组合看板预设**：补齐 `approval`（高风险操作审批确认）、`timeline`（审计/排查时间线）、`checklist`（核验检查清单）渲染器与分级 `callout`，并在预览目录新增「🧩 组合看板」分类及 9 项高价值预设。
 
 ---
 
@@ -292,16 +299,16 @@ npm run verify
 ```powershell
 npm run pack
 ```
-将在当前目录生成 `civilization-deepseek-genui-1.0.0.tgz`，已包含完整的離线 Mermaid 运行时及本地静态资源。
+将在当前目录生成 `civilization-deepseek-genui-<version>.tgz`，已包含完整的离线 Mermaid 运行时及本地静态资源。
 
 ### 3. 在 DSH 宿主中安装与启用
 * **开发模式安装（目录软链）**：
   ```powershell
-  plugin_manager action=install_bundle target="d:\project\dsh-plugins\deepseek-genui"
+  dsh plugin --profile web add "d:\project\dsh-plugins\deepseek-genui"
   ```
 * **生产模式安装（压缩包分发）**：
   ```powershell
-  plugin_manager action=install_bundle target="d:\project\dsh-plugins\deepseek-genui\civilization-deepseek-genui-1.0.0.tgz"
+  dsh plugin --profile web add "d:\project\dsh-plugins\deepseek-genui\civilization-deepseek-genui-<version>.tgz"
   ```
 * 安装后刷新 DSH 宿主窗口，左侧边栏即刻出现 GenUI 图标与面板。
 
@@ -317,5 +324,5 @@ npm run pack
 | `vendor/mermaid.min.js` | 本地内嵌的 Mermaid 10.9.1 官方完整渲染引擎包（3.3MB），彻底摆脱对 CDN 的依赖。 |
 | `agent-genui-system-design.md` | Agent GenUI Runtime 完整系统架构规范与数据协议技术方案文档。 |
 | `cordis.patch.yml` | 插件装载补丁配置，注册 `deepseek-genui` 面板项。 |
-| `package.json` | 模块声明清单（v1.0.0 正式版），配置发布文件白名单与校验脚本。 |
+| `package.json` | 模块声明清单，配置 DSH 兼容范围（`>=0.2.0 <0.3.0`）、发布文件白名单与校验脚本。 |
 | `locale/` | 国际化支持字典（`zh.json`, `en.json`）。 |

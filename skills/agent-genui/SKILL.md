@@ -88,7 +88,11 @@ source: bundled
   }
 }
 ```
-*`chartType` 支持：`"line"` (折线图)、`"bar"` (柱状图)、`"area"` (面积图)、`"scatter"` (散点图)、`"radar"` (雷达图)、`"pie"` (饼图)、`"donut"` (环形图)。*
+*`chartType` 支持：*
+- `line` / `bar` / `area` / `pie` / `donut` / `radar`：使用 `series: [{ label, value }]`
+- `scatter`：使用 `points: [{ x, y, label? }]`
+- `heatmap`：使用 `dataset: number[][]`、`xLabels: string[]`、`yLabels: string[]`
+- `gauge`：使用 `value: number`、`max?: number`、`unit?: string`、`target?: number`
 
 ---
 
@@ -257,25 +261,25 @@ source: bundled
 ---
 
 ### 10. 结构化概览卡片（`type: "card"`）
-支持条目清单、图标、分类标签与详细说明（如建议清单、方案总览）：
+支持条目清单、图标、分类标签与详细说明（如巡检摘要、方案总览）：
 ```json
 {
   "id": "card_summary",
   "type": "card",
   "props": {
-    "title": "建议新增清单",
+    "title": "核心服务健康巡检",
     "items": [
       {
-        "icon": "📦",
-        "title": "P0: 基础 UI 与交互原语",
-        "tags": ["Markdown", "Text", "List", "Button", "Badge", "Tabs", "Accordion", "Alert"],
-        "description": "这是当前最大的基础能力缺口。没有这些组件，模型很难把复杂 UI 组织成清晰、完整的界面。"
+        "icon": "🟢",
+        "title": "API Gateway 网关集群",
+        "tags": ["6/6 在线", "P99 14ms"],
+        "description": "路由转发与限流模块运行平稳，无异常熔断。"
       },
       {
-        "icon": "🔀",
-        "title": "P0: 代码变更与人工审批",
-        "tags": ["Diff Viewer", "Patch Preview", "Approval Panel", "Confirmation Dialog"],
-        "description": "对于代码 Agent，展示修改前后差异、让用户审查变更、确认高风险操作，比增加更多装饰性图表更有价值。"
+        "icon": "🟡",
+        "title": "Billing Worker 结算队列",
+        "tags": ["3/4 在线", "队列堆积 120"],
+        "description": "检测到轻微慢查询波动，建议关注数据库连接池水位。"
       }
     ]
   }
@@ -284,8 +288,8 @@ source: bundled
 
 ---
 
-### 11. 交互表单控件（`type: "form"` / `button` / `slider` / `select`）
-用于向用户收集参数，支持滑块、下拉框、单选与提交按钮：
+### 11. 交互表单控件（`type: "form"` / `button` / `slider` / `select` / `switch` / `datePicker`）
+用于向用户收集参数，支持滑块、下拉框、开关、日期选择与提交按钮：
 ```json
 {
   "id": "f1",
@@ -307,28 +311,87 @@ source: bundled
 
 ---
 
-## 💡 最佳实践
-
-1. **直接输出代码块**：在回答用户时，不需要让用户去哪里搜索或配置，直接给出 ```agent-genui 代码块即可。DSH 聊天前端已装配自动渲染拦截器，能将此代码块就地变为交互式卡片。
-2. **组合使用**：可以使用 `layout: { "type": "stack", "gap": "md" }` 或 `layout: { "type": "grid", "gap": "md" }` 组合多个不同组件（例如：顶部 1 个 `metric` 指标，中间 1 个 `chart` 图表，底部 1 个 `table` 数据表或 `comparison` 方案对比）。
-3. **保持 JSON 语法严谨**：属性名必须用双引号包裹，字符串内部的引号要转义，避免末尾逗号（trailing comma）。
+### 12. 提示与告警框（`type: "callout"`）& 折叠面板（`type: "accordion"`）
+`callout` 支持 `tone: "info" | "success" | "warning" | "danger"`：
+```json
+{
+  "id": "co1",
+  "type": "callout",
+  "props": {
+    "tone": "warning",
+    "title": "风险提示",
+    "message": "支付网关 P99 延迟上升 18%，建议检查上游连接池设置。"
+  }
+}
+```
+`accordion` 用于可折叠 FAQ / 分段详情（`items: [{ title, content }]`）。
 
 ---
 
-## 🛡️ 模型输入校验与 3 次有界重试机制 (Validation & Bounded Retry)
+### 13. 运维/高风险操作审批（`type: "approval"`）
+用于远程命令、生产发布、变更操作的人工确认（`riskLevel: "high" | "medium" | "low"`）：
+```json
+{
+  "id": "appr1",
+  "type": "approval",
+  "props": {
+    "title": "生产集群 Nginx 配置重载确认",
+    "riskLevel": "high",
+    "summary": "将在 prod-gateway-01 上校验并热重载反向代理配置。",
+    "command": "ssh prod-gateway-01 \"sudo nginx -t && sudo systemctl reload nginx\"",
+    "impact": ["影响节点：prod-gateway-01", "变更文件：/etc/nginx/conf.d/upstream.conf"],
+    "approveLabel": "批准执行",
+    "rejectLabel": "拒绝操作"
+  }
+}
+```
 
-系统对模型输出的 ```agent-genui``` 代码块执行严格的多层输入校验与解析保护：
+---
 
-1. **轻量自愈优先（Deterministic Self-Healing）**：
-   - 运行时内置容错清洗层，能自动修复尾部多余逗号（trailing comma）、非标引号、Python 风格布尔值（`True`/`False`/`None`）以及闭合括号残缺；
-   - 能够自愈的问题直接就地渲染，不消耗模型重试轮次。
+### 14. 事件时间线（`type: "timeline"`）& 核验检查清单（`type: "checklist"`）
+- `timeline` 用于故障排查复盘、发布轨迹与审计事件（`status: "completed" | "running" | "warning" | "failed" | "pending"`）：
+```json
+{
+  "id": "tl1",
+  "type": "timeline",
+  "props": {
+    "title": "故障处置时间线",
+    "items": [
+      { "id": "e1", "time": "21:14:02", "title": "触发延迟告警", "description": "P99 突破 350ms", "status": "warning", "actor": "Prometheus" },
+      { "id": "e2", "time": "21:15:18", "title": "定位慢查询并限流", "description": "批处理并发已下调至 4", "status": "completed", "actor": "DeepSeek Agent" }
+    ]
+  }
+}
+```
+- `checklist` 用于上线前核验、自检清单（支持进度计算、必选项校验与提交确认）：
+```json
+{
+  "id": "chk1",
+  "type": "checklist",
+  "props": {
+    "title": "上线前安全核验清单",
+    "confirmLabel": "提交核验状态",
+    "items": [
+      { "id": "c1", "label": "已完成配置语法校验", "checked": true, "required": true, "tag": "必选" },
+      { "id": "c2", "label": "已完成备份快照", "checked": false, "required": true, "tag": "必选" }
+    ]
+  }
+}
+```
 
-2. **多层校验拦截（Multi-Layer Validation）**：
-   - **JSON 语法层**：若出现非闭合、截断或非法语法，校验拦截器将提取错误定位；
-   - **协议根结构**：必填 `protocol="agent-genui"`, `version="1.0"`, `id`, `layout`, `children`；
-   - **组件契约层**：每个节点必须声明合法的 `type`，且各组件必填 props 不得缺失（例如图表必须包含 `series` 或 `data`，拓扑图必须包含描述数据）。
+---
 
-3. **3 次有界重试闭环（Max 3 Retries）**：
-   - **触发重试**：当模型输入数据无法解析或未通过校验时，系统自动或通过交互卡片向模型下发结构化修复指令；
-   - **精确报错定位**：修复指令中明确附带【错误类型】、【错误详情】与【定位路径】，指导模型定向修正；
-   - **3 次熔断上限**：最多允许重试 3 次；若连续 3 次均无法解析，系统将触发硬熔断，停止向模型继续发消息，并在界面提供查看原始数据、复制诊断信息或手动重置的兜底选项，彻底杜绝死循环消耗 Token。
+### 15. 开发者辅助视图（`jsonViewer` / `treeView` / `terminal`）
+- `jsonViewer`：`{ "title": "协议结构", "data": { ... } }`
+- `treeView`：`{ "title": "目录结构", "nodes": [{ "name": "src", "type": "folder", "children": [...] }] }`
+- `terminal`：`{ "title": "执行日志", "logs": [{ "type": "command", "text": "$ npm test" }, { "type": "success", "text": "PASS" }] }`
+- `diagram` 还支持 `diagramType: "er"`（`entities`, `relations`）与 `diagramType: "stateMachine"`（`states`, `transitions`）。
+
+---
+
+## 💡 最佳实践（含组合看板范式）
+
+1. **直接输出代码块**：在回答用户时，直接给出 ```agent-genui 代码块，DSH 聊天前端会自动就地渲染。
+2. **高频组合看板范式（Dashboard Pattern）**：综合监控或排查总结推荐使用 `layout: { "type": "stack", "gap": "md" }`，将多张连续 `metric`（自动聚合为响应式 KPI 磁贴行）+ 1 个 `chart` + 1 个 `callout` 诊断结论 + 1 个 `table` 明细或 `approval` 操作确认组合在同一个卡片中。
+3. **保持 JSON 语法严谨**：属性名必须用双引号包裹，字符串内部的引号要转义，避免末尾逗号（trailing comma）。
+4. **复杂 JSON 可选预校验**：构建包含多组图表或拓扑节点的复杂 DSL 时，可先调用 `genui_validate` 工具检查 JSON 语法与组件契约，确认 `valid: true` 后再输出给用户。
