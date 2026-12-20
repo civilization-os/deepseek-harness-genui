@@ -338,6 +338,31 @@ window.__ModuleLoader__.load({
       '.dgen-checklist-item:hover{border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 42%,var(--dsw-alias-border-l4));transform:translateX(2px)}',
       '.dgen-checklist-item.checked{background:color-mix(in srgb,var(--dsw-alias-state-success-primary,#22c55e) 7%,var(--dsw-alias-bg-layer-2));border-color:color-mix(in srgb,var(--dsw-alias-state-success-primary,#22c55e) 35%,var(--dsw-alias-border-l4))}',
 
+      /* Right-Pane Live Board */
+      '.dgen-board-shell{display:flex;flex-direction:column;height:100%;min-height:0;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-family:var(--dsw-font-sans,system-ui,-apple-system,sans-serif)}',
+      '.dgen-board-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid var(--dsw-alias-border-l4);background:var(--dsw-alias-bg-layer-2);flex-shrink:0}',
+      '.dgen-board-tabs{display:flex;align-items:center;gap:6px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:thin}',
+      '.dgen-board-tab{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;border:1px solid var(--dsw-alias-border-l4);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;transition:transform .18s var(--dgen-ease-spring),border-color .16s ease,color .16s ease,background-color .16s ease}',
+      '.dgen-board-tab:hover{color:var(--dsw-alias-label-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 40%,var(--dsw-alias-border-l4))}',
+      '.dgen-board-tab.active{color:var(--dsw-alias-state-business-primary,#3b82f6);border-color:var(--dsw-alias-state-business-primary,#3b82f6);background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 11%,var(--dsw-alias-bg-layer-2));font-weight:600}',
+      '.dgen-board-tab-ver{font-size:10px;opacity:.75;font-family:ui-monospace,monospace}',
+      '.dgen-board-tab-close{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:4px;border:none;background:transparent;color:inherit;opacity:.6;cursor:pointer;padding:0;font-size:12px;line-height:1}',
+      '.dgen-board-tab-close:hover{opacity:1;background:color-mix(in srgb,var(--dsw-alias-label-primary) 12%,transparent)}',
+      '.dgen-board-live-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:600;color:#22c55e;background:color-mix(in srgb,#22c55e 12%,transparent);border:1px solid color-mix(in srgb,#22c55e 28%,transparent);flex-shrink:0}',
+      '.dgen-board-live-dot{width:6px;height:6px;border-radius:50%;background:#22c55e;animation:dgenBreathing 2s ease-in-out infinite}',
+      '.dgen-board-meta-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 14px;border-bottom:1px solid var(--dsw-alias-border-l4);background:color-mix(in srgb,var(--dsw-alias-bg-layer-2) 60%,var(--dsw-alias-bg-layer-1));font-size:11.5px;color:var(--dsw-alias-label-secondary);flex-shrink:0;flex-wrap:wrap}',
+      '.dgen-board-dsl-box{margin:0 0 12px;padding:12px;border-radius:10px;border:1px solid var(--dsw-alias-border-l4);background:var(--dsw-alias-bg-layer-2);display:flex;flex-direction:column;gap:8px;animation:dgenSlideIn .2s var(--dgen-ease-spring) both}',
+      '.dgen-board-dsl-textarea{box-sizing:border-box;width:100%;min-height:180px;padding:10px;border-radius:8px;border:1px solid var(--dsw-alias-border-l4);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;line-height:1.5;resize:vertical;outline:none}',
+      '.dgen-board-dsl-textarea:focus{border-color:var(--dsw-alias-state-business-primary,#3b82f6)}',
+      '.dgen-board-body{flex:1;min-height:0;overflow-y:auto;padding:14px}',
+      '.dgen-board-empty{display:flex;flex-direction:column;gap:16px;padding:20px 18px;border:1px solid var(--dsw-alias-border-l4);border-radius:14px;background:linear-gradient(180deg,color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 5%,var(--dsw-alias-bg-layer-2)),var(--dsw-alias-bg-layer-2));color:var(--dsw-alias-label-secondary);animation:dgenReveal .28s var(--dgen-ease-spring) both}',
+      '.dgen-board-starter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}',
+      '.dgen-board-starter{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:12px;border-radius:10px;border:1px solid var(--dsw-alias-border-l4);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);cursor:pointer;text-align:left;transition:transform .2s var(--dgen-ease-spring),border-color .16s ease,box-shadow .2s ease}',
+      '.dgen-board-starter:hover{transform:translateY(-2px);border-color:var(--dsw-alias-state-business-primary,#3b82f6);box-shadow:0 6px 16px -6px color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 24%,transparent)}',
+      '.dgen-board-starter:active{transform:scale(.97)}',
+      '.dgen-chat-pin-row{display:flex;justify-content:flex-end;margin-bottom:4px;opacity:.72;transition:opacity .16s ease}',
+      '.dgen-chat-direct-wrap:hover .dgen-chat-pin-row{opacity:1}',
+
       /* Form controls for settings */
       '.dgen-switch{position:relative;display:inline-block;width:38px;height:22px;flex-shrink:0;cursor:pointer}',
       '.dgen-switch input{opacity:0;width:0;height:0}',
@@ -6046,6 +6071,29 @@ window.__ModuleLoader__.load({
         });
       }
 
+      const [pinned, setPinned] = useState(false);
+
+      const handlePinToBoard = async () => {
+        try {
+          const sid = typeof window !== 'undefined'
+            ? (window.__DSH_ACTIVE_SESSION_ID__ || 'default')
+            : 'default';
+          const res = await callBoardApi('board.upsert', {
+            sessionId: sid,
+            tabId: dsl.id || `pinned_${Date.now()}`,
+            title: dsl.title || '固定卡片',
+            icon: '📌',
+            dsl,
+          });
+          if (res && res.ok !== false) {
+            setPinned(true);
+            if (typeof window !== 'undefined') {
+              window.dispatchEvent(new CustomEvent('dsh-genui:board-updated'));
+            }
+          }
+        } catch (_) {}
+      };
+
       // Render the GenUI tree DIRECTLY into the message stream without artificial wrappers or debug toolbars
       return h('div', {
         className: 'dgen-chat-direct-wrap',
@@ -6055,6 +6103,13 @@ window.__ModuleLoader__.load({
           boxSizing: 'border-box'
         }
       },
+        h('div', { className: 'dgen-chat-pin-row' },
+          h('button', {
+            type: 'button',
+            className: 'dgen-btn-xs',
+            onClick: handlePinToBoard,
+          }, pinned ? '✓ 已固定到实时面板' : '📌 固定到实时面板')
+        ),
         h(ComponentErrorBoundary, null,
           h(GenuiCardTree, { dsl })
         )
@@ -6694,12 +6749,473 @@ window.__ModuleLoader__.load({
       );
     }
 
+    let _liveConnection = null;
+    const LIVE_BOARD_ID = 'deepseek-genui-live-board';
+    const LIVE_BOARD_KIND = 'deepseek-genui-live-board';
+
+    async function callBoardApi(method, args = {}) {
+      if (_liveConnection?.rpc?.call) {
+        const res = await _liveConnection.rpc.call('/deepseek-genui', method, args);
+        if (res && res.ok) return res.value;
+        if (res && res.ok === false) {
+          throw new Error(res.error?.message || res.error || '实时面板操作失败');
+        }
+        return res;
+      }
+      if (typeof fetch === 'function') {
+        const res = await fetch('/deepseek-genui/api/board', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ method, args }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (json && json.ok === false) {
+          throw new Error(json.error?.message || json.error || '实时面板操作失败');
+        }
+        return json && json.ok === true && 'value' in json ? json.value : json;
+      }
+      throw new Error('实时面板连接不可用');
+    }
+
+    function GenuiBoardIcon({ size = 16 }) {
+      return h('svg', {
+        width: size,
+        height: size,
+        viewBox: '0 0 24 24',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 1.8,
+        strokeLinecap: 'round',
+        strokeLinejoin: 'round',
+      },
+        h('rect', { x: 3, y: 3, width: 18, height: 18, rx: 3 }),
+        h('path', { d: 'M3 9h18' }),
+        h('path', { d: 'M9 21V9' }),
+      );
+    }
+
+    function LiveBoardTabTitle() {
+      return h(React.Fragment, null,
+        h(GenuiBoardIcon, { size: 15 }),
+        h('span', null, '实时面板')
+      );
+    }
+
+    const BOARD_STARTERS = [
+      {
+        tabId: 'progress',
+        title: '任务进度',
+        icon: '🚀',
+        desc: '多步骤任务流水线与实时状态',
+        dsl: {
+          protocol: 'agent-genui',
+          version: '1.0',
+          id: 'board_progress',
+          title: '当前任务执行进度',
+          layout: { type: 'stack', gap: 'md' },
+          children: [
+            {
+              id: 'tp1',
+              type: 'taskPlan',
+              props: {
+                items: [
+                  { id: 't1', label: '需求拆解与方案确认', status: 'completed' },
+                  { id: 't2', label: '核心模块实现与联调', status: 'completed' },
+                  { id: 't3', label: '实时面板状态接入', status: 'running', details: '等待模型或用户进一步指令...' },
+                  { id: 't4', label: '回归验证与交付', status: 'pending' },
+                ],
+              },
+            },
+          ],
+        },
+      },
+      {
+        tabId: 'metrics',
+        title: '监控看板',
+        icon: '📊',
+        desc: 'KPI 指标磁贴 + 趋势折线图',
+        dsl: {
+          protocol: 'agent-genui',
+          version: '1.0',
+          id: 'board_metrics',
+          title: '系统实时监控看板',
+          layout: { type: 'stack', gap: 'md' },
+          children: [
+            { id: 'm1', type: 'metric', props: { title: '吞吐 QPS', value: '12,480', unit: 'req/s', change: '+18.2%', changeType: 'up' } },
+            { id: 'm2', type: 'metric', props: { title: '服务可用率', value: '99.98', unit: '%', change: '+0.02%', changeType: 'up' } },
+            {
+              id: 'c1',
+              type: 'chart',
+              props: {
+                chartType: 'line',
+                title: '最近请求趋势',
+                yAxisUnit: 'req/s',
+                series: [
+                  { label: '09:00', value: 6200 },
+                  { label: '10:00', value: 8900 },
+                  { label: '11:00', value: 11200 },
+                  { label: '12:00', value: 12480 },
+                ],
+              },
+            },
+          ],
+        },
+      },
+      {
+        tabId: 'arch',
+        title: '架构拓扑',
+        icon: '🏗️',
+        desc: '分层服务架构与依赖连线',
+        dsl: {
+          protocol: 'agent-genui',
+          version: '1.0',
+          id: 'board_arch',
+          title: '服务分层拓扑',
+          layout: { type: 'stack', gap: 'md' },
+          children: [
+            {
+              id: 'd1',
+              type: 'diagram',
+              props: {
+                diagramType: 'architecture',
+                title: '端到端系统拓扑',
+                tiers: [
+                  { name: '接入层', nodes: ['Web 宿主', 'API 网关'] },
+                  { name: '核心服务', nodes: ['Agent Runtime', 'GenUI 引擎'] },
+                  { name: '存储层', nodes: ['Session Store', '向量检索'] },
+                ],
+              },
+            },
+          ],
+        },
+      },
+      {
+        tabId: 'choice',
+        title: '待决策项',
+        icon: '⚖️',
+        desc: '交互式方案选择与确认卡片',
+        dsl: {
+          protocol: 'agent-genui',
+          version: '1.0',
+          id: 'board_choice',
+          title: '下一步行动确认',
+          layout: { type: 'stack', gap: 'md' },
+          children: [
+            {
+              id: 'ch1',
+              type: 'choice',
+              props: {
+                title: '请选择优先推进方向',
+                multiple: false,
+                options: [
+                  { id: 'opt1', label: '继续完善实时监控指标', badge: '推荐', description: '接入更多实时图表与告警' },
+                  { id: 'opt2', label: '补充架构与时序拓扑', description: '梳理核心调用链路' },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ];
+
+    function LiveBoardTabBody({ sessionId }) {
+      const effectiveSessionId = sessionId || 'default';
+      const [board, setBoard] = useState({ sessionId: effectiveSessionId, activeTabId: null, tabs: [], revision: 0 });
+      const [localActiveId, setLocalActiveId] = useState(null);
+      const [editOpen, setEditOpen] = useState(false);
+      const [editText, setEditText] = useState('');
+      const [editError, setEditError] = useState('');
+      const [boardError, setBoardError] = useState('');
+      const [starterMenuOpen, setStarterMenuOpen] = useState(false);
+      const revRef = React.useRef(-1);
+
+      useEffect(() => {
+        ensureGlobalStyles();
+      }, []);
+
+      useEffect(() => {
+        if (sessionId && typeof window !== 'undefined') {
+          window.__DSH_ACTIVE_SESSION_ID__ = sessionId;
+        }
+      }, [sessionId]);
+
+      const fetchBoard = React.useCallback(async (force = false) => {
+        try {
+          const data = await callBoardApi('board.get', { sessionId: effectiveSessionId });
+          if (data) {
+            setBoardError('');
+            if (force || data.revision !== revRef.current) {
+              revRef.current = data.revision;
+              setBoard(data);
+              setLocalActiveId((prev) => {
+                if (data.activeTabId && data.tabs.some((t) => t.tabId === data.activeTabId)) {
+                  return data.activeTabId;
+                }
+                if (prev && data.tabs.some((t) => t.tabId === prev)) return prev;
+                return data.tabs[0]?.tabId ?? null;
+              });
+            }
+          }
+        } catch (err) {
+          setBoardError(err?.message || '同步失败');
+        }
+      }, [effectiveSessionId]);
+
+      useEffect(() => {
+        revRef.current = -1;
+        fetchBoard(true);
+        const onBoardUpdated = () => void fetchBoard(true);
+        if (typeof window !== 'undefined') {
+          window.addEventListener('dsh-genui:board-updated', onBoardUpdated);
+        }
+        const timer = setInterval(() => void fetchBoard(false), 1500);
+        return () => {
+          if (typeof window !== 'undefined') {
+            window.removeEventListener('dsh-genui:board-updated', onBoardUpdated);
+          }
+          clearInterval(timer);
+        };
+      }, [fetchBoard]);
+
+      const handleSelectTab = async (tabId) => {
+        setLocalActiveId(tabId);
+        setEditOpen(false);
+        setEditError('');
+        try {
+          await callBoardApi('board.setActive', { sessionId: effectiveSessionId, tabId });
+        } catch (_) {}
+      };
+
+      const handleRemoveTab = async (e, tabId) => {
+        e.stopPropagation();
+        try {
+          await callBoardApi('board.remove', { sessionId: effectiveSessionId, tabId });
+          setEditOpen(false);
+          fetchBoard(true);
+        } catch (err) {
+          setBoardError(err?.message || '关闭页签失败');
+        }
+      };
+
+      const handleSpawnStarter = async (starter) => {
+        setStarterMenuOpen(false);
+        try {
+          const res = await callBoardApi('board.upsert', {
+            sessionId: effectiveSessionId,
+            tabId: starter.tabId,
+            title: starter.title,
+            icon: starter.icon,
+            dsl: starter.dsl,
+          });
+          if (res && res.ok === false) {
+            setBoardError(res.error || '创建模板失败');
+            return;
+          }
+          setBoardError('');
+          fetchBoard(true);
+        } catch (err) {
+          setBoardError(err?.message || '创建模板失败');
+        }
+      };
+
+      const tabs = Array.isArray(board.tabs) ? board.tabs : [];
+      const currentTab = tabs.find((t) => t.tabId === localActiveId) || tabs[0] || null;
+
+      const handleToggleEdit = () => {
+        if (!currentTab) return;
+        if (!editOpen) {
+          setEditText(JSON.stringify(currentTab.dsl, null, 2));
+          setEditError('');
+        }
+        setEditOpen(!editOpen);
+      };
+
+      const handleApplyEdit = async () => {
+        if (!currentTab) return;
+        try {
+          const res = await callBoardApi('board.upsert', {
+            sessionId: effectiveSessionId,
+            tabId: currentTab.tabId,
+            title: currentTab.title,
+            icon: currentTab.icon,
+            dsl: editText,
+          });
+          if (res && !res.ok) {
+            setEditError(res.error || 'DSL 校验未通过');
+            return;
+          }
+          setEditError('');
+          setEditOpen(false);
+          fetchBoard(true);
+        } catch (err) {
+          setEditError(err?.message || '更新失败');
+        }
+      };
+
+      return h('div', { className: 'dgen-board-shell' },
+        h('div', { className: 'dgen-board-bar' },
+          h('div', { className: 'dgen-board-tabs', role: 'tablist' },
+            tabs.length === 0
+              ? h('span', { style: { fontSize: '12.5px', color: 'var(--dsw-alias-label-primary)', fontWeight: 600 } }, 'GenUI 实时面板')
+              : tabs.map((tab) => {
+                  const isActive = currentTab && tab.tabId === currentTab.tabId;
+                  return h('div', {
+                    key: tab.tabId,
+                    role: 'tab',
+                    'aria-selected': isActive,
+                    className: 'dgen-board-tab' + (isActive ? ' active' : ''),
+                    onClick: () => handleSelectTab(tab.tabId),
+                  },
+                    tab.icon && h('span', null, tab.icon),
+                    h('span', null, tab.title || tab.tabId),
+                    h('span', { className: 'dgen-board-tab-ver' }, `v${tab.version || 1}`),
+                    h('button', {
+                      type: 'button',
+                      className: 'dgen-board-tab-close',
+                      title: '关闭页签',
+                      onClick: (e) => handleRemoveTab(e, tab.tabId),
+                    }, '×')
+                  );
+                })
+          ),
+          h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 } },
+            h('span', { className: 'dgen-board-live-pill', title: `会话: ${effectiveSessionId}` },
+              h('span', { className: 'dgen-board-live-dot' }),
+              'Live'
+            ),
+            tabs.length > 0 && h('button', {
+              type: 'button',
+              className: 'dgen-btn-xs',
+              onClick: () => setStarterMenuOpen((v) => !v),
+            }, '+ 模板'),
+            h('button', {
+              type: 'button',
+              className: 'dgen-btn-xs',
+              title: '刷新实时面板',
+              onClick: () => fetchBoard(true),
+            }, '↻')
+          )
+        ),
+        starterMenuOpen && tabs.length > 0 && h('div', {
+          style: {
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '6px',
+            padding: '8px 12px',
+            borderBottom: '1px solid var(--dsw-alias-border-l4)',
+            background: 'var(--dsw-alias-bg-layer-2)',
+          },
+        },
+          BOARD_STARTERS.map((s) => h('button', {
+            key: s.tabId,
+            type: 'button',
+            className: 'dgen-preset-chip',
+            onClick: () => handleSpawnStarter(s),
+          }, `${s.icon} ${s.title}`))
+        ),
+        currentTab && h('div', { className: 'dgen-board-meta-bar' },
+          h('span', null, `页签 ID: ${currentTab.tabId} · 版本 v${currentTab.version || 1} · ${currentTab.updatedAt ? new Date(currentTab.updatedAt).toLocaleTimeString() : '刚刚'}`),
+          h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
+            h('button', { type: 'button', className: 'dgen-btn-xs', onClick: handleToggleEdit }, editOpen ? '收起 JSON' : '✏️ 编辑 JSON')
+          )
+        ),
+        h('div', { className: 'dgen-board-body' },
+          boardError && h('div', { className: 'dgen-callout dgen-callout-danger', style: { marginBottom: '10px' } }, `⚠️ 实时面板通信异常: ${boardError}`),
+          editOpen && currentTab && h('div', { className: 'dgen-board-dsl-box' },
+            h('textarea', {
+              className: 'dgen-board-dsl-textarea',
+              value: editText,
+              onChange: (e) => setEditText(e.target.value),
+            }),
+            editError && h('div', { className: 'dgen-form-error' }, `⚠️ ${editError}`),
+            h('div', { style: { display: 'flex', justifyContent: 'flex-end', gap: '8px' } },
+              h('button', { type: 'button', className: 'dgen-btn-secondary', onClick: () => setEditOpen(false) }, '取消'),
+              h('button', { type: 'button', className: 'dgen-btn-primary', onClick: handleApplyEdit }, '应用更新')
+            )
+          ),
+          currentTab
+            ? h(ComponentErrorBoundary, { key: `${currentTab.tabId}:${currentTab.version}` },
+                h(GenuiCardTree, { dsl: currentTab.dsl })
+              )
+            : h('div', { className: 'dgen-board-empty' },
+                h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
+                  h(GenuiBoardIcon, { size: 22 }),
+                  h('div', null,
+                    h('div', { style: { fontSize: '14px', fontWeight: 650, color: 'var(--dsw-alias-label-primary)' } }, 'GenUI 实时面板就绪'),
+                    h('div', { style: { fontSize: '12px', marginTop: '2px' } }, '模型调用 genui_board_upsert 后会在此自动创建并持续更新页签；你也可以先点下方模板立即体验：')
+                  )
+                ),
+                h('div', { className: 'dgen-board-starter-grid' },
+                  BOARD_STARTERS.map((s) => h('button', {
+                    key: s.tabId,
+                    type: 'button',
+                    className: 'dgen-board-starter',
+                    onClick: () => handleSpawnStarter(s),
+                  },
+                    h('div', { style: { fontSize: '13px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' } },
+                      h('span', null, s.icon),
+                      h('span', null, s.title)
+                    ),
+                    h('div', { style: { fontSize: '11.5px', color: 'var(--dsw-alias-label-secondary)', lineHeight: '1.45' } }, s.desc)
+                  ))
+                )
+              )
+        )
+      );
+    }
+
     return {
       inject: ['slots', 'locale'],
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, 'en', en), 'deepseek-genui: en dictionary');
         ctx.effect(() => ctx.locale.register(NS, 'zh', zh), 'deepseek-genui: zh dictionary');
         const t = ctx.locale.bind(NS);
+
+        // 0. Right-Pane Live Board (optional inject for connection & sidebarRightTabs)
+        if (typeof ctx.inject === 'function') {
+          ctx.inject(['connection'], (scope) => {
+            _liveConnection = scope.connection;
+            scope.effect(() => () => {
+              if (_liveConnection === scope.connection) {
+                _liveConnection = null;
+              }
+            });
+          });
+
+          ctx.inject(['sidebarRightTabs'], (scope) => {
+            if (!scope.sidebarRightTabs?.register) return;
+            scope.effect(() => scope.sidebarRightTabs.register({
+              id: LIVE_BOARD_ID,
+              kind: LIVE_BOARD_KIND,
+              priority: 'extension',
+              keepMounted: true,
+              title: () => '实时面板',
+              guide: [{
+                id: 'genui-live-board',
+                commandId: 'workspace.genuiLiveBoard',
+                order: 25,
+                title: () => 'GenUI 实时面板',
+                description: () => '查看模型持续维护的多页签实时看板、架构图与交互状态',
+                icon: GenuiBoardIcon,
+              }],
+            }), 'deepseek-genui: live board tab definition');
+          });
+        }
+
+        ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () =>
+          ctx.slots.register(
+            { name: 'sidebar.right.pane.tab', key: LIVE_BOARD_ID },
+            LiveBoardTabBody,
+          ),
+        ), 'deepseek-genui: live board tab body');
+
+        ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab.title', () =>
+          ctx.slots.register(
+            { name: 'sidebar.right.pane.tab.title', key: LIVE_BOARD_ID },
+            LiveBoardTabTitle,
+          ),
+        ), 'deepseek-genui: live board tab title');
 
         // 1. Sidebar Panellist & Main Studio Panel
         ctx.slots.inject('main', () =>

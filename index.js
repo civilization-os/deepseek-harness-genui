@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { createReadStream } from 'node:fs';
+import { createReadStream, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { stat, readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { homedir } from 'node:os';
 import { join, normalize, relative, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const name = 'deepseek-genui';
 export const PLUGIN_ID = '@civilization/deepseek-genui';
@@ -11,9 +13,72 @@ export const inject = {
   skills: { optional: true },
   systemPrompt: { optional: true },
   tools: { optional: true },
+  connection: { optional: true },
 };
 
 const vendorRoot = fileURLToPath(new URL('./vendor/', import.meta.url));
+
+/**
+ * 兼容 pnpm/symlink/Junction 场景加载宿主可选包
+ */
+async function importHostPackage(pkgName) {
+  try {
+    return await import(pkgName);
+  } catch {
+    const bases = [
+      join(process.cwd(), 'package.json'),
+      join(homedir(), '.dsh', 'profiles', 'base', 'package.json'),
+      join(homedir(), '.dsh', 'profiles', 'package.json'),
+    ];
+    for (const base of bases) {
+      try {
+        const req = createRequire(base);
+        const resolved = req.resolve(pkgName);
+        return await import(pathToFileURL(resolved).href);
+      } catch {}
+    }
+    return null;
+  }
+}
+
+/**
+ * 在兼容 Cordis `ctx.inject(['svc'], fn)` 与测试 Mock `ctx` 的前提下安全绑定可选服务
+ */
+function bindOptionalService(ctx, serviceName, handler) {
+  if (typeof ctx.inject === 'function') {
+    ctx.inject([serviceName], (scope) => {
+      if (scope?.[serviceName]) {
+        handler(scope, scope[serviceName]);
+      }
+    });
+    return;
+  }
+  if (ctx?.[serviceName]) {
+    handler(ctx, ctx[serviceName]);
+  }
+}
+
+/**
+ * 当宿主未暴露 @deepseek-ai/dsh-tools 时的轻量 defineTool 兼容构造器
+ */
+function fallbackDefineTool(options) {
+  const properties = {};
+  const required = [];
+  for (const [key, spec] of Object.entries(options.parameters || {})) {
+    const { required: isReq, ...rest } = spec || {};
+    properties[key] = rest;
+    if (isReq) required.push(key);
+  }
+  const parameters = { type: 'object', properties, ...(required.length ? { required } : {}), additionalProperties: false };
+  return {
+    name: options.name,
+    description: options.description,
+    parameters,
+    output: options.output,
+    validate: (args) => ({ valid: true, value: args }),
+    execute: options.execute,
+  };
+}
 
 /**
  * 在不破坏字符串字面量的前提下，去除 JSON 对象/数组中的尾部多余逗号
@@ -161,6 +226,187 @@ export function evaluateGenuiTrigger(text) {
 }
 
 /**
+ * 创建按会话隔离的右侧实时面板存储（支持多页签、版本号、LRU 上限与可选本地持久化）
+ */
+export function createLiveBoardStore(options = {}) {
+  const maxSessions = typeof options.maxSessions === 'number' ? options.maxSessions : 50;
+  const storageDir = options.storageDir === undefined
+    ? join(homedir(), '.dsh', 'genui-boards')
+    : options.storageDir;
+  const boards = new Map();
+
+  function resolveKey(sessionId) {
+    return sessionId ? String(sessionId) : 'default';
+  }
+
+  function boardFilePath(key) {
+    if (!storageDir) return null;
+    const safeName = key.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120) || 'default';
+    return join(storageDir, `${safeName}.json`);
+  }
+
+  function persistBoard(key, board) {
+    const file = boardFilePath(key);
+    if (!file) return;
+    try {
+      mkdirSync(storageDir, { recursive: true });
+      writeFileSync(file, JSON.stringify(board), 'utf8');
+    } catch {}
+  }
+
+  function loadPersistedBoard(key) {
+    const file = boardFilePath(key);
+    if (!file) return null;
+    try {
+      const parsed = JSON.parse(readFileSync(file, 'utf8'));
+      if (parsed && Array.isArray(parsed.tabs)) {
+        return {
+          sessionId: key,
+          activeTabId: parsed.activeTabId ?? null,
+          tabs: parsed.tabs,
+          revision: typeof parsed.revision === 'number' ? parsed.revision : 1,
+        };
+      }
+    } catch {}
+    return null;
+  }
+
+  function getLoadedBoard(sessionId) {
+    const key = resolveKey(sessionId);
+    let board = boards.get(key);
+    if (!board) {
+      board = loadPersistedBoard(key);
+      if (board) {
+        if (boards.size >= maxSessions) {
+          const oldestKey = boards.keys().next().value;
+          if (oldestKey !== undefined) boards.delete(oldestKey);
+        }
+        boards.set(key, board);
+      }
+    }
+    return board;
+  }
+
+  function ensureBoard(sessionId) {
+    const key = resolveKey(sessionId);
+    let board = getLoadedBoard(key);
+    if (!board) {
+      if (boards.size >= maxSessions) {
+        const oldestKey = boards.keys().next().value;
+        if (oldestKey !== undefined) boards.delete(oldestKey);
+      }
+      board = { sessionId: key, activeTabId: null, tabs: [], revision: 0 };
+      boards.set(key, board);
+    }
+    return board;
+  }
+
+  return {
+    getBoard(sessionId) {
+      const key = resolveKey(sessionId);
+      const board = getLoadedBoard(key);
+      if (!board) {
+        return { sessionId: key, activeTabId: null, tabs: [], revision: 0 };
+      }
+      return {
+        sessionId: board.sessionId,
+        activeTabId: board.activeTabId,
+        revision: board.revision,
+        tabs: board.tabs.map((t) => ({ ...t })),
+      };
+    },
+
+    getBoardSummary(sessionId) {
+      const board = getLoadedBoard(sessionId);
+      if (!board || board.tabs.length === 0) return [];
+      return board.tabs.map((t) => ({ tabId: t.tabId, title: t.title, version: t.version }));
+    },
+
+    upsertTab(sessionId, { tabId, title, icon, dsl }) {
+      const validation = validateGenuiDSL(dsl);
+      if (!validation.valid) {
+        return {
+          ok: false,
+          error: validation.error,
+          errorType: validation.errorType,
+          path: validation.path,
+        };
+      }
+      const board = ensureBoard(sessionId);
+      const safeId = String(tabId || validation.dsl.id || `tab_${board.tabs.length + 1}`).trim() || `tab_${board.tabs.length + 1}`;
+      const safeTitle = String(title || validation.dsl.title || safeId).trim();
+      const now = Date.now();
+      const idx = board.tabs.findIndex((t) => t.tabId === safeId);
+      let tab;
+      if (idx >= 0) {
+        tab = {
+          ...board.tabs[idx],
+          title: safeTitle,
+          icon: icon !== undefined ? icon : board.tabs[idx].icon,
+          dsl: validation.dsl,
+          updatedAt: now,
+          version: (board.tabs[idx].version || 1) + 1,
+        };
+        board.tabs[idx] = tab;
+      } else {
+        tab = {
+          tabId: safeId,
+          title: safeTitle,
+          icon: icon || '',
+          dsl: validation.dsl,
+          updatedAt: now,
+          version: 1,
+        };
+        board.tabs.push(tab);
+      }
+      board.activeTabId = safeId;
+      board.revision += 1;
+      persistBoard(board.sessionId, board);
+      return {
+        ok: true,
+        tab: { ...tab },
+        activeTabId: board.activeTabId,
+        revision: board.revision,
+        tabCount: board.tabs.length,
+      };
+    },
+
+    setActiveTab(sessionId, tabId) {
+      const board = getLoadedBoard(sessionId);
+      if (!board) return { ok: false, error: '当前会话暂无实时面板' };
+      const target = board.tabs.find((t) => t.tabId === String(tabId));
+      if (!target) return { ok: false, error: `未找到页签: ${tabId}` };
+      board.activeTabId = target.tabId;
+      board.revision += 1;
+      persistBoard(board.sessionId, board);
+      return { ok: true, activeTabId: board.activeTabId, revision: board.revision };
+    },
+
+    removeTab(sessionId, tabId) {
+      const board = getLoadedBoard(sessionId);
+      if (!board) return { ok: true, removed: false, remainingTabs: 0, revision: 0 };
+      const prevLen = board.tabs.length;
+      board.tabs = board.tabs.filter((t) => t.tabId !== String(tabId));
+      const removed = board.tabs.length !== prevLen;
+      if (removed) {
+        if (board.activeTabId === String(tabId)) {
+          board.activeTabId = board.tabs[0]?.tabId ?? null;
+        }
+        board.revision += 1;
+        persistBoard(board.sessionId, board);
+      }
+      return {
+        ok: true,
+        removed,
+        activeTabId: board.activeTabId,
+        remainingTabs: board.tabs.length,
+        revision: board.revision,
+      };
+    },
+  };
+}
+
+/**
  * 创建每轮动态可视化提醒控制器，负责触发判断、同轮去重与隐式触发冷却
  */
 export function createGenuiReminderController(options = {}) {
@@ -168,6 +414,7 @@ export function createGenuiReminderController(options = {}) {
     createUserMessageImpl,
     boundSummaryImpl = (s) => (s.length > 120 ? `${s.slice(0, 117)}...` : s),
     cooldownTurns = 1,
+    getBoardSummaryImpl,
   } = options;
 
   const agentStates = new Map();
@@ -181,11 +428,14 @@ export function createGenuiReminderController(options = {}) {
     return state;
   }
 
-  function buildReminderMessage() {
+  function buildReminderMessage(boardTabs = []) {
+    const boardHint = boardTabs.length > 0
+      ? ` 当前右侧实时面板已有页签：[${boardTabs.map((t) => `${t.tabId}(${t.title})`).join(', ')}]，持续演进的状态或看板优先调用 genui_board_upsert 原地更新。`
+      : '';
     const payload = {
       content: [{
         type: 'text',
-        text: '<system-reminder>本轮内容适合结构化可视化展示，请优先输出 ```agent-genui JSON 卡片（常用 metric/chart/comparison/diagram 可直接按系统提示模板输出，复杂组件可先调用 agent-genui skill）。</system-reminder>',
+        text: `<system-reminder>本轮内容适合结构化可视化展示，请优先输出 \`\`\`agent-genui JSON 卡片（常用 metric/chart/comparison/choice/diagram 可直接按系统提示模板输出，复杂组件可先调用 agent-genui skill）。${boardHint}</system-reminder>`,
       }],
       source: {
         kind: 'agent-genui',
@@ -256,9 +506,13 @@ export function createGenuiReminderController(options = {}) {
       state.lastRemindedTurn = payload.turn;
       state.cooldown = evaluation.explicit ? 0 : cooldownTurns;
 
+      const boardTabs = typeof getBoardSummaryImpl === 'function'
+        ? getBoardSummaryImpl(agent.session?.id ?? agent.id)
+        : [];
+
       return {
         ...decision,
-        messages: [...(decision.messages ?? []), buildReminderMessage()],
+        messages: [...(decision.messages ?? []), buildReminderMessage(boardTabs)],
       };
     },
 
@@ -271,25 +525,30 @@ export function createGenuiReminderController(options = {}) {
 }
 
 export async function apply(ctx) {
+  const boardStore = createLiveBoardStore();
+  let boardToolsRegistered = false;
+
   // 1. 注册 DSH Agent Skill 认知协议（完整组件契约按需加载）
   try {
     const skillPath = new URL('./skills/agent-genui/SKILL.md', import.meta.url);
     const skillText = await readFile(skillPath, 'utf8');
     const content = skillText.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '').trim();
-    ctx.effect(() => ctx.skills?.register({
-      name: 'agent-genui',
-      description: '图表可视化与交互组件引擎。生成基于 agent-genui 协议的交互式卡片、图表、架构拓扑、方案对比与交互表单，聊天对话流将自动就地渲染。',
-      whenToUse: '当回答包含多组可比较数值(≥3个)、趋势变化、占比分布、步骤流程(≥3步)、架构拓扑、时序交互、多方案对比、事件时间线、核验清单或交互表单时使用。',
-      source: 'bundled',
-      content,
-    }));
+    bindOptionalService(ctx, 'skills', (scope, skills) => {
+      scope.effect(() => skills.register({
+        name: 'agent-genui',
+        description: '图表可视化与交互组件引擎。生成基于 agent-genui 协议的交互式卡片、图表、架构拓扑、方案对比与交互表单，聊天对话流将自动就地渲染。',
+        whenToUse: '当回答包含多组可比较数值(≥3个)、趋势变化、占比分布、步骤流程(≥3步)、架构拓扑、时序交互、多方案对比、事件时间线、核验清单或交互表单时使用。',
+        source: 'bundled',
+        content,
+      }));
+    });
   } catch {
     // 容错处理：即使读取 skill 异常也不影响其余服务
   }
 
   // 2. 向模型注入固定系统提示（保持静态以命中 prompt cache，内置常用组件速查减少调用门槛）
-  if (ctx.systemPrompt) {
-    ctx.systemPrompt.section({
+  bindOptionalService(ctx, 'systemPrompt', (scope, systemPrompt) => {
+    scope.effect(() => systemPrompt.section({
       name: 'agent-genui-guidance',
       order: 4500,
       interpolate: false,
@@ -306,32 +565,36 @@ export async function apply(ctx) {
         '- 对比 `comparison`：`{"id":"cmp1","type":"comparison","props":{"options":[{"id":"a","name":"方案A","score":92,"pros":["快"],"cons":["贵"]}],"recommendedOptionId":"a","recommendationReason":"..."}}`',
         '- 选择 `choice`（单选/多选交互卡片）：`{"id":"ch1","type":"choice","props":{"title":"请选择部署方式","multiple":false,"options":[{"id":"docker","label":"Docker 容器","badge":"推荐","description":"开箱即用"},{"id":"k8s","label":"Kubernetes","description":"适合集群编排"}]}}`',
         '- 架构/流程/时序 `diagram`：`diagramType: "architecture"` 用 `tiers: [{name, nodes}]`；`"flowchart"` 用 `nodes: [{id, label}], edges: [{from, to}]`；`"sequence"` 用 `actors, steps: [{from, to, msg}]`。',
+        '### 右侧实时面板（Live Board，持久化多页签）',
+        '- 对于需要**跨多轮持续查看或更新**的内容（任务进度、实时监控指标、演进中的架构图、待办清单），优先调用 `genui_board_upsert` 写入右侧实时面板的指定 `tabId` 页签，避免信息随对话滚动丢失；可用 `genui_board_get` 查看当前页签，`genui_board_remove` 清理旧页签。',
       ].join('\n'),
-    });
-  }
+    }));
+  });
 
   // 3. 注册可选动态每轮提醒（agent/pre-step + tools/post-execute），不修改系统提示，保持 cache 稳定
   if (typeof ctx.on === 'function') {
-    let createUserMessageImpl;
-    let boundSummaryImpl;
-    try {
-      const llm = await import('@deepseek-ai/dsh-llm');
-      createUserMessageImpl = llm.createUserMessage;
-      boundSummaryImpl = llm.boundContextSummary;
-    } catch {
-      // 宿主未提供 @deepseek-ai/dsh-llm 时回退到内置消息构造
-    }
-    const controller = createGenuiReminderController({ createUserMessageImpl, boundSummaryImpl });
+    const llm = await importHostPackage('@deepseek-ai/dsh-llm');
+    const createUserMessageImpl = llm?.createUserMessage;
+    const boundSummaryImpl = llm?.boundContextSummary;
+    const controller = createGenuiReminderController({
+      createUserMessageImpl,
+      boundSummaryImpl,
+      getBoardSummaryImpl: (sessionId) => (boardToolsRegistered ? boardStore.getBoardSummary(sessionId) : []),
+    });
     ctx.effect(() => ctx.on('agent/pre-step', controller.onPreStep), 'deepseek-genui: agent/pre-step');
     ctx.effect(() => ctx.on('tools/post-execute', controller.onToolPostExecute), 'deepseek-genui: tools/post-execute');
     ctx.effect(() => ctx.on('agent/disposed', controller.onDisposed), 'deepseek-genui: agent/disposed');
   }
 
-  // 3. 注册可选模型工具 genui_validate（当宿主提供 tools 注入时，无状态纯校验）
-  if (ctx.tools) {
+  // 4. 注册模型工具：genui_validate + 实时面板维护工具（genui_board_upsert / get / remove）
+  const dshTools = await importHostPackage('@deepseek-ai/dsh-tools');
+  const defineTool = dshTools?.defineTool || fallbackDefineTool;
+  const resolveToolSessionId = (exec) =>
+    String(exec?.agent?.session?.header?.parentSession || exec?.agent?.id || exec?.agent?.session?.id || exec?.sessionId || 'default');
+
+  bindOptionalService(ctx, 'tools', (scope, tools) => {
     try {
-      const { defineTool } = await import('@deepseek-ai/dsh-tools');
-      ctx.effect(() => ctx.tools.register(defineTool({
+      scope.effect(() => tools.register(defineTool({
         name: 'genui_validate',
         description: '校验 agent-genui 可视化组件 JSON 描述数据是否符合协议与组件 props 契约。',
         parameters: {
@@ -355,12 +618,133 @@ export async function apply(ctx) {
           };
         }
       })));
-    } catch (_) {}
-  }
 
-  // 2. 托管本地 Mermaid 等离线静态 Vendor 资源
-  if (ctx.webServer) {
-    ctx.effect(() => ctx.webServer.register({
+      scope.effect(() => tools.register(defineTool({
+        name: 'genui_board_upsert',
+        description: '在右侧「GenUI 实时面板」中创建或原地更新一个持久化页签，适合多轮演进的看板、进度、架构图与指标监控。',
+        parameters: {
+          tabId: { type: 'string', required: true, description: '页签唯一 ID（如 "progress"、"arch"、"metrics"），相同 ID 将原地更新' },
+          title: { type: 'string', required: true, description: '页签显示标题（简短清晰）' },
+          dsl: { type: 'string', required: true, description: '符合 agent-genui 1.0 协议的 JSON 字符串' },
+          icon: { type: 'string', description: '可选 emoji 图标，如 "📊"、"🚀"' },
+        },
+        output: {
+          schema: { type: 'object', additionalProperties: true, properties: {} },
+          render: (_args, value) => [{ type: 'text', text: JSON.stringify(value, null, 2) }],
+        },
+        async execute(args, exec) {
+          const res = boardStore.upsertTab(resolveToolSessionId(exec), args);
+          if (!res.ok) {
+            return { ok: false, error: res.error, errorType: res.errorType, path: res.path };
+          }
+          return {
+            ok: true,
+            tabId: res.tab.tabId,
+            title: res.tab.title,
+            version: res.tab.version,
+            tabCount: res.tabCount,
+            summary: `已更新右侧实时面板页签「${res.tab.title}」(v${res.tab.version})。`,
+          };
+        }
+      })));
+
+      scope.effect(() => tools.register(defineTool({
+        name: 'genui_board_get',
+        description: '读取当前会话右侧「GenUI 实时面板」中已维护的页签列表与 DSL 内容，便于增量更新。',
+        parameters: {
+          tabId: { type: 'string', description: '可选；指定则仅返回该页签，省略则返回全部页签' },
+        },
+        output: {
+          schema: { type: 'object', additionalProperties: true, properties: {} },
+          render: (_args, value) => [{ type: 'text', text: JSON.stringify(value, null, 2) }],
+        },
+        async execute(args, exec) {
+          const board = boardStore.getBoard(resolveToolSessionId(exec));
+          if (args?.tabId) {
+            const tab = board.tabs.find((t) => t.tabId === String(args.tabId));
+            return tab ? { ok: true, tab } : { ok: false, error: `未找到页签: ${args.tabId}` };
+          }
+          return { ok: true, activeTabId: board.activeTabId, tabs: board.tabs };
+        }
+      })));
+
+      scope.effect(() => tools.register(defineTool({
+        name: 'genui_board_remove',
+        description: '从右侧「GenUI 实时面板」中移除不再需要的页签。',
+        parameters: {
+          tabId: { type: 'string', required: true, description: '要移除的页签 ID' },
+        },
+        output: {
+          schema: { type: 'object', additionalProperties: true, properties: {} },
+          render: (_args, value) => [{ type: 'text', text: JSON.stringify(value, null, 2) }],
+        },
+        async execute(args, exec) {
+          return boardStore.removeTab(resolveToolSessionId(exec), args.tabId);
+        }
+      })), 'deepseek-genui: tool genui_board_remove');
+
+      boardToolsRegistered = true;
+    } catch (_) {}
+  });
+
+  // 5. 注册前后端实时同步 RPC（/deepseek-genui）与 HTTP 兜底（/deepseek-genui/api/board）
+  const dispatchBoardAction = async (method, args = {}) => {
+    const sid = args?.sessionId || 'default';
+    let value;
+    if (method === 'board.get') value = boardStore.getBoard(sid);
+    else if (method === 'board.upsert') value = boardStore.upsertTab(sid, args);
+    else if (method === 'board.remove') value = boardStore.removeTab(sid, args.tabId);
+    else if (method === 'board.setActive') value = boardStore.setActiveTab(sid, args.tabId);
+    else {
+      return { ok: false, error: { code: 'genui/unknown-method', message: `Unknown RPC method: ${method}` } };
+    }
+    if (value && value.ok === false) {
+      return { ok: false, error: { code: 'genui/invalid', message: value.error || '操作失败', details: value } };
+    }
+    return { ok: true, value };
+  };
+
+  bindOptionalService(ctx, 'connection', (scope, connection) => {
+    if (!connection?.rpc?.handle) return;
+    scope.effect(() => connection.rpc.handle('/deepseek-genui', dispatchBoardAction), 'deepseek-genui: rpc');
+  });
+
+  // 6. 托管本地 Mermaid 等离线静态 Vendor 资源及实时面板 HTTP 兜底接口
+  bindOptionalService(ctx, 'webServer', (scope, webServer) => {
+    scope.effect(() => webServer.register({
+      kind: 'prefix',
+      path: '/deepseek-genui/api/board',
+      handler: async (req, res) => {
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        if (req.method === 'OPTIONS') {
+          res.statusCode = 204;
+          return res.end();
+        }
+        try {
+          let method = 'board.get';
+          let args = {};
+          if (req.method === 'GET') {
+            const url = new URL(req.url || '/', 'http://localhost');
+            args = { sessionId: url.searchParams.get('sessionId') || 'default' };
+          } else if (req.method === 'POST') {
+            const chunks = [];
+            for await (const chunk of req) chunks.push(chunk);
+            const raw = Buffer.concat(chunks).toString('utf8');
+            const body = raw ? JSON.parse(raw) : {};
+            method = body.method || 'board.get';
+            args = body.args || {};
+          }
+          const result = await dispatchBoardAction(method, args);
+          res.statusCode = 200;
+          res.end(JSON.stringify(result));
+        } catch (err) {
+          res.statusCode = 400;
+          res.end(JSON.stringify({ ok: false, error: err?.message || 'Bad Request' }));
+        }
+      },
+    }), 'deepseek-genui: board http');
+
+    scope.effect(() => webServer.register({
       kind: 'prefix',
       path: '/deepseek-genui/vendor',
       handler: async (req, res) => {
@@ -390,5 +774,5 @@ export async function apply(ctx) {
         }
       },
     }));
-  }
+  });
 }

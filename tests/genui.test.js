@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import vm from 'node:vm';
-import { validateGenuiDSL, apply as applyHost, evaluateGenuiTrigger, createGenuiReminderController } from '../index.js';
+import { validateGenuiDSL, apply as applyHost, evaluateGenuiTrigger, createGenuiReminderController, createLiveBoardStore } from '../index.js';
 
 test('validateGenuiDSL accepts all chart data shapes and rejects missing chart data', () => {
   const validLine = validateGenuiDSL({
@@ -103,11 +105,12 @@ test('host apply registers skill, lightweight non-interpolated systemPrompt, and
   assert.ok(registered.sections[0].text.includes('chart'));
   assert.ok(!registered.sections[0].text.includes('严禁仅使用纯文本'));
   assert.ok(!registered.sections[0].text.includes('纯 Markdown 不足时'));
-  assert.equal(registered.routes.length, 1);
-  assert.equal(registered.routes[0].path, '/deepseek-genui/vendor');
+  assert.equal(registered.routes.length, 2);
+  assert.ok(registered.routes.some((r) => r.path === '/deepseek-genui/vendor'));
+  assert.ok(registered.routes.some((r) => r.path === '/deepseek-genui/api/board'));
 });
 
-test('client factory loads cleanly, uses strict Mermaid + data-ds-dark-theme, and presets pass validation', () => {
+test('client factory loads cleanly, uses strict Mermaid + data-ds-dark-theme, and presets pass validation', async () => {
   const code = fs.readFileSync(new URL('../client.js', import.meta.url), 'utf8');
 
   // Verify dark theme & security fixes in source
@@ -185,9 +188,13 @@ test('client factory loads cleanly, uses strict Mermaid + data-ds-dark-theme, an
   };
 
   loadedModule.apply(ctx);
-  assert.equal(registeredSlots.length, 2);
+  assert.equal(registeredSlots.length, 4);
   const mainSlot = registeredSlots.find((s) => s.meta.name === 'main');
+  const rightBodySlot = registeredSlots.find((s) => s.meta.name === 'sidebar.right.pane.tab');
+  const rightTitleSlot = registeredSlots.find((s) => s.meta.name === 'sidebar.right.pane.tab.title');
   assert.ok(mainSlot);
+  assert.ok(rightBodySlot);
+  assert.ok(rightTitleSlot);
 
   // Render GenuiPage and ensure no runtime errors
   const pageEl = mainSlot.comp({ t: ctx.locale.bind('deepseek-genui') });
@@ -196,11 +203,38 @@ test('client factory loads cleanly, uses strict Mermaid + data-ds-dark-theme, an
   // Evaluate internal helpers in-memory to verify ALL presets and tryRepairJson
   const injected = code.replace(
     'return {\n      inject: [\'slots\', \'locale\'],',
-    'window.__GENUI_TEST__ = { PRESET_CATEGORIES, tryRepairJson, validateModelInput, validateDSL, getOfflineDemoImage };\n    return {\n      inject: [\'slots\', \'locale\'],',
+    'window.__GENUI_TEST__ = { PRESET_CATEGORIES, tryRepairJson, validateModelInput, validateDSL, getOfflineDemoImage, callBoardApi };\n    return {\n      inject: [\'slots\', \'locale\'],',
   );
   assert.notEqual(injected, code, 'test wrapper replacement should match');
   vm.runInNewContext(injected, sandbox, { filename: 'client-internals.js' });
-  const { PRESET_CATEGORIES, tryRepairJson, validateModelInput, validateDSL, getOfflineDemoImage } = sandbox.window.__GENUI_TEST__;
+  const { PRESET_CATEGORIES, tryRepairJson, validateModelInput, validateDSL, getOfflineDemoImage, callBoardApi } = sandbox.window.__GENUI_TEST__;
+
+  // Verify client.js callBoardApi unwraps { ok: true, value } from connection.rpc.call
+  let rpcTarget = null;
+  loadedModule.apply({
+    effect(fn) { fn(); },
+    locale: ctx.locale,
+    slots: ctx.slots,
+    inject(deps, fn) {
+      if (deps.includes('connection')) {
+        fn({
+          effect(ef) { ef(); },
+          connection: {
+            rpc: {
+              async call(channel, method, args) {
+                rpcTarget = { channel, method, args };
+                return { ok: true, value: { sessionId: args.sessionId, activeTabId: 't1', tabs: [{ tabId: 't1', title: 'Demo' }], revision: 1 } };
+              },
+            },
+          },
+        });
+      }
+    },
+  });
+  const clientBoard = await callBoardApi('board.get', { sessionId: 'sess-client' });
+  assert.deepEqual(rpcTarget, { channel: '/deepseek-genui', method: 'board.get', args: { sessionId: 'sess-client' } });
+  assert.equal(clientBoard.tabs.length, 1);
+  assert.equal(clientBoard.tabs[0].tabId, 't1');
 
   // 1. Every single preset across all categories must pass validateModelInput + validateDSL
   let totalPresets = 0;
@@ -363,4 +397,126 @@ test('host apply registers pre-step, post-execute, and disposed hooks when ctx.o
   };
   await applyHost(ctx);
   assert.deepEqual(events.map((e) => e.event), ['agent/pre-step', 'tools/post-execute', 'agent/disposed']);
+});
+
+test('createLiveBoardStore manages per-session multi-tab boards and RPC integrates cleanly', async () => {
+  const store = createLiveBoardStore({ storageDir: null });
+  const sampleDsl = JSON.stringify({
+    protocol: 'agent-genui',
+    version: '1.0',
+    id: 'b1',
+    children: [{ id: 'm1', type: 'metric', props: { title: 'QPS', value: '1200' } }],
+  });
+
+  // Invalid DSL is rejected
+  const bad = store.upsertTab('sess-1', { tabId: 't1', title: 'Bad', dsl: '{' });
+  assert.equal(bad.ok, false);
+
+  // Upsert creates v1, second upsert updates in-place to v2
+  const r1 = store.upsertTab('sess-1', { tabId: 'metrics', title: '实时指标', dsl: sampleDsl });
+  assert.equal(r1.ok, true);
+  assert.equal(r1.tab.version, 1);
+  assert.equal(r1.activeTabId, 'metrics');
+
+  const r2 = store.upsertTab('sess-1', { tabId: 'metrics', title: '实时指标(新)', dsl: sampleDsl });
+  assert.equal(r2.ok, true);
+  assert.equal(r2.tab.version, 2);
+  assert.equal(r2.tabCount, 1);
+
+  // Session isolation
+  assert.equal(store.getBoard('sess-2').tabs.length, 0);
+  store.upsertTab('sess-1', { tabId: 'arch', title: '架构图', dsl: sampleDsl });
+  assert.equal(store.getBoardSummary('sess-1').length, 2);
+
+  // Remove tab updates activeTabId
+  const rm = store.removeTab('sess-1', 'arch');
+  assert.equal(rm.removed, true);
+  assert.equal(rm.activeTabId, 'metrics');
+
+  // Reminder includes live board summary when tabs exist
+  const controller = createGenuiReminderController({
+    getBoardSummaryImpl: (sid) => store.getBoardSummary(sid),
+  });
+  const preRes = await controller.onPreStep(
+    { agent: { id: 'a1', session: { id: 'sess-1', header: { origin: 'user' } } }, turn: 1, step: 0, signal: new AbortController().signal },
+    async () => ({ kind: 'enter', messages: [{ id: 'u1', role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: '看看当前指标趋势' }] }] })
+  );
+  assert.ok(preRes.messages[1].content[0].text.includes('metrics(实时指标(新))'));
+
+  // RPC handler, webServer HTTP fallback & tools via applyHost (with Cordis-style ctx.inject)
+  let rpcHandler = null;
+  const routes = [];
+  const registeredTools = [];
+  await applyHost({
+    effect(fn) { fn(); },
+    inject(deps, fn) {
+      const scope = {
+        effect(ef) { ef(); },
+        tools: { register(tool) { registeredTools.push(tool); return () => {}; } },
+        connection: {
+          rpc: {
+            handle(path, h) { if (path === '/deepseek-genui') rpcHandler = h; return () => {}; },
+          },
+        },
+        webServer: {
+          register(route) { routes.push(route); return () => {}; },
+        },
+      };
+      if (deps.every((d) => scope[d])) fn(scope);
+    },
+  });
+  assert.deepEqual(
+    registeredTools.map((t) => t.name),
+    ['genui_validate', 'genui_board_upsert', 'genui_board_get', 'genui_board_remove']
+  );
+  assert.ok(typeof rpcHandler === 'function');
+  const up = await rpcHandler('board.upsert', { sessionId: 's_rpc', tabId: 'p1', title: '进度', dsl: sampleDsl });
+  assert.equal(up.ok, true);
+  assert.equal(up.value.ok, true);
+  const got = await rpcHandler('board.get', { sessionId: 's_rpc' });
+  assert.equal(got.ok, true);
+  assert.equal(got.value.tabs.length, 1);
+  assert.equal(got.value.tabs[0].tabId, 'p1');
+
+  // End-to-end: model tool writes tab -> HTTP fallback endpoint reads the exact same tab
+  const upsertTool = registeredTools.find((t) => t.name === 'genui_board_upsert');
+  const toolRes = await upsertTool.execute(
+    { tabId: 'progress', title: '任务进度', dsl: sampleDsl },
+    { agent: { id: 'sess-e2e' } }
+  );
+  assert.equal(toolRes.ok, true);
+  const httpRoute = routes.find((r) => r.path === '/deepseek-genui/api/board');
+  assert.ok(httpRoute);
+  let httpBody = '';
+  const fakeReq = {
+    method: 'POST',
+    async *[Symbol.asyncIterator]() {
+      yield Buffer.from(JSON.stringify({ method: 'board.get', args: { sessionId: 'sess-e2e' } }));
+    },
+  };
+  const fakeRes = {
+    statusCode: 0,
+    headers: {},
+    setHeader(k, v) { this.headers[k] = v; },
+    end(s) { httpBody = s || ''; },
+  };
+  await httpRoute.handler(fakeReq, fakeRes);
+  assert.equal(fakeRes.statusCode, 200);
+  const httpJson = JSON.parse(httpBody);
+  assert.equal(httpJson.ok, true);
+  assert.equal(httpJson.value.tabs.length, 1);
+  assert.equal(httpJson.value.tabs[0].tabId, 'progress');
+
+  // Persistence across simulated server restart
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'genui-board-test-'));
+  try {
+    const storeA = createLiveBoardStore({ storageDir: tmpDir });
+    storeA.upsertTab('sess-persist', { tabId: 'p1', title: '持久页签', dsl: sampleDsl });
+    const storeB = createLiveBoardStore({ storageDir: tmpDir });
+    const restored = storeB.getBoard('sess-persist');
+    assert.equal(restored.tabs.length, 1);
+    assert.equal(restored.tabs[0].title, '持久页签');
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });
