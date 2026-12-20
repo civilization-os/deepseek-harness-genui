@@ -1,7 +1,7 @@
 ---
 name: agent-genui
-description: 图表可视化与交互组件引擎。生成基于 agent-genui 协议的高保真、交互式卡片、图表与架构可视化界面组件（GenUI），聊天对话流将自动就地渲染。
-whenToUse: 当需要生成数据大屏、指标看板、趋势图表、流程图、架构拓扑、时序图、生命周期状态机、交互表单、方案对比或需要以可视化界面呈现时使用。
+description: 图表可视化与交互组件引擎。生成基于 agent-genui 协议的交互式卡片、图表、架构拓扑、方案对比与交互表单，聊天对话流将自动就地渲染。
+whenToUse: 当回答包含多组可比较数值(≥3个)、趋势变化、占比分布、步骤流程(≥3步)、架构拓扑、时序交互、多方案对比、事件时间线、核验清单或交互表单时使用。
 source: bundled
 ---
 
@@ -386,6 +386,27 @@ source: bundled
 - `treeView`：`{ "title": "目录结构", "nodes": [{ "name": "src", "type": "folder", "children": [...] }] }`
 - `terminal`：`{ "title": "执行日志", "logs": [{ "type": "command", "text": "$ npm test" }, { "type": "success", "text": "PASS" }] }`
 - `diagram` 还支持 `diagramType: "er"`（`entities`, `relations`）与 `diagramType: "stateMachine"`（`states`, `transitions`）。
+
+---
+
+### 16. 交互选择卡片（`type: "choice"`）
+用于向用户提供结构化的单选或多选选项卡片（支持图标、徽章、说明与一键确认提交）：
+```json
+{
+  "id": "choice1",
+  "type": "choice",
+  "props": {
+    "title": "请选择部署方案",
+    "description": "选定后将自动生成对应配置与执行脚本",
+    "multiple": false,
+    "options": [
+      { "id": "docker", "label": "Docker Compose", "badge": "推荐", "description": "单机快速部署，维护成本低" },
+      { "id": "k8s", "label": "Kubernetes", "description": "支持多副本弹性伸缩" }
+    ],
+    "confirmLabel": "确认选择"
+  }
+}
+```
 
 ---
 

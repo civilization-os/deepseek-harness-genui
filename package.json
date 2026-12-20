@@ -1,7 +1,7 @@
 {
   "name": "@civilization/deepseek-genui",
-  "version": "1.0.5",
-  "description": "Enterprise-ready GenUI panel bundle for DeepSeek Harness (DSH >=0.2.0 <0.3.0) with 7-dimensional component system, offline Mermaid/ReactFlow, and host fault isolation.",
+  "version": "1.0.6",
+  "description": "Enterprise-ready GenUI panel bundle for DeepSeek Harness (DSH >=0.3.0-0 <0.4.0) with 7-dimensional component system, offline Mermaid/ReactFlow, and host fault isolation.",
   "type": "module",
   "main": "index.js",
   "author": "civilization-os",
@@ -33,10 +33,18 @@
     "pack": "npm pack"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": ">=4.0.0",
-    "@deepseek-ai/dsh-tools": ">=0.2.0 <0.3.0"
+    "@deepseek-ai/cordis": ">=4.0.0 <5.0.0-0",
+    "@deepseek-ai/dsh-agent": ">=0.3.0-0 <0.4.0",
+    "@deepseek-ai/dsh-llm": ">=0.3.0-0 <0.4.0",
+    "@deepseek-ai/dsh-tools": ">=0.3.0-0 <0.4.0"
   },
   "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-agent": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-llm": {
+      "optional": true
+    },
     "@deepseek-ai/dsh-tools": {
       "optional": true
     }
@@ -60,7 +68,7 @@
     "README.md"
   ],
   "engines": {
-    "dsh": ">=0.2.0 <0.3.0"
+    "dsh": ">=0.3.0-0 <0.4.0"
   },
   "dsh": {
     "bundle": {

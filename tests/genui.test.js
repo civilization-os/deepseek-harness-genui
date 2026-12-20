@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { validateGenuiDSL, apply as applyHost } from '../index.js';
+import { validateGenuiDSL, apply as applyHost, evaluateGenuiTrigger, createGenuiReminderController } from '../index.js';
 
 test('validateGenuiDSL accepts all chart data shapes and rejects missing chart data', () => {
   const validLine = validateGenuiDSL({
@@ -37,6 +37,19 @@ test('validateGenuiDSL accepts all chart data shapes and rejects missing chart d
   });
   assert.equal(missingChartData.valid, false);
   assert.equal(missingChartData.errorType, 'CHART_MISSING_DATA');
+
+  const validChoice = validateGenuiDSL({
+    protocol: 'agent-genui',
+    children: [{ id: 'ch1', type: 'choice', props: { title: 'Pick', options: [{ id: 'a', label: 'A' }] } }],
+  });
+  assert.equal(validChoice.valid, true);
+
+  const missingChoiceOptions = validateGenuiDSL({
+    protocol: 'agent-genui',
+    children: [{ id: 'ch2', type: 'choice', props: { title: 'Empty', options: [] } }],
+  });
+  assert.equal(missingChoiceOptions.valid, false);
+  assert.equal(missingChoiceOptions.errorType, 'CHOICE_MISSING_OPTIONS');
 });
 
 test('validateGenuiDSL preserves comments and trailing-comma-like text inside string literals', () => {
@@ -83,11 +96,13 @@ test('host apply registers skill, lightweight non-interpolated systemPrompt, and
   assert.equal(registered.skills[0].name, 'agent-genui');
   assert.equal(registered.sections.length, 1);
   assert.equal(registered.sections[0].name, 'agent-genui-guidance');
-  assert.equal(registered.sections[0].order, 9050);
+  assert.equal(registered.sections[0].order, 4500);
   assert.equal(registered.sections[0].interpolate, false);
   assert.ok(registered.sections[0].text.includes('skill'));
+  assert.ok(registered.sections[0].text.includes('metric'));
+  assert.ok(registered.sections[0].text.includes('chart'));
   assert.ok(!registered.sections[0].text.includes('严禁仅使用纯文本'));
-  assert.ok(registered.sections[0].text.length < 400);
+  assert.ok(!registered.sections[0].text.includes('纯 Markdown 不足时'));
   assert.equal(registered.routes.length, 1);
   assert.equal(registered.routes[0].path, '/deepseek-genui/vendor');
 });
@@ -206,6 +221,7 @@ test('client factory loads cleanly, uses strict Mermaid + data-ds-dark-theme, an
     ['approval', { title: 'Confirm', command: 'echo ok', riskLevel: 'high' }],
     ['timeline', { title: 'Audit', items: [{ time: '12:00', title: 'Started', status: 'completed' }] }],
     ['checklist', { title: 'Checks', items: [{ id: 'c1', label: 'Lint', checked: true, required: true }] }],
+    ['choice', { title: 'Deploy', options: [{ id: 'docker', label: 'Docker' }] }],
   ]) {
     const check = validateModelInput(JSON.stringify({
       protocol: 'agent-genui',
@@ -242,4 +258,109 @@ test('client factory loads cleanly, uses strict Mermaid + data-ds-dark-theme, an
   const decodedSvg = decodeURIComponent(dataUri.replace('data:image/svg+xml;utf8,', ''));
   assert.ok(decodedSvg.includes('A &amp; B &lt;test&gt;'));
   assert.ok(decodedSvg.includes('sub &quot;quote&quot;'));
+});
+
+test('evaluateGenuiTrigger detects explicit intents, numeric metrics, and opt-out phrases', () => {
+  assert.deepEqual(evaluateGenuiTrigger('帮我对比一下 Redis 和 PostgreSQL 的性能'), {
+    remind: true,
+    explicit: true,
+    optOut: false,
+  });
+  assert.deepEqual(evaluateGenuiTrigger('昨天 QPS 1200，今天 1850，峰值 2400'), {
+    remind: true,
+    explicit: false,
+    optOut: false,
+  });
+  assert.deepEqual(evaluateGenuiTrigger('你好，请解释一下什么是闭包'), {
+    remind: false,
+    explicit: false,
+    optOut: false,
+  });
+  assert.deepEqual(evaluateGenuiTrigger('对比一下两个方案，只要文字不要卡片'), {
+    remind: false,
+    explicit: false,
+    optOut: true,
+  });
+});
+
+test('createGenuiReminderController injects notice on trigger, respects cooldown, and cleans up on dispose', async () => {
+  const controller = createGenuiReminderController({ cooldownTurns: 1 });
+  const agent = { id: 'agent-1', session: { header: { origin: 'user' } } };
+  const makeMsg = (text, kind = 'user') => ({
+    id: 'm1',
+    role: 'user',
+    source: { kind },
+    content: [{ type: 'text', text }],
+  });
+
+  // 1. Explicit intent triggers reminder once per turn
+  const res1 = await controller.onPreStep(
+    { agent, turn: 1, step: 0, signal: new AbortController().signal },
+    async () => ({ kind: 'enter', messages: [makeMsg('画一个微服务架构图')] })
+  );
+  assert.equal(res1.messages.length, 2);
+  assert.equal(res1.messages[1].source.kind, 'agent-genui');
+  assert.equal(res1.messages[1].source.form, 'notice');
+
+  // Same turn step 1 must not duplicate reminder
+  const res1Step2 = await controller.onPreStep(
+    { agent, turn: 1, step: 1, signal: new AbortController().signal },
+    async () => ({ kind: 'enter', messages: [] })
+  );
+  assert.equal(res1Step2.messages.length, 0);
+
+  // 2. Implicit numeric trigger sets 1-turn cooldown
+  const res2 = await controller.onPreStep(
+    { agent, turn: 2, step: 0, signal: new AbortController().signal },
+    async () => ({ kind: 'enter', messages: [makeMsg('节点A 120ms, 节点B 240ms, 节点C 380ms')] })
+  );
+  assert.equal(res2.messages.length, 2);
+
+  // Next turn implicit trigger is suppressed by cooldown
+  const res3 = await controller.onPreStep(
+    { agent, turn: 3, step: 0, signal: new AbortController().signal },
+    async () => ({ kind: 'enter', messages: [makeMsg('CPU 40%, 内存 70%, 磁盘 85%')] })
+  );
+  assert.equal(res3.messages.length, 1);
+
+  // Explicit trigger still bypasses implicit cooldown
+  const res4 = await controller.onPreStep(
+    { agent, turn: 4, step: 0, signal: new AbortController().signal },
+    async () => ({ kind: 'enter', messages: [makeMsg('帮我做个方案对比')] })
+  );
+  assert.equal(res4.messages.length, 2);
+
+  // 3. Tool post-execute numeric result triggers reminder on step > 0
+  await controller.onToolPostExecute(
+    { agent, toolName: 'query_metrics' },
+    { content: [{ type: 'text', text: 'p50=12ms p95=45ms p99=120ms' }] },
+    async () => ({ kind: 'pass' })
+  );
+  const res5 = await controller.onPreStep(
+    { agent, turn: 5, step: 1, signal: new AbortController().signal },
+    async () => ({ kind: 'enter', messages: [] })
+  );
+  assert.equal(res5.messages.length, 1);
+  assert.equal(res5.messages[0].source.kind, 'agent-genui');
+
+  // 4. Subagent is ignored
+  const subagent = { id: 'sub-1', session: { header: { origin: 'subagent' } } };
+  const subRes = await controller.onPreStep(
+    { agent: subagent, turn: 1, step: 0, signal: new AbortController().signal },
+    async () => ({ kind: 'enter', messages: [makeMsg('画一个流程图')] })
+  );
+  assert.equal(subRes.messages.length, 1);
+
+  // 5. Dispose clears state cleanly
+  controller.onDisposed({ agent });
+});
+
+test('host apply registers pre-step, post-execute, and disposed hooks when ctx.on is available', async () => {
+  const events = [];
+  const ctx = {
+    effect(fn) { fn(); },
+    on(event, handler) { events.push({ event, handler }); return () => {}; },
+  };
+  await applyHost(ctx);
+  assert.deepEqual(events.map((e) => e.event), ['agent/pre-step', 'tools/post-execute', 'agent/disposed']);
 });
