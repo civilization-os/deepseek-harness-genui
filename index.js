@@ -180,6 +180,12 @@ export function validateGenuiDSL(raw) {
         return { valid: false, error: `choice 组件 (${node.id || i}) 缺少非空 options 选项数组`, errorType: 'CHOICE_MISSING_OPTIONS', path: `${path}.props.options` };
       }
     }
+    if (node.type === 'canvas' || node.type === 'html' || node.type === 'widget') {
+      const p = node.props || {};
+      if (typeof p.html !== 'string' || !p.html.trim()) {
+        return { valid: false, error: `canvas 组件 (${node.id || i}) 缺少非空 html 字符串`, errorType: 'CANVAS_MISSING_HTML', path: `${path}.props.html` };
+      }
+    }
   }
 
   return { valid: true, error: null, dsl };
@@ -565,8 +571,9 @@ export async function apply(ctx) {
         '- 对比 `comparison`：`{"id":"cmp1","type":"comparison","props":{"options":[{"id":"a","name":"方案A","score":92,"pros":["快"],"cons":["贵"]}],"recommendedOptionId":"a","recommendationReason":"..."}}`',
         '- 选择 `choice`（单选/多选交互卡片）：`{"id":"ch1","type":"choice","props":{"title":"请选择部署方式","multiple":false,"options":[{"id":"docker","label":"Docker 容器","badge":"推荐","description":"开箱即用"},{"id":"k8s","label":"Kubernetes","description":"适合集群编排"}]}}`',
         '- 架构/流程/时序 `diagram`：`diagramType: "architecture"` 用 `tiers: [{name, nodes}]`；`"flowchart"` 用 `nodes: [{id, label}], edges: [{from, to}]`；`"sequence"` 用 `actors, steps: [{from, to, msg}]`。',
+        '- 自由交互画布 `canvas`（仅在需要强实时计算/模拟器/定制微交互且标准积木无法表达时使用；常规指标/图表优先用上面标准组件以保持极快生成速度）：`{"id":"cv1","type":"canvas","props":{"title":"标题","html":"..."}}`，或直接输出 ```genui-html 代码块。沙箱已完整注入 DSH 深/浅色主题变量（`var(--bg)`、`var(--surface)`、`var(--border)`、`var(--text)`、`var(--text-secondary)`、`var(--primary)`、`var(--success)`、`var(--warn)`、`var(--danger)` 以及宿主全部 `var(--dsw-alias-*)`）与内置原生样式类（`.g-card`/`.g-panel`/`.g-row`/`.g-between`/`.g-col`/`.g-grid`/`.g-btn`/`.g-btn-primary`/`.g-badge`/`.g-range`/`.g-input`），**严禁硬编码 `#fff`/`white`/`#f8fafc` 等固定浅色背景**，保持 HTML 精炼、优先复用 `.g-*` 与 CSS 变量，`body` 默认透明融入对话背景，交互可通过 `window.genui?.emit(actionId, payload)` 回传。',
         '### 右侧实时面板（Live Board，持久化多页签）',
-        '- 对于需要**跨多轮持续查看或更新**的内容（任务进度、实时监控指标、演进中的架构图、待办清单），优先调用 `genui_board_upsert` 写入右侧实时面板的指定 `tabId` 页签，避免信息随对话滚动丢失；可用 `genui_board_get` 查看当前页签，`genui_board_remove` 清理旧页签。',
+        '- 对于需要**跨多轮持续查看或更新**的内容（任务进度、实时监控指标、演进中的架构图、待办清单），优先调用 `genui_board_upsert` 写入右侧实时面板的指定 `tabId` 页签（默认会自动在界面右侧弹出并切换显示该面板，传 `openPanel: false` 可静默后台更新）；可用 `genui_board_get` 查看当前页签，`genui_board_remove` 清理旧页签。',
       ].join('\n'),
     }));
   });
@@ -590,7 +597,7 @@ export async function apply(ctx) {
   const dshTools = await importHostPackage('@deepseek-ai/dsh-tools');
   const defineTool = dshTools?.defineTool || fallbackDefineTool;
   const resolveToolSessionId = (exec) =>
-    String(exec?.agent?.session?.header?.parentSession || exec?.agent?.id || exec?.agent?.session?.id || exec?.sessionId || 'default');
+    String(exec?.agent?.session?.header?.parentSession || exec?.agent?.session?.id || exec?.sessionId || exec?.agent?.id || 'default');
 
   bindOptionalService(ctx, 'tools', (scope, tools) => {
     try {
@@ -621,12 +628,13 @@ export async function apply(ctx) {
 
       scope.effect(() => tools.register(defineTool({
         name: 'genui_board_upsert',
-        description: '在右侧「GenUI 实时面板」中创建或原地更新一个持久化页签，适合多轮演进的看板、进度、架构图与指标监控。',
+        description: '在右侧「GenUI 实时面板」中创建或原地更新一个持久化页签并自动弹出右侧面板，适合多轮演进的看板、进度、架构图与指标监控。',
         parameters: {
           tabId: { type: 'string', required: true, description: '页签唯一 ID（如 "progress"、"arch"、"metrics"），相同 ID 将原地更新' },
           title: { type: 'string', required: true, description: '页签显示标题（简短清晰）' },
           dsl: { type: 'string', required: true, description: '符合 agent-genui 1.0 协议的 JSON 字符串' },
           icon: { type: 'string', description: '可选 emoji 图标，如 "📊"、"🚀"' },
+          openPanel: { type: 'boolean', description: '可选；是否自动在界面右侧弹出并切换到实时面板（默认 true）' },
         },
         output: {
           schema: { type: 'object', additionalProperties: true, properties: {} },
@@ -643,6 +651,8 @@ export async function apply(ctx) {
             title: res.tab.title,
             version: res.tab.version,
             tabCount: res.tabCount,
+            updatedAt: res.tab.updatedAt,
+            openPanel: args?.openPanel !== false,
             summary: `已更新右侧实时面板页签「${res.tab.title}」(v${res.tab.version})。`,
           };
         }

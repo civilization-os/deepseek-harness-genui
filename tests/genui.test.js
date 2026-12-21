@@ -52,6 +52,19 @@ test('validateGenuiDSL accepts all chart data shapes and rejects missing chart d
   });
   assert.equal(missingChoiceOptions.valid, false);
   assert.equal(missingChoiceOptions.errorType, 'CHOICE_MISSING_OPTIONS');
+
+  const validCanvas = validateGenuiDSL({
+    protocol: 'agent-genui',
+    children: [{ id: 'cv1', type: 'canvas', props: { html: '<div>Hello</div>' } }],
+  });
+  assert.equal(validCanvas.valid, true);
+
+  const missingCanvasHtml = validateGenuiDSL({
+    protocol: 'agent-genui',
+    children: [{ id: 'cv2', type: 'canvas', props: { title: 'Empty' } }],
+  });
+  assert.equal(missingCanvasHtml.valid, false);
+  assert.equal(missingCanvasHtml.errorType, 'CANVAS_MISSING_HTML');
 });
 
 test('validateGenuiDSL preserves comments and trailing-comma-like text inside string literals', () => {
@@ -110,7 +123,7 @@ test('host apply registers skill, lightweight non-interpolated systemPrompt, and
   assert.ok(registered.routes.some((r) => r.path === '/deepseek-genui/api/board'));
 });
 
-test('client factory loads cleanly, uses strict Mermaid + data-ds-dark-theme, and presets pass validation', async () => {
+test('client factory loads cleanly, registers chat/right-pane slots only, and renders responsive charts & canvas sandbox', async () => {
   const code = fs.readFileSync(new URL('../client.js', import.meta.url), 'utf8');
 
   // Verify dark theme & security fixes in source
@@ -188,29 +201,145 @@ test('client factory loads cleanly, uses strict Mermaid + data-ds-dark-theme, an
   };
 
   loadedModule.apply(ctx);
-  assert.equal(registeredSlots.length, 4);
+  assert.equal(registeredSlots.length, 11);
   const mainSlot = registeredSlots.find((s) => s.meta.name === 'main');
+  const sidebarNavSlot = registeredSlots.find((s) => s.meta.name === 'sidebar.panellist');
   const rightBodySlot = registeredSlots.find((s) => s.meta.name === 'sidebar.right.pane.tab');
   const rightTitleSlot = registeredSlots.find((s) => s.meta.name === 'sidebar.right.pane.tab.title');
-  assert.ok(mainSlot);
+  const fenceSlots = registeredSlots.filter((s) => s.meta.name === 'conversation.chat.markdown.fence');
+  const toolSlots = registeredSlots.filter((s) => s.meta.name === 'tool.call.toolview');
+  assert.equal(mainSlot, undefined, 'left workbench main slot should be removed');
+  assert.equal(sidebarNavSlot, undefined, 'left sidebar.panellist slot should be removed');
   assert.ok(rightBodySlot);
   assert.ok(rightTitleSlot);
+  assert.deepEqual(fenceSlots.map((s) => s.meta.key), ['agent-genui', 'genui', 'json', 'genui-html', 'agent-genui-html']);
+  assert.deepEqual(toolSlots.map((s) => s.meta.key), ['genui_board_upsert', 'genui_board_get', 'genui_board_remove', 'genui_validate']);
 
-  // Render GenuiPage and ensure no runtime errors
-  const pageEl = mainSlot.comp({ t: ctx.locale.bind('deepseek-genui') });
-  assert.equal(pageEl.props.className, 'dgen-page');
+  // Verify native architecture: no DOM MutationObserver hijacking, no demo/settings workbench left
+  assert.ok(!/new\s+MutationObserver\b/.test(code), 'chat integration should use native fence slot instead of MutationObserver DOM hijacking');
+  assert.ok(!code.includes('BOARD_STARTERS'), 'Live Board should not include demo starter templates');
+  assert.ok(!code.includes('dgen-board-starter'), 'Live Board should not include demo starter cards');
+  assert.ok(!code.includes('dgen-board-live-pill'), 'Live Board should not render redundant status pill chrome');
+  assert.ok(!code.includes('PRESET_CATEGORIES'), 'demo preset catalog should be removed');
+  assert.ok(!code.includes('GenuiSettingsView'), 'workbench settings view should be removed');
+  assert.ok(!code.includes('GenuiPreviewView'), 'workbench preview view should be removed');
+  assert.ok(code.includes('@container dgen-surface'), 'CSS should include container queries for narrow sidebar adaptation');
 
-  // Evaluate internal helpers in-memory to verify ALL presets and tryRepairJson
+  // Verify LiveBoardTabTitle reserves trailing space before Dockkit's close button
+  const titleEl = rightTitleSlot.comp();
+  const titleChildren = Array.isArray(titleEl.props?.children) ? titleEl.props.children : [];
+  assert.equal(titleChildren.length, 2);
+  assert.deepEqual(titleChildren[1].props.children, ['实时面板']);
+  assert.ok(parseInt(titleChildren[1].props.style?.paddingRight, 10) >= 24);
+
+  // Verify LiveBoardTabBody empty state renders cleanly without outer double box
+  const boardEmptyEl = rightBodySlot.comp({ sessionId: 'sess-empty' });
+  assert.equal(boardEmptyEl.props.className, 'dgen-board-shell');
+
+  // Verify GenuiFenceLayer passes normal JSON fences through and renders GenUI fences natively
+  const jsonFenceSlot = fenceSlots.find((s) => s.meta.key === 'json');
+  const genuiFenceSlot = fenceSlots.find((s) => s.meta.key === 'agent-genui');
+  const fallbackChild = { type: 'pre', props: { children: ['{"hello":1}'] } };
+  assert.equal(jsonFenceSlot.comp({ lang: 'json', code: '{"hello":1}', streaming: false, children: fallbackChild }), fallbackChild);
+  const validGenuiJson = JSON.stringify({
+    protocol: 'agent-genui',
+    version: '1.0',
+    id: 'g1',
+    title: 'Native Test',
+    layout: { type: 'stack', gap: 'md' },
+    children: [{ id: 'm1', type: 'metric', props: { title: 'Latency', value: '12', unit: 'ms' } }],
+  });
+  const genuiCardWrapper = genuiFenceSlot.comp({ lang: 'agent-genui', code: validGenuiJson, streaming: false, sessionId: 's1', children: fallbackChild });
+  assert.equal(typeof genuiCardWrapper.type, 'function');
+  const genuiCardRendered = genuiCardWrapper.type(genuiCardWrapper.props);
+  assert.equal(genuiCardRendered.props.className, 'dgen-chat-direct-wrap');
+
+  // Verify genui-html fence renders isolated sandbox canvas iframe
+  const htmlFenceSlot = fenceSlots.find((s) => s.meta.key === 'genui-html');
+  const htmlCardEl = htmlFenceSlot.comp({ lang: 'genui-html', code: '<div>Canvas Widget</div>', streaming: false, sessionId: 's1' });
+  assert.ok(htmlCardEl.props.className.includes('dgen-chat-direct-wrap'));
+  assert.ok(htmlCardEl.props.className.includes('dgen-chat-canvas-wrap'));
+  const canvasWrapperNode = htmlCardEl.props.children.flat().find((c) => c && c.type && c.type.name === 'ComponentErrorBoundary');
+  const canvasInnerCall = canvasWrapperNode.props.children[0];
+  const canvasRendered = canvasInnerCall.type(canvasInnerCall.props);
+  const iframeNode = canvasRendered.props.children.flat().find((c) => c && c.type === 'iframe');
+  assert.equal(iframeNode.props.sandbox, 'allow-scripts');
+  assert.ok(iframeNode.props.srcDoc.includes('<div>Canvas Widget</div>'));
+  assert.ok(iframeNode.props.srcDoc.includes('Content-Security-Policy'));
+
+  // Verify GenuiToolRow handles both normal results and errors cleanly (no red "全部页签")
+  const upsertToolSlot = toolSlots.find((s) => s.meta.key === 'genui_board_upsert');
+  const getToolSlot = toolSlots.find((s) => s.meta.key === 'genui_board_get');
+  const toolRowRendered = upsertToolSlot.comp({
+    toolName: 'genui_board_upsert',
+    phase: 'result',
+    sessionId: 's1',
+    useDisclosure: () => ({ expanded: false, toggle: () => {} }),
+    block: {
+      callId: 'c1',
+      args: { tabId: 'progress', title: '任务进度' },
+      content: [{ type: 'text', text: JSON.stringify({ ok: true, title: '任务进度', version: 2, summary: 'ok' }) }],
+    },
+  });
+  assert.equal(toolRowRendered.props.className, 'dgen-tool-row');
+
+  const getErrorRow = getToolSlot.comp({
+    toolName: 'genui_board_get',
+    phase: 'result',
+    sessionId: 's1',
+    useDisclosure: () => ({ expanded: false, toggle: () => {} }),
+    block: {
+      isError: true,
+      content: [{ type: 'text', text: 'Failed to read session board' }],
+    },
+  });
+  const getErrorText = getErrorRow.props.children.flat().map((n) => (typeof n === 'string' ? n : JSON.stringify(n))).join(' ');
+  assert.ok(getErrorText.includes('Failed to read session board'));
+  assert.ok(!getErrorText.includes('全部页签'), 'errored genui_board_get row must not show 全部页签');
+
+  // Evaluate internal helpers in-memory
   const injected = code.replace(
     'return {\n      inject: [\'slots\', \'locale\'],',
-    'window.__GENUI_TEST__ = { PRESET_CATEGORIES, tryRepairJson, validateModelInput, validateDSL, getOfflineDemoImage, callBoardApi };\n    return {\n      inject: [\'slots\', \'locale\'],',
+    'window.__GENUI_TEST__ = { tryRepairJson, validateModelInput, validateDSL, getOfflineDemoImage, callBoardApi, openLiveBoardPanel, Renderers, computeNiceScale, CartesianChart, GenuiCanvasWidget, ReactFlowArchitecture, GenuiCardTree };\n    return {\n      inject: [\'slots\', \'locale\'],',
   );
   assert.notEqual(injected, code, 'test wrapper replacement should match');
   vm.runInNewContext(injected, sandbox, { filename: 'client-internals.js' });
-  const { PRESET_CATEGORIES, tryRepairJson, validateModelInput, validateDSL, getOfflineDemoImage, callBoardApi } = sandbox.window.__GENUI_TEST__;
+  const { tryRepairJson, validateModelInput, validateDSL, getOfflineDemoImage, callBoardApi, openLiveBoardPanel, Renderers, computeNiceScale, CartesianChart, GenuiCanvasWidget, ReactFlowArchitecture, GenuiCardTree } = sandbox.window.__GENUI_TEST__;
+
+  // Verify TableCard renders both array-of-arrays (headers + rows) and object-valued cells without [object Object]
+  const flattenText = (node) => {
+    if (node === null || node === undefined || typeof node === 'boolean') return '';
+    if (typeof node === 'string' || typeof node === 'number') return String(node);
+    if (Array.isArray(node)) return node.map(flattenText).join('');
+    if (typeof node === 'object') {
+      if (typeof node.type === 'function') {
+        return flattenText(node.type(node.props || {}));
+      }
+      return flattenText(node.props?.children);
+    }
+    return '';
+  };
+  const tableMatrixText = flattenText(Renderers.table({
+    title: '矩阵表格',
+    headers: ['服务', 'QPS', '状态'],
+    rows: [
+      ['gateway', 4200, { label: '🟢 正常' }],
+      ['billing', 980, true],
+    ],
+  }));
+  assert.ok(tableMatrixText.includes('gateway'), 'TableCard should render array-of-arrays rows');
+  assert.ok(tableMatrixText.includes('🟢 正常'), 'TableCard should unwrap object cell labels');
+  assert.ok(!tableMatrixText.includes('[object Object]'), 'TableCard must not render [object Object]');
+
+  const mdInlineText = flattenText(Renderers.markdown({
+    content: '支持 **加粗** 与 `inline_code` 渲染',
+  }));
+  assert.ok(mdInlineText.includes('加粗') && !mdInlineText.includes('**加粗**'), 'MarkdownRenderer should parse inline bold');
 
   // Verify client.js callBoardApi unwraps { ok: true, value } from connection.rpc.call
+  // and registers sidebarRight handle for proactive live-board panel opening
   let rpcTarget = null;
+  let openedRightTab = null;
   loadedModule.apply({
     effect(fn) { fn(); },
     locale: ctx.locale,
@@ -229,33 +358,100 @@ test('client factory loads cleanly, uses strict Mermaid + data-ds-dark-theme, an
           },
         });
       }
+      if (deps.includes('sidebarRight')) {
+        fn({
+          effect(ef) { ef(); },
+          sidebarRight: {
+            openTabIn(sid, kind) { openedRightTab = { sid, kind }; },
+          },
+        });
+      }
     },
   });
   const clientBoard = await callBoardApi('board.get', { sessionId: 'sess-client' });
   assert.deepEqual(rpcTarget, { channel: '/deepseek-genui', method: 'board.get', args: { sessionId: 'sess-client' } });
   assert.equal(clientBoard.tabs.length, 1);
   assert.equal(clientBoard.tabs[0].tabId, 't1');
+  assert.equal(openLiveBoardPanel('sess-client'), true);
+  assert.deepEqual(openedRightTab, { sid: 'sess-client', kind: 'deepseek-genui-live-board' });
 
-  // 1. Every single preset across all categories must pass validateModelInput + validateDSL
-  let totalPresets = 0;
-  for (const cat of PRESET_CATEGORIES) {
-    for (const item of cat.items) {
-      totalPresets++;
-      const res = validateModelInput(JSON.stringify(item.dsl));
-      assert.equal(res.valid, true, `Preset ${cat.id}/${item.id} failed validateModelInput: ${res.error}`);
-      const dslVal = validateDSL(res.dsl);
-      assert.equal(dslVal.valid, true, `Preset ${cat.id}/${item.id} failed validateDSL: ${JSON.stringify(dslVal.issues)}`);
+  // 1. Nice-Scale ticks, fluid CartesianChart rendering, default topology mode, title suppression & canvas validation
+  const nice = computeNiceScale(0, 12480, 4);
+  assert.ok(nice.max >= 12480);
+  assert.ok(nice.ticks.every((t) => t % 1000 === 0), `expected clean 1000-multiple ticks for 12480, got ${JSON.stringify(nice.ticks)}`);
+
+  const denseSeries = Array.from({ length: 12 }, (_, idx) => ({
+    label: idx === 11 ? '现在' : `${(11 - idx) * 5} 分钟前`,
+    value: 8000 + idx * 400,
+  }));
+  const chartNode = CartesianChart({
+    chartType: 'line',
+    title: '最近 60 分钟吞吐趋势',
+    unit: 'req/s',
+    series: denseSeries,
+  });
+  const findNode = (node, pred) => {
+    if (!node || typeof node !== 'object') return null;
+    if (pred(node)) return node;
+    const ch = Array.isArray(node.props?.children) ? node.props.children : [node.props?.children];
+    for (const item of ch.flat(Infinity)) {
+      const hit = findNode(item, pred);
+      if (hit) return hit;
     }
-  }
-  assert.ok(totalPresets >= 35, `Expected >=35 presets across categories, got ${totalPresets}`);
-  assert.ok(PRESET_CATEGORIES.some((c) => c.id === 'cat-composite'), 'should include composite dashboard category');
+    return null;
+  };
+  const svgEl = findNode(chartNode, (c) => c.type === 'svg');
+  assert.ok(svgEl, 'CartesianChart should render responsive SVG');
+  assert.notEqual(svgEl.props.viewBox, '0 0 350 140', 'must not use legacy shrunk viewBox');
+  assert.ok(parseInt(svgEl.props.width, 10) >= 600, 'chart SVG width should expand to container width');
 
-  // Verify newly added approval, timeline, and checklist pass without fallback downgrade
+  const decimalBar = CartesianChart({
+    chartType: 'bar',
+    title: '错误率对比',
+    unit: '%',
+    series: [{ label: '发布前', value: 0.2 }, { label: '发布后', value: 0.05 }],
+  });
+  const decText = flattenText(decimalBar);
+  assert.ok(decText.includes('0.13'), `expected decimal avg 0.13 in header stats, got ${decText}`);
+  assert.ok(!decText.includes('>10<') && computeNiceScale(0, 0.2, 4).max <= 0.3, 'small decimal bar chart should not clamp Y scale up to 10');
+
+  const canvasWithVars = GenuiCanvasWidget({ html: '<div class="g-card">Hi</div>' });
+  const canvasIframe = findNode(canvasWithVars, (c) => c.type === 'iframe');
+  assert.ok(canvasIframe.props.srcDoc.includes('--dsw-alias-bg-layer-1'));
+  assert.ok(canvasIframe.props.srcDoc.includes('--surface:var(--dsw-alias-bg-layer-2)'));
+  assert.ok(canvasIframe.props.srcDoc.includes('.g-card{'));
+
+  const topoTree = ReactFlowArchitecture({
+    title: '四层架构拓扑',
+    tiers: [
+      { name: '接入层', nodes: ['Web', 'App'] },
+      { name: '网关层', nodes: ['WAF', 'API 网关'] },
+      { name: '服务层', nodes: ['核心服务'] },
+      { name: '数据层', nodes: ['Redis', 'PostgreSQL'] },
+    ],
+  });
+  const topoStr = JSON.stringify(topoTree);
+  assert.ok(topoStr.includes('dgen-rf-box'), 'ReactFlowArchitecture should default to interactive topology mode');
+
+  const supSame = GenuiCardTree({
+    dsl: { id: 'tab1', title: '系统监控', children: [{ id: 'm1', type: 'metric', props: { title: 'QPS', value: 100 } }] },
+    suppressTitle: '系统监控',
+  });
+  assert.ok(!JSON.stringify(supSame.props.children[0]).includes('系统监控'), 'duplicate tab title should be suppressed inside GenuiCardTree');
+
+  const supDiff = GenuiCardTree({
+    dsl: { id: 'tab2', title: '详细监控', children: [{ id: 'm1', type: 'metric', props: { title: 'QPS', value: 100 } }] },
+    suppressTitle: '系统监控',
+  });
+  assert.ok(JSON.stringify(supDiff.props.children[0]).includes('详细监控'), 'distinct card title should remain visible');
+
+  // Verify interactive/canvas DSL node types pass strict validation without downgrade
   for (const [nodeType, props] of [
     ['approval', { title: 'Confirm', command: 'echo ok', riskLevel: 'high' }],
     ['timeline', { title: 'Audit', items: [{ time: '12:00', title: 'Started', status: 'completed' }] }],
     ['checklist', { title: 'Checks', items: [{ id: 'c1', label: 'Lint', checked: true, required: true }] }],
     ['choice', { title: 'Deploy', options: [{ id: 'docker', label: 'Docker' }] }],
+    ['canvas', { title: 'Custom App', html: '<div>Canvas</div>' }],
   ]) {
     const check = validateModelInput(JSON.stringify({
       protocol: 'agent-genui',

@@ -32,7 +32,6 @@ window.__ModuleLoader__.load({
     }
 
     const NS = 'deepseek-genui';
-    const PANEL_ID = 'deepseek-genui';
     const STORAGE_CONFIG_KEY = 'dsh_genui_runtime_config';
 
     /** Default Runtime Configuration */
@@ -64,128 +63,26 @@ window.__ModuleLoader__.load({
       return { ...DEFAULT_CONFIG };
     }
 
-    /** English strings */
-    const en = {
-      panel: 'GenUI',
-      'page.title': 'Agent GenUI Runtime',
-      'page.description': 'Declarative and interactive Generative UI runtime unified with DSH design system.',
-      'tabs.settings': 'Settings',
-      'tabs.preview': 'Feature Preview & Catalog',
-      'settings.title': 'Runtime Configuration',
-      'settings.subtitle': 'Control validation policies, self-healing limits, and engine capabilities.',
-      'settings.save': 'Save Configuration',
-      'settings.reset': 'Reset Defaults',
-      'settings.saved.toast': 'Configuration saved successfully.',
-      'preview.title': 'GenUI Component Catalog & Playground',
-      'preview.subtitle': 'Browse categorized charts, diagrams and UI elements. Edit DSL in realtime to preview rendering.',
-      'preview.editor.title': 'JSON UI DSL',
-      'preview.editor.format': 'Format',
-      'preview.editor.reset': 'Reset Template',
-      'preview.canvas.title': 'Live Canvas',
-      'preview.events.title': 'Event Stream Console',
-      'preview.events.clear': 'Clear Log',
-      'preview.events.empty': 'No events triggered yet. Interact with the form, table, or tasks above.',
-      'cat.charts': 'Data Charts',
-      'cat.diagrams': 'Architecture & Diagrams',
-      'cat.agent': 'Agent & Task Flow',
-      'cat.forms': 'Forms & Data Grids',
-      'cat.healing': 'Self-Healing & Fallback',
-    };
-
-    /** Simplified Chinese strings */
-    const zh = {
-      panel: 'GenUI',
-      'page.title': 'Agent GenUI 运行时',
-      'page.description': '面向 Agent 对话产品的声明式、全图表与架构可视化支持的生成式界面运行时。',
-      'tabs.settings': '设置',
-      'tabs.preview': '功能与图表预览',
-      'settings.title': 'Runtime 运行配置',
-      'settings.subtitle': '配置校验策略、自愈重试上限、安全白名单及组件渲染引擎能力。',
-      'settings.save': '保存配置',
-      'settings.reset': '恢复默认',
-      'settings.saved.toast': '配置已成功保存并即时生效。',
-      'preview.title': 'GenUI 组件库与交互沙箱',
-      'preview.subtitle': '按类别浏览统计图表、架构拓扑、时序图、Agent 任务流与通用表单，实时编辑与交互。',
-      'preview.editor.title': 'JSON UI 描述（DSL）',
-      'preview.editor.format': '格式化',
-      'preview.editor.reset': '重置模板',
-      'preview.canvas.title': '实时渲染画布 (Live Canvas)',
-      'preview.events.title': '交互事件审计总线',
-      'preview.events.clear': '清空日志',
-      'preview.events.empty': '暂无事件。请在上方表单、表格、图表或任务中点击交互体验。',
-      'cat.charts': '📊 统计数据可视化',
-      'cat.diagrams': '🔀 架构拓扑与关系图',
-      'cat.agent': '🤖 Agent 与任务流',
-      'cat.forms': '📝 交互表单与数据网格',
-      'cat.healing': '🛡️ 异常自愈与容错',
-    };
+    /** Simplified strings (used for locale registration) */
+    const en = { panel: 'GenUI Live Board' };
+    const zh = { panel: 'GenUI 实时面板' };
 
     /**
      * DSH Native Design System Stylesheet:
      * - Uses exclusively official `--dsw-alias-*` theme tokens
-     * - Perfectly matches Light / Dark host mode with zero disjointed black/gray blocks
-     * - Smooth micro-animations (transform .16s ease, hover lift)
+     * - Perfectly matches Light / Dark host mode
+     * - Built exclusively for inline chat surfaces and right-pane Live Board
      */
     const PAGE_CSS = [
-      /* Page Shell */
-      '.dgen-page{box-sizing:border-box;height:100%;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:0 clamp(24px,4vw,48px) 48px;color:var(--dsw-alias-label-primary);font:inherit}',
-      '.dgen-page>*{width:100%;max-width:1080px}',
-      '.dgen-head{box-sizing:border-box;padding-top:28px;display:flex;flex-direction:column;gap:6px}',
-      '[data-platform=darwin] .dgen-head{padding-top:calc(28px + var(--dsh-frame-top-clearance,0px))}',
-      '.dgen-title-row{display:flex;align-items:center;gap:12px}',
-      '.dgen-title{margin:0;font-size:22px;font-weight:650;letter-spacing:-.4px;color:var(--dsw-alias-label-primary)}',
-      '.dgen-version-badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 14%,transparent);color:var(--dsw-alias-state-business-primary,#3b82f6);border:1px solid color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 35%,var(--dsw-alias-border-l4))}',
-      '.dgen-intro{margin:0;font-size:13px;line-height:1.55;color:var(--dsw-alias-label-secondary)}',
-
       /* Motion Tokens */
       ':root{--dgen-ease-spring:cubic-bezier(0.22,1,0.36,1);--dgen-ease-bounce:cubic-bezier(0.34,1.56,0.64,1)}',
-
-      /* Top Primary Tabs */
-      '.dgen-tabs{box-sizing:border-box;display:flex;align-items:center;gap:8px;margin-top:20px;border-bottom:1px solid var(--dsw-alias-border-l4)}',
-      '.dgen-tab{position:relative;display:inline-flex;align-items:center;gap:8px;padding:8px 16px 11px;background:transparent;border:none;font-size:14px;font-weight:500;color:var(--dsw-alias-label-secondary);cursor:pointer;transition:color .18s var(--dgen-ease-spring)}',
-      '.dgen-tab:hover{color:var(--dsw-alias-label-primary)}',
-      '.dgen-tab.dgen-tab-active{color:var(--dsw-alias-state-business-primary,#3b82f6);font-weight:650}',
-      '.dgen-tab.dgen-tab-active::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--dsw-alias-state-business-primary,#3b82f6);border-radius:2px 2px 0 0;transform-origin:center;animation:dgenTabUnderline .24s var(--dgen-ease-spring) both}',
-
-      /* Category Subtabs (DSH Standard Filter Pattern) */
-      '.dgen-subtabs{display:flex;flex-wrap:wrap;padding:4px;border:1px solid var(--dsw-alias-border-l4);border-radius:10px;background:var(--dsw-alias-bg-layer-1);gap:4px;margin-bottom:12px}',
-      '.dgen-subtab{padding:6px 14px;border:0;background:transparent;border-radius:8px;color:var(--dsw-alias-label-secondary);font-size:12px;font-weight:500;cursor:pointer;transition:color .18s var(--dgen-ease-spring),background-color .18s var(--dgen-ease-spring),box-shadow .18s var(--dgen-ease-spring),transform .15s var(--dgen-ease-spring);white-space:nowrap}',
-      '.dgen-subtab:hover{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2)}',
-      '.dgen-subtab:active{transform:scale(.97)}',
-      '.dgen-subtab.active{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-weight:600;box-shadow:0 1px 4px color-mix(in srgb,var(--dsw-alias-label-primary) 9%,transparent)}',
-
-      /* Preset Chips */
-      '.dgen-preset-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--dsw-alias-border-l4)}',
-      '.dgen-preset-chip{flex-shrink:0;padding:5px 12px;border:1px solid var(--dsw-alias-border-l4);border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-size:12px;font-weight:500;cursor:pointer;transition:transform .2s var(--dgen-ease-spring),border-color .18s ease,box-shadow .18s ease,color .18s ease,background-color .18s ease}',
-      '.dgen-preset-chip:hover{border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 42%,var(--dsw-alias-border-l4));color:var(--dsw-alias-label-primary);transform:translateY(-1px)}',
-      '.dgen-preset-chip:active{transform:scale(.96)}',
-      '.dgen-preset-chip.active{border-color:var(--dsw-alias-state-business-primary,#3b82f6);background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 14%,transparent);color:var(--dsw-alias-state-business-primary,#3b82f6);font-weight:600}',
-
-      /* Content & Split Grid */
-      '.dgen-content{box-sizing:border-box;width:100%;margin-top:20px}',
-      '.dgen-preview-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:18px;align-items:start}',
-      '@media(max-width:960px){.dgen-preview-grid{grid-template-columns:1fr}}',
-
-      /* Panels (Standard DSH card: border-l4 + bg-layer-2) */
-      '.dgen-panel{box-sizing:border-box;border:1px solid var(--dsw-alias-border-l4);border-radius:14px;background:var(--dsw-alias-bg-layer-2);overflow:hidden;min-width:0;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}',
-      '.dgen-panel-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 55%,transparent);border-bottom:1px solid var(--dsw-alias-border-l4)}',
-      '.dgen-panel-actions{display:flex;align-items:center;gap:6px}',
-      '.dgen-panel-title{font-size:13px;font-weight:650;display:flex;align-items:center;gap:8px;color:var(--dsw-alias-label-primary)}',
+      '.dgen-version-badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 14%,transparent);color:var(--dsw-alias-state-business-primary,#3b82f6);border:1px solid color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 35%,var(--dsw-alias-border-l4))}',
       '.dgen-live-dot{width:7px;height:7px;border-radius:50%;background:#38a169;box-shadow:0 0 0 3px color-mix(in srgb,#38a169 18%,transparent)}',
       '.dgen-btn-xs{padding:5px 10px;border:1px solid var(--dsw-alias-border-l4);border-radius:7px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font-size:11px;font-weight:500;cursor:pointer;transition:transform .16s var(--dgen-ease-spring),border-color .16s ease,color .16s ease,background-color .16s ease}',
       '.dgen-btn-xs:hover{border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 42%,var(--dsw-alias-border-l4));color:var(--dsw-alias-label-primary)}',
       '.dgen-btn-xs:active{transform:scale(.96)}',
 
-      /* Editor Input & Validation (Using bg-layer-1) */
-      '.dgen-editor-textarea{box-sizing:border-box;width:100%;height:440px;padding:14px;background:var(--dsw-alias-bg-layer-1);border:none;color:var(--dsw-alias-label-primary);font-family:ui-monospace,SFMono-Regular,Consolas,Monaco,monospace;font-size:12px;line-height:1.55;resize:vertical;outline:none}',
-      '.dgen-validation-box{padding:12px 16px;font-size:12px;border-top:1px solid var(--dsw-alias-border-l4);background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 70%,transparent);display:flex;flex-direction:column;gap:6px}',
-      '.dgen-badge-valid{color:#38a169;font-weight:650;display:inline-flex;align-items:center;gap:6px}',
-      '.dgen-badge-repaired{color:#d69e2e;font-weight:650;display:inline-flex;align-items:center;gap:6px}',
-      '.dgen-badge-invalid{color:#e53e3e;font-weight:650;display:inline-flex;align-items:center;gap:6px}',
-      '.dgen-issue-list{margin:4px 0 0;padding-left:18px;color:var(--dsw-alias-label-secondary);font-size:11px;line-height:1.5}',
-
-      /* Canvas Body (Unified bg-layer-1!) */
-      '.dgen-canvas-body{padding:18px;min-height:440px;box-sizing:border-box;background:var(--dsw-alias-bg-layer-1)}',
+      /* Canvas Inner Layout */
       '.dgen-canvas-inner{animation:dgenReveal .28s var(--dgen-ease-spring) both}',
       '.dgen-layout-stack{display:flex;flex-direction:column;gap:18px;width:100%}',
       '.dgen-layout-stack > *{animation:dgenReveal .32s var(--dgen-ease-spring) both}',
@@ -211,8 +108,16 @@ window.__ModuleLoader__.load({
       '.dgen-metric-up{color:#38a169;background:color-mix(in srgb,#38a169 12%,transparent);border:1px solid color-mix(in srgb,#38a169 25%,transparent)}',
       '.dgen-metric-down{color:#e53e3e;background:color-mix(in srgb,#e53e3e 12%,transparent);border:1px solid color-mix(in srgb,#e53e3e 25%,transparent)}',
 
-      /* Visual Graphics (Charts & Diagrams) - Frameless Sections */
+      /* Visual Graphics (Charts & Diagrams) - Frameless Full-Width Sections */
       '.dgen-chart-block{box-sizing:border-box;width:100%;display:flex;flex-direction:column;gap:8px;background:transparent;border:none;padding:0}',
+      '.dgen-chart-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}',
+      '.dgen-chart-stats{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums}',
+      '.dgen-chart-stats strong{color:var(--dsw-alias-label-secondary);font-weight:600}',
+      '.dgen-chart-stage{position:relative;width:100%;min-height:190px}',
+      '.dgen-chart-tooltip{position:absolute;top:6px;pointer-events:none;z-index:5;padding:6px 10px;border-radius:8px;background:var(--dsw-alias-bg-layer-2);border:0.5px solid var(--dsw-alias-border-l3,var(--dsw-alias-border-l4));box-shadow:0 8px 24px rgba(0,0,0,0.16);font-size:11.5px;color:var(--dsw-alias-label-primary);white-space:nowrap;backdrop-filter:blur(8px);transition:left .08s ease-out}',
+      '.dgen-canvas-shell{width:100%;border-radius:var(--dsw-radius-md,10px);overflow:hidden;border:0.5px solid var(--dsw-alias-border-l3,var(--dsw-alias-border-l4));background:transparent}',
+      '.dgen-canvas-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-bottom:0.5px solid var(--dsw-alias-border-l4);font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary)}',
+      '.dgen-canvas-frame{display:block;width:100%;border:none;background:transparent;transition:height .15s ease}',
       '.dgen-diagram-block{box-sizing:border-box;width:100%;display:flex;flex-direction:column;gap:8px;background:transparent;border:none;padding:0}',
       '.dgen-table-block{box-sizing:border-box;width:100%;display:flex;flex-direction:column;gap:8px;background:transparent;border:none;padding:0}',
       '.dgen-list-block{box-sizing:border-box;width:100%;display:flex;flex-direction:column;gap:8px;background:transparent;border:none;padding:0}',
@@ -235,17 +140,19 @@ window.__ModuleLoader__.load({
 
       /* Tables */
       
-      '.dgen-table{width:100%;border-collapse:collapse;font-size:12px;text-align:left}',
-      '.dgen-table-wrap{width:100%;overflow-x:auto;max-height:460px;overflow-y:auto;border-radius:10px;border:1px solid var(--dsw-alias-border-l4);background:var(--dsw-alias-bg-layer-2);position:relative}',
-'.dgen-table th{position:sticky;top:0;z-index:2;background:var(--dsw-alias-bg-layer-2);padding:10px 14px;font-weight:650;color:var(--dsw-alias-label-secondary);cursor:pointer;user-select:none;border-bottom:1px solid var(--dsw-alias-border-l4);box-shadow:0 1px 0 var(--dsw-alias-border-l4)}',
-'.dgen-table-footer{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-top:1px solid var(--dsw-alias-border-l4);background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 50%,transparent);font-size:11px;color:var(--dsw-alias-label-secondary)}',
-'.dgen-form-error{color:var(--dsw-alias-status-danger,#ef4444);font-size:11px;margin-top:2px;display:flex;align-items:center;gap:4px}',
-'.dgen-task-duration{font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;background:color-mix(in srgb,var(--dsw-alias-label-secondary) 12%,transparent);color:var(--dsw-alias-label-secondary);font-family:ui-monospace,monospace}',
-'.dgen-code-inline{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em;padding:1px 5px;border-radius:4px;background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 10%,transparent);color:var(--dsw-alias-state-business-primary,#3b82f6);border:1px solid color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 20%,transparent)}',
+      '.dgen-table{width:100%;border-collapse:collapse;font-size:12.5px;text-align:left}',
+      '.dgen-table-wrap{width:100%;overflow:hidden;border-radius:10px;border:1px solid var(--dsw-alias-border-l4);background:var(--dsw-alias-bg-layer-2);position:relative}',
+      '.dgen-table-scroll{width:100%;overflow-x:auto;overflow-y:auto}',
+      '.dgen-table th{position:sticky;top:0;z-index:2;background:var(--dsw-alias-bg-layer-2);padding:10px 14px;font-weight:650;font-size:12px;color:var(--dsw-alias-label-secondary);cursor:pointer;user-select:none;border-bottom:1px solid var(--dsw-alias-border-l4);box-shadow:0 1px 0 var(--dsw-alias-border-l4);white-space:nowrap}',
+      '.dgen-table-footer{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-top:1px solid var(--dsw-alias-border-l4);background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 50%,transparent);font-size:11px;color:var(--dsw-alias-label-secondary)}',
+      '.dgen-form-error{color:var(--dsw-alias-status-danger,#ef4444);font-size:11px;margin-top:2px;display:flex;align-items:center;gap:4px}',
+      '.dgen-task-duration{font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;background:color-mix(in srgb,var(--dsw-alias-label-secondary) 12%,transparent);color:var(--dsw-alias-label-secondary);font-family:ui-monospace,monospace}',
+      '.dgen-code-inline{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em;padding:1px 5px;border-radius:4px;background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 10%,transparent);color:var(--dsw-alias-state-business-primary,#3b82f6);border:1px solid color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 20%,transparent)}',
       '.dgen-table th:hover{color:var(--dsw-alias-label-primary)}',
-      '.dgen-table td{padding:10px 14px;border-bottom:1px solid var(--dsw-alias-border-l4);color:var(--dsw-alias-label-primary)}',
-      '.dgen-table tr:last-child td{border-bottom:none}',
-      '.dgen-table tr:hover td{background:color-mix(in srgb,var(--dsw-alias-bg-layer-3,rgba(0,0,0,0.03)) 40%,transparent)}',
+      '.dgen-table td{padding:10px 14px;border-bottom:1px solid var(--dsw-alias-border-l4);color:var(--dsw-alias-label-primary);line-height:1.5;overflow-wrap:anywhere;word-break:break-word;vertical-align:top}',
+      '.dgen-table tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 45%,transparent)}',
+      '.dgen-table tbody tr:last-child td{border-bottom:none}',
+      '.dgen-table tbody tr:hover td{background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 6%,transparent)}',
 
       /* Forms */
       '.dgen-form{display:flex;flex-direction:column;gap:12px}',
@@ -338,40 +245,41 @@ window.__ModuleLoader__.load({
       '.dgen-checklist-item:hover{border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 42%,var(--dsw-alias-border-l4));transform:translateX(2px)}',
       '.dgen-checklist-item.checked{background:color-mix(in srgb,var(--dsw-alias-state-success-primary,#22c55e) 7%,var(--dsw-alias-bg-layer-2));border-color:color-mix(in srgb,var(--dsw-alias-state-success-primary,#22c55e) 35%,var(--dsw-alias-border-l4))}',
 
-      /* Right-Pane Live Board */
-      '.dgen-board-shell{display:flex;flex-direction:column;height:100%;min-height:0;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-family:var(--dsw-font-sans,system-ui,-apple-system,sans-serif)}',
-      '.dgen-board-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid var(--dsw-alias-border-l4);background:var(--dsw-alias-bg-layer-2);flex-shrink:0}',
-      '.dgen-board-tabs{display:flex;align-items:center;gap:6px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:thin}',
-      '.dgen-board-tab{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;border:1px solid var(--dsw-alias-border-l4);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;transition:transform .18s var(--dgen-ease-spring),border-color .16s ease,color .16s ease,background-color .16s ease}',
-      '.dgen-board-tab:hover{color:var(--dsw-alias-label-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 40%,var(--dsw-alias-border-l4))}',
-      '.dgen-board-tab.active{color:var(--dsw-alias-state-business-primary,#3b82f6);border-color:var(--dsw-alias-state-business-primary,#3b82f6);background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 11%,var(--dsw-alias-bg-layer-2));font-weight:600}',
-      '.dgen-board-tab-ver{font-size:10px;opacity:.75;font-family:ui-monospace,monospace}',
-      '.dgen-board-tab-close{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:4px;border:none;background:transparent;color:inherit;opacity:.6;cursor:pointer;padding:0;font-size:12px;line-height:1}',
-      '.dgen-board-tab-close:hover{opacity:1;background:color-mix(in srgb,var(--dsw-alias-label-primary) 12%,transparent)}',
-      '.dgen-board-live-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:600;color:#22c55e;background:color-mix(in srgb,#22c55e 12%,transparent);border:1px solid color-mix(in srgb,#22c55e 28%,transparent);flex-shrink:0}',
-      '.dgen-board-live-dot{width:6px;height:6px;border-radius:50%;background:#22c55e;animation:dgenBreathing 2s ease-in-out infinite}',
-      '.dgen-board-meta-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 14px;border-bottom:1px solid var(--dsw-alias-border-l4);background:color-mix(in srgb,var(--dsw-alias-bg-layer-2) 60%,var(--dsw-alias-bg-layer-1));font-size:11.5px;color:var(--dsw-alias-label-secondary);flex-shrink:0;flex-wrap:wrap}',
-      '.dgen-board-dsl-box{margin:0 0 12px;padding:12px;border-radius:10px;border:1px solid var(--dsw-alias-border-l4);background:var(--dsw-alias-bg-layer-2);display:flex;flex-direction:column;gap:8px;animation:dgenSlideIn .2s var(--dgen-ease-spring) both}',
-      '.dgen-board-dsl-textarea{box-sizing:border-box;width:100%;min-height:180px;padding:10px;border-radius:8px;border:1px solid var(--dsw-alias-border-l4);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;line-height:1.5;resize:vertical;outline:none}',
-      '.dgen-board-dsl-textarea:focus{border-color:var(--dsw-alias-state-business-primary,#3b82f6)}',
-      '.dgen-board-body{flex:1;min-height:0;overflow-y:auto;padding:14px}',
-      '.dgen-board-empty{display:flex;flex-direction:column;gap:16px;padding:20px 18px;border:1px solid var(--dsw-alias-border-l4);border-radius:14px;background:linear-gradient(180deg,color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 5%,var(--dsw-alias-bg-layer-2)),var(--dsw-alias-bg-layer-2));color:var(--dsw-alias-label-secondary);animation:dgenReveal .28s var(--dgen-ease-spring) both}',
-      '.dgen-board-starter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}',
-      '.dgen-board-starter{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:12px;border-radius:10px;border:1px solid var(--dsw-alias-border-l4);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);cursor:pointer;text-align:left;transition:transform .2s var(--dgen-ease-spring),border-color .16s ease,box-shadow .2s ease}',
-      '.dgen-board-starter:hover{transform:translateY(-2px);border-color:var(--dsw-alias-state-business-primary,#3b82f6);box-shadow:0 6px 16px -6px color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 24%,transparent)}',
-      '.dgen-board-starter:active{transform:scale(.97)}',
-      '.dgen-chat-pin-row{display:flex;justify-content:flex-end;margin-bottom:4px;opacity:.72;transition:opacity .16s ease}',
-      '.dgen-chat-direct-wrap:hover .dgen-chat-pin-row{opacity:1}',
+      /* Right-Pane Live Board (Native DSH Dockkit Integration) */
+      '.dgen-board-shell{display:flex;flex-direction:column;height:100%;min-height:0;background:transparent;color:var(--dsw-alias-label-primary);font-family:var(--dsw-font-sans,system-ui,-apple-system,sans-serif)}',
+      '.dgen-board-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;height:38px;padding:0 8px 0 12px;border-bottom:0.5px solid var(--dsw-alias-border-l3,var(--dsw-alias-border-l4));flex-shrink:0;box-sizing:border-box}',
+      '.dgen-board-tabs{display:flex;align-items:center;gap:4px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}',
+      '.dgen-board-tabs::-webkit-scrollbar{display:none}',
+      '.dgen-board-tab{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:var(--dsw-radius-sm,6px);border:1px solid transparent;background:transparent;color:var(--dsw-alias-label-secondary);font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background-color .14s ease,color .14s ease,border-color .14s ease}',
+      '.dgen-board-tab:hover{color:var(--dsw-alias-label-primary);background:color-mix(in srgb,var(--dsw-alias-label-primary) 5%,transparent)}',
+      '.dgen-board-tab.active{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2);border-color:var(--dsw-alias-border-l3,var(--dsw-alias-border-l4));font-weight:600}',
+      '.dgen-board-tab-close{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:4px;border:none;background:transparent;color:var(--dsw-alias-label-tertiary);opacity:0;cursor:pointer;padding:0;font-size:12px;line-height:1;transition:opacity .12s ease,background-color .12s ease}',
+      '.dgen-board-tab:hover .dgen-board-tab-close,.dgen-board-tab.active .dgen-board-tab-close{opacity:.75}',
+      '.dgen-board-tab-close:hover{opacity:1!important;color:var(--dsw-alias-label-primary);background:color-mix(in srgb,var(--dsw-alias-label-primary) 10%,transparent)}',
+      '.dgen-board-icon-btn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:none;border-radius:var(--dsw-radius-sm,6px);background:transparent;color:var(--dsw-alias-label-tertiary);cursor:pointer;font-size:13px;line-height:1;transition:background-color .14s ease,color .14s ease}',
+      '.dgen-board-icon-btn:hover{color:var(--dsw-alias-label-primary);background:color-mix(in srgb,var(--dsw-alias-label-primary) 6%,transparent)}',
+      '.dgen-board-single-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;height:34px;padding:0 8px 0 14px;border-bottom:0.5px solid var(--dsw-alias-border-l4);flex-shrink:0;box-sizing:border-box}',
+      '.dgen-board-single-title{display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary)}',
+      '.dgen-board-body{flex:1;min-height:0;overflow-y:auto;padding:12px 14px;container-type:inline-size;container-name:dgen-surface}',
+      '.dgen-board-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;min-height:220px;height:100%;padding:24px 16px;color:var(--dsw-alias-label-tertiary);animation:dgenReveal .24s var(--dgen-ease-spring) both}',
+      '.dgen-chat-pin-btn{position:absolute;top:10px;right:10px;z-index:2;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border:0.5px solid var(--dsw-alias-border-l3,var(--dsw-alias-border-l4));border-radius:var(--dsw-radius-sm,6px);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-size:11px;font-weight:500;cursor:pointer;opacity:0;transition:opacity .15s ease,color .15s ease,border-color .15s ease}',
+      '.dgen-chat-direct-wrap:hover .dgen-chat-pin-btn,.dgen-chat-pin-btn.pinned{opacity:1}',
+      '.dgen-chat-pin-btn:hover{color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-state-business-primary,#3b82f6)}',
+      '.dgen-chat-pin-btn.pinned{color:var(--dsw-alias-state-success-primary,#22c55e)}',
 
-      /* Form controls for settings */
-      '.dgen-switch{position:relative;display:inline-block;width:38px;height:22px;flex-shrink:0;cursor:pointer}',
-      '.dgen-switch input{opacity:0;width:0;height:0}',
-      '.dgen-slider{position:absolute;cursor:pointer;inset:0;background:var(--dsw-alias-border-l2,var(--dsw-alias-bg-layer-1));border:1px solid var(--dsw-alias-border-l4);border-radius:22px;transition:.2s}',
-      '.dgen-slider:before{position:absolute;content:"";height:16px;width:16px;left:2px;bottom:2px;background:var(--dsw-alias-switch-thumb,#fff);border-radius:50%;box-shadow:0 1px 2px rgba(0,0,0,0.22);transition:.2s}',
-      '.dgen-switch input:checked + .dgen-slider{background:var(--dsw-alias-state-business-primary,#4176e6);border-color:var(--dsw-alias-state-business-primary,#4176e6)}',
-      '.dgen-switch input:checked + .dgen-slider:before{transform:translateX(16px);background:#fff}',
-      '.dgen-input-num{width:88px;padding:6px 10px;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l4);border-radius:6px;color:inherit;font-size:13px;outline:none}',
-      '.dgen-input-num:focus{border-color:var(--dsw-alias-state-business-primary,#3b82f6)}',
+      /* Native DSH Tool Call Row for GenUI tools */
+      '.dgen-tool-row{display:flex;flex-direction:column;width:100%}',
+      '.dgen-tool-head{display:flex;align-items:center;width:100%;min-height:24px;padding:2px 0;border:none;background:none;color:var(--dsw-alias-label-secondary);font:inherit;font-size:var(--dsh-content-font-size-secondary,13px);line-height:calc(24px + var(--dsh-content-font-delta,0px));text-align:left;cursor:pointer}',
+      '.dgen-tool-head:hover{color:var(--dsw-alias-label-primary)}',
+      '.dgen-tool-icon{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-right:6px;color:var(--dsw-alias-label-tertiary)}',
+      '.dgen-tool-title{font-weight:400;flex-shrink:0}',
+      '.dgen-tool-sep{flex:none;width:2px;height:2px;border-radius:1px;margin:0 8px;background:var(--dsw-alias-label-caption,var(--dsw-alias-label-tertiary))}',
+      '.dgen-tool-summary{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsw-alias-label-tertiary)}',
+      '.dgen-tool-summary.running{color:var(--dsw-alias-state-business-primary,#3b82f6)}',
+      '.dgen-tool-summary.error{color:var(--dsw-alias-state-error-primary,#ef4444)}',
+      '.dgen-tool-chevron{flex-shrink:0;margin-left:6px;font-size:10px;color:var(--dsw-alias-label-tertiary);transition:transform .16s ease}',
+      '.dgen-tool-chevron.open{transform:rotate(90deg)}',
+      '.dgen-tool-body{margin:4px 0 6px 22px;padding:10px 12px;border-radius:var(--dsw-radius-md,8px);border:0.5px solid var(--dsw-alias-border-l3,var(--dsw-alias-border-l4));background:var(--dsw-alias-bg-layer-2);font-size:12px;color:var(--dsw-alias-label-secondary)}',
 
       /* Animations */
       '@keyframes dgenReveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}',
@@ -397,27 +305,32 @@ window.__ModuleLoader__.load({
       '.dgen-spinner{width:16px;height:16px;border:2px solid color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 25%,transparent);border-top-color:var(--dsw-alias-state-business-primary,#3b82f6);border-radius:50%;animation:dgenSpin .8s linear infinite}',
       '@keyframes dgenSpin{to{transform:rotate(360deg)}}',
 
-      /* React Flow & Topology Architecture Canvas */
-      '.dgen-rf-box{border:1px solid var(--dsw-alias-border-l4);border-radius:12px;background:var(--dsw-alias-bg-layer-1);padding:14px;position:relative;width:100%;box-sizing:border-box;margin-top:10px;overflow-x:auto}',
-      '.dgen-rf-toolbar{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--dsw-alias-border-l4);flex-wrap:wrap;gap:8px}',
-      '.dgen-rf-canvas-inner{position:relative;width:880px;min-width:880px;height:272px;box-sizing:border-box;margin:4px auto}',
-      '.dgen-rf-grid{display:grid;grid-template-columns:repeat(4,210px);gap:13.33px;position:relative;z-index:1;width:880px;height:272px}',
-      '.dgen-rf-tier{display:flex;flex-direction:column;gap:10px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-2) 65%,transparent);border:1px dashed var(--dsw-alias-border-l4);border-radius:10px;padding:8px;box-sizing:border-box;height:100%}',
-      '.dgen-rf-tier-title{font-size:11px;font-weight:700;color:var(--dsw-alias-label-secondary);text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px;height:28px}',
-      '.dgen-rf-node{background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l4);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:4px;box-shadow:0 1px 3px rgba(0,0,0,0.03);cursor:pointer;transition:all .18s ease;position:relative;height:62px;box-sizing:border-box;justify-content:center}',
-      '.dgen-rf-node:hover,.dgen-rf-node.active{border-color:#3b82f6;transform:translateY(-2px);box-shadow:0 6px 16px rgba(59,130,246,0.2)}',
+      /* React Flow & Topology Architecture Canvas (Adaptive: Full-Width Swimlanes <-> Narrow Vertical Flow) */
+      '.dgen-rf-box{border:0.5px solid var(--dsw-alias-border-l3,var(--dsw-alias-border-l4));border-radius:var(--dsw-radius-md,10px);background:var(--dsw-alias-bg-layer-1);padding:12px;position:relative;width:100%;box-sizing:border-box;margin-top:4px;overflow:hidden}',
+      '.dgen-rf-toolbar{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:0.5px solid var(--dsw-alias-border-l4);flex-wrap:wrap;gap:8px}',
+      '.dgen-rf-canvas-inner{position:relative;width:100%;box-sizing:border-box}',
+      '.dgen-rf-grid{display:grid;gap:16px;position:relative;z-index:1;width:100%;align-items:stretch}',
+      '.dgen-rf-grid.vertical{display:flex;flex-direction:column;gap:12px}',
+      '.dgen-rf-tier{display:flex;flex-direction:column;gap:8px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-2) 65%,transparent);border:0.5px solid var(--dsw-alias-border-l4);border-radius:10px;padding:10px;box-sizing:border-box;min-width:0;position:relative}',
+      '.dgen-rf-grid.vertical .dgen-rf-tier + .dgen-rf-tier::before{content:"↓";position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:11px;line-height:1;color:var(--dsw-alias-label-tertiary)}',
+      '.dgen-rf-nodes{display:flex;flex-direction:column;gap:8px;min-width:0}',
+      '.dgen-rf-grid.vertical .dgen-rf-nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}',
+      '.dgen-rf-tier-title{font-size:11px;font-weight:650;color:var(--dsw-alias-label-secondary);letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px;height:24px}',
+      '.dgen-rf-node{background:var(--dsw-alias-bg-layer-2);border:0.5px solid var(--dsw-alias-border-l3,var(--dsw-alias-border-l4));border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:3px;cursor:pointer;transition:border-color .16s ease,transform .16s ease;position:relative;height:56px;box-sizing:border-box;justify-content:center;min-width:0}',
+      '.dgen-rf-grid.vertical .dgen-rf-node{height:auto;min-height:48px}',
+      '.dgen-rf-node:hover,.dgen-rf-node.active{border-color:var(--dsw-alias-state-business-primary,#3b82f6);transform:translateY(-1px)}',
       '.dgen-rf-node-head{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--dsw-alias-label-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-      '.dgen-rf-node-sub{font-size:10px;color:var(--dsw-alias-label-secondary);display:flex;align-items:center;justify-content:space-between;gap:6px}',
-      '.dgen-rf-node-sla{font-size:9.5px;color:#2563eb;background:color-mix(in srgb,#2563eb 12%,transparent);padding:1px 5px;border-radius:4px;font-weight:600;white-space:nowrap}',
-      '.dgen-rf-handle{position:absolute;width:8px;height:8px;border-radius:50%;background:#3b82f6;border:2px solid #ffffff;box-shadow:0 0 0 1.5px #3b82f6;z-index:2;transition:transform .15s ease,box-shadow .15s ease}',
-      '.dgen-rf-node:hover .dgen-rf-handle{transform:translateY(-50%) scale(1.3);box-shadow:0 0 0 3px rgba(59,130,246,0.35)}',
-      '.dgen-rf-handle-in{left:-5px;top:50%;transform:translateY(-50%)}',
-      '.dgen-rf-handle-out{right:-5px;top:50%;transform:translateY(-50%)}',
-      '.dgen-rf-svg{position:absolute;inset:0;pointer-events:none;width:880px;height:272px;z-index:3}',
+      '.dgen-rf-node-sub{font-size:10px;color:var(--dsw-alias-label-secondary);display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}',
+      '.dgen-rf-node-sla{font-size:9.5px;color:var(--dsw-alias-state-business-primary,#3b82f6);background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 10%,transparent);padding:1px 5px;border-radius:4px;font-weight:600;white-space:nowrap;flex-shrink:0}',
+      '.dgen-rf-handle{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--dsw-alias-state-business-primary,#3b82f6);border:1.5px solid var(--dsw-alias-bg-layer-2,#ffffff);box-shadow:0 0 0 1px var(--dsw-alias-state-business-primary,#3b82f6);z-index:2;transition:transform .15s ease}',
+      '.dgen-rf-handle-in{left:-4px;top:50%;transform:translateY(-50%)}',
+      '.dgen-rf-handle-out{right:-4px;top:50%;transform:translateY(-50%)}',
+      '.dgen-rf-grid.vertical .dgen-rf-handle{display:none}',
+      '.dgen-rf-svg{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;z-index:3}',
       '@keyframes dgenFlowDash{from{stroke-dashoffset:20}to{stroke-dashoffset:0}}',
       '.dgen-flow-edge{stroke-dasharray:4 4;animation:dgenFlowDash 1.2s linear infinite}',
       '.dgen-flow-edge-dim{opacity:0.2;animation:none}',
-      '.dgen-flow-edge-active{stroke:#2563eb;stroke-width:2.2;opacity:1}',
+      '.dgen-flow-edge-active{stroke:var(--dsw-alias-state-business-primary,#3b82f6);stroke-width:2;opacity:1}',
       '@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}',
 ,
       /* --- 7-Dimensional Extended Component Styles --- */
@@ -449,8 +362,8 @@ window.__ModuleLoader__.load({
       '.dgen-tree-box{padding:8px 12px;font-family:inherit;font-size:12px;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l4);border-radius:6px}',
       '.dgen-tree-node{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:4px;cursor:pointer;user-select:none}',
       '.dgen-tree-node:hover{background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 8%,transparent)}',
-      '.dgen-terminal-box{background:#0d1117;border:1px solid #30363d;border-radius:8px;overflow:hidden;color:#c9d1d9;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:11px}',
-      '.dgen-terminal-head{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;background:#161b22;border-bottom:1px solid #30363d}',
+      '.dgen-terminal-box{background:var(--dsw-alias-bg-layer-1);border:0.5px solid var(--dsw-alias-border-l3,var(--dsw-alias-border-l4));border-radius:8px;overflow:hidden;color:var(--dsw-alias-label-primary);font-family:var(--ds-font-family-code,ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace);font-size:11.5px}',
+      '.dgen-terminal-head{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;background:var(--dsw-alias-bg-layer-2);border-bottom:0.5px solid var(--dsw-alias-border-l4)}',
       '.dgen-terminal-dots{display:flex;gap:6px}',
       '.dgen-terminal-dot{width:10px;height:10px;border-radius:50%}',
       '.dgen-terminal-body{padding:12px;max-height:240px;overflow-y:auto}',
@@ -464,11 +377,41 @@ window.__ModuleLoader__.load({
       '.dgen-ctrl-select{padding:6px 10px;border-radius:6px;border:1px solid var(--dsw-alias-border-l4);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:12px;outline:none;cursor:pointer}',
       '.dgen-range-input{width:100%;height:6px;background:var(--dsw-alias-border-l4,#e2e8f0);border-radius:999px;outline:none;cursor:pointer;accent-color:var(--dsw-alias-state-business-primary,#3b82f6);margin:6px 0}',
 
-      /* --- Chat In-Place Direct Rendering Styles (Single Unified Card Container) --- */
-      '.dgen-chat-block-mount{margin:10px 0;width:100%;box-sizing:border-box}',
-      '.dgen-chat-direct-wrap{margin:10px 0;width:100%;box-sizing:border-box;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l4);border-radius:12px;padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,0.03)}',
-      '.dgen-chat-direct-wrap .dgen-canvas-inner{width:100%}',
-      '.dgen-canvas-body .dgen-canvas-inner{background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l4);border-radius:12px;padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,0.03)}',
+      /* --- Chat In-Place Direct Rendering (Soft Outer-to-Inner Fade & Full-Bleed Canvas) --- */
+      '.dgen-chat-direct-wrap{position:relative;margin:8px 0;width:100%;box-sizing:border-box;background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--dsw-alias-bg-layer-1) 46%,transparent) 14%,color-mix(in srgb,var(--dsw-alias-bg-layer-1) 46%,transparent) 86%,transparent 100%);border:0.5px solid color-mix(in srgb,var(--dsw-alias-border-l3,var(--dsw-alias-border-l4)) 42%,transparent);border-radius:var(--dsw-radius-md,10px);padding:14px 16px;container-type:inline-size;container-name:dgen-surface}',
+      '.dgen-chat-direct-wrap.dgen-chat-canvas-wrap,.dgen-chat-direct-wrap:has(.dgen-canvas-shell){padding:0;background:transparent;border:none;box-shadow:none}',
+      '.dgen-chat-direct-wrap .dgen-canvas-shell{border:none;border-radius:var(--dsw-radius-md,10px);background:transparent}',
+      '.dgen-chat-direct-wrap .dgen-canvas-frame{border-radius:var(--dsw-radius-md,10px)}',
+      '.dgen-chat-direct-wrap .dgen-canvas-inner,.dgen-board-body .dgen-canvas-inner{width:100%;box-sizing:border-box;background:transparent;border:none;padding:0;box-shadow:none}',
+      '.dgen-canvas-body .dgen-canvas-inner{background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l4);border-radius:12px;padding:16px 18px}',
+
+      /* --- Embedded Narrow Container Responsiveness (@container dgen-surface) --- */
+      '@container dgen-surface (max-width: 679px){' +
+        '.dgen-rf-box{padding:10px;overflow-x:visible}' +
+        '.dgen-rf-canvas-inner{width:100%;min-width:0;height:auto;margin:0}' +
+        '.dgen-rf-svg{display:none}' +
+        '.dgen-rf-grid{display:flex;flex-direction:column;gap:14px;width:100%;height:auto}' +
+        '.dgen-rf-tier{height:auto;padding:8px 10px;position:relative}' +
+        '.dgen-rf-tier + .dgen-rf-tier::before{content:"↓";position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:11px;line-height:1;color:var(--dsw-alias-label-tertiary)}' +
+        '.dgen-rf-tier-title{height:auto;padding-bottom:2px}' +
+        '.dgen-rf-nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}' +
+        '.dgen-rf-node{height:auto;min-height:48px;padding:7px 9px}' +
+        '.dgen-rf-handle{display:none}' +
+      '}',
+      '@container dgen-surface (max-width: 520px){' +
+        '.dgen-layout-stack{gap:14px}' +
+        '.dgen-layout-stack > * + *{padding-top:12px}' +
+        '.dgen-metric-kpi-grid{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))!important;gap:8px!important}' +
+        '.dgen-metric-tile{padding:10px 11px}' +
+        '.dgen-metric-val{font-size:18px}' +
+        '.dgen-compare-grid{grid-template-columns:1fr;gap:10px}' +
+        '.dgen-choice-grid{grid-template-columns:1fr;gap:8px}' +
+        '.dgen-layout-grid{grid-template-columns:1fr;gap:10px}' +
+        '.dgen-table th,.dgen-table td{padding:7px 10px;font-size:12px}' +
+        '.dgen-heatmap-grid{grid-template-columns:38px repeat(12,minmax(16px,1fr));gap:3px}' +
+        '.dgen-heatmap-ylabel{font-size:10px;padding-right:4px}' +
+        '.dgen-seq-actors{gap:6px;flex-wrap:wrap}' +
+      '}',
 
       /* --- High-Fidelity Skeleton Screen Animations --- */
       '@keyframes dgen-skeleton-shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}',
@@ -560,1255 +503,6 @@ window.__ModuleLoader__.load({
       '</svg>';
       return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     }
-
-    /** Categorized Presets covering all 20+ charts, diagrams and patterns */
-    const PRESET_CATEGORIES = [
-      {
-        id: 'cat-basic',
-        label: '📄 基础展示',
-        items: [
-          {
-            id: 'basic-markdown',
-            name: '📝 Markdown 富文本 (Markdown)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_basic_md',
-              title: '智能助手技术规范速查',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'md-1',
-                  type: 'markdown',
-                  version: '1',
-                  props: {
-                    title: 'DeepSeek GenUI 工业级规范指南',
-                    content: '### 核心设计原则\n- **宿主隔离保护**: 任何单个图表或图片异常绝不引起 DSH 主窗口崩溃。\n- **统一设计系统**: 全面接入 DSH `--dsw-alias-*` 设计令牌变量。\n- **端到端类型自愈**: 对畸变协议参数实行自动修补与降级兜底。\n\n> 提示：点击左侧编辑区可实时修改 Markdown 语法并在右侧预览。'
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'basic-list-badge',
-            name: '🏷️ 列表与状态标签 (List & Badge)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_basic_list',
-              title: '云服务节点运行状态清单',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'list-1',
-                  type: 'list',
-                  version: '1',
-                  props: {
-                    title: '核心服务微集群健康巡检',
-                    items: [
-                      { icon: '🌐', label: '边缘 API 网关集群', badge: '在线 99.99%' },
-                      { icon: '🧠', label: 'DeepSeek-V3 推理算力池', badge: '负载 68%' },
-                      { icon: '🛡️', label: 'WAF 安全防御引擎', badge: '规则就绪' },
-                      { icon: '🗄️', label: '分布式矢量数据库', badge: '集群健康' }
-                    ]
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'basic-accordion',
-            name: '📂 折叠面板 (Accordion)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_basic_accordion',
-              title: '技术架构关键问题 FAQ',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'acc-1',
-                  type: 'accordion',
-                  version: '1',
-                  props: {
-                    title: '常见技术问题解答 (FAQ)',
-                    items: [
-                      { title: '1. 为什么采用 DSH Unified UI 统一变量？', content: '使用 --dsw-alias-* 能够确保无论宿主处于亮色还是暗色模式，卡片、文本、边框及图表均能完美契合宿主视觉主题。' },
-                      { title: '2. 图片和图表加载失败如何防止影响主功能？', content: 'GenUI 内置 SafeRendererHost 与 ComponentErrorBoundary 双层屏障，发生渲染异常时自动转换为行内警示卡片，彻底避免 host slot 崩溃。' },
-                      { title: '3. 如何在 React Flow 与 Mermaid 视图间切换？', content: '拓扑图组件右上方常驻模式切换按钮，用户可随时在动态泳道画布与声明式文本语法间来回切换。' }
-                    ]
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'basic-callout',
-            name: '💡 提示与告警框 (Callout)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_basic_callout',
-              title: '分级信息与风险提示',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                { id: 'co-info', type: 'callout', version: '1', props: { tone: 'info', title: '架构提示', message: '检测到当前运行在无外网环境，所有 Mermaid 图表已自动走本地离线引擎渲染。' } },
-                { id: 'co-warn', type: 'callout', version: '1', props: { tone: 'warning', title: '性能告警', message: '支付网关 P99 延迟较基准值上升 18%，建议检查上游连接池水位。' } },
-                { id: 'co-ok', type: 'callout', version: '1', props: { tone: 'success', title: '健康核验通过', message: '全部 3 个可用区节点副本与持久化磁盘状态正常。' } }
-              ]
-            }
-          },
-          {
-            id: 'basic-table',
-            name: '📋 结构化数据表 (Table)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_basic_table',
-              title: '活跃微服务节点清单',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'tbl-1',
-                  type: 'table',
-                  version: '1',
-                  props: {
-                    title: '核心服务运行状态表（点击表头可排序）',
-                    columns: [
-                      { key: 'service', title: '服务名称' },
-                      { key: 'instances', title: '在线实例' },
-                      { key: 'p99', title: 'P99 延迟' },
-                      { key: 'status', title: '健康状态' }
-                    ],
-                    data: [
-                      { service: 'api-gateway', instances: '6/6', p99: '14ms', status: '🟢 正常' },
-                      { service: 'agent-runtime', instances: '8/8', p99: '32ms', status: '🟢 正常' },
-                      { service: 'ssh-mcp-bridge', instances: '1/1', p99: '48ms', status: '🟢 工具可用' },
-                      { service: 'billing-worker', instances: '3/4', p99: '142ms', status: '🟡 轻微延迟' }
-                    ]
-                  }
-                }
-              ]
-            }
-          }
-        ]
-      },
-      {
-        id: 'cat-layout',
-        label: '🍱 布局容器',
-        items: [
-          {
-            id: 'layout-grid',
-            name: '🔲 响应式网格 (Grid Matrix)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_layout_grid',
-              title: '双列指标监控面板',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'grid-1',
-                  type: 'grid',
-                  version: '1',
-                  props: {
-                    columns: 2,
-                    children: [
-                      {
-                        id: 'm1',
-                        type: 'metric',
-                        props: { title: '峰值并发吞吐 (QPS)', value: '8,420', unit: 'req/s', change: '+14.2%', changeType: 'up' }
-                      },
-                      {
-                        id: 'm2',
-                        type: 'metric',
-                        props: { title: '端到端平均延迟', value: '28', unit: 'ms', change: '-4.6ms', changeType: 'down' }
-                      }
-                    ]
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'layout-split',
-            name: '🌗 双列分栏 (Split View)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_layout_split',
-              title: '左右双列对照布局',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'split-1',
-                  type: 'split',
-                  version: '1',
-                  props: {
-                    ratio: '1fr 1fr',
-                    children: [
-                      {
-                        id: 'card-l',
-                        type: 'card',
-                        props: { title: '左侧业务概览', content: '包含用户侧访问请求量与实时连接数。' }
-                      },
-                      {
-                        id: 'card-r',
-                        type: 'card',
-                        props: { title: '右侧资源水位', content: '当前计算节点内存占用 42%，CPU 38%。' }
-                      }
-                    ]
-                  }
-                }
-              ]
-            }
-          }
-        ]
-      },
-      {
-        id: 'cat-controls',
-        label: '🎛️ 交互控件',
-        items: [
-          {
-            id: 'ctrl-inputs',
-            name: '📝 输入与滑动调节 (Controls)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_ctrls',
-              title: '运行时参数动态微调',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'c-card',
-                  type: 'card',
-                  version: '1',
-                  props: {
-                    title: '模型采样控制参数',
-                    content: '调节参数后将自动通过 agent-genui-event 发送本地事件。'
-                  }
-                },
-                {
-                  id: 'in-1',
-                  type: 'input',
-                  version: '1',
-                  props: { label: '会话提示词前缀 (System Prompt)', placeholder: '请输入系统角色设定...' }
-                },
-                {
-                  id: 'sel-1',
-                  type: 'select',
-                  version: '1',
-                  props: {
-                    label: '推理模型版本 (Model Selection)',
-                    value: 'deepseek-v3',
-                    options: [
-                      { label: 'DeepSeek-V3 核心推理基座', value: 'deepseek-v3' },
-                      { label: 'DeepSeek-R1 深度长思维链', value: 'deepseek-r1' },
-                      { label: 'DeepSeek-Coder 代码大模型', value: 'deepseek-coder' }
-                    ]
-                  }
-                },
-                {
-                  id: 'sl-1',
-                  type: 'slider',
-                  version: '1',
-                  props: { label: '核采样阈值 (Top-P)', min: 0, max: 100, value: 85, unit: '%' }
-                },
-                {
-                  id: 'sw-1',
-                  type: 'switch',
-                  version: '1',
-                  props: { label: '启用推理思维链输出 (Thinking Mode)', checked: true }
-                },
-                {
-                  id: 'dp-1',
-                  type: 'datePicker',
-                  version: '1',
-                  props: { label: '归档截止日期 (Archive Cutoff)' }
-                },
-                {
-                  id: 'btn-1',
-                  type: 'button',
-                  version: '1',
-                  props: {
-                    variant: 'primary',
-                    label: '💾 确认并下发模型参数',
-                    action: 'submit_params',
-                    style: { width: '100%', marginTop: '8px' }
-                  }
-                }
-              ]
-            }
-          }
-        ]
-      },
-      {
-        id: 'cat-charts',
-        label: '📊 数据可视化',
-        items: [
-          {
-            id: 'chart-line',
-            name: '📈 折线趋势图 (Line)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_chart_line',
-              title: '24 小时服务请求峰值走势',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'line-1',
-                  type: 'chart',
-                  version: '1',
-                  props: {
-                    chartType: 'line',
-                    title: 'QPS 吞吐量时序曲线',
-                    series: [
-                      { label: '00:00', value: 120 },
-                      { label: '04:00', value: 85 },
-                      { label: '08:00', value: 380 },
-                      { label: '12:00', value: 650 },
-                      { label: '16:00', value: 590 },
-                      { label: '20:00', value: 480 },
-                      { label: '24:00', value: 230 }
-                    ]
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'chart-heatmap',
-            name: '🔥 全时段吞吐热力矩阵 (Heatmap)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_chart_heatmap',
-              title: '周周期服务吞吐热度分布',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'hm-1',
-                  type: 'chart',
-                  version: '1',
-                  props: {
-                    chartType: 'heatmap',
-                    title: '7x24h 集群吞吐密度热力图',
-                    yLabels: ['周一 (Mon)', '周二 (Tue)', '周三 (Wed)', '周四 (Thu)', '周五 (Fri)', '周六 (Sat)', '周日 (Sun)'],
-                    xLabels: ['00:00', '02:00', '04:00', '06:00', '08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00', '22:00'],
-                    dataset: [
-                      [12,  8,  6, 25, 75, 88, 55, 92, 85, 62, 38, 20],
-                      [15, 10,  8, 30, 82, 95, 60, 98, 90, 70, 42, 22],
-                      [18, 12, 10, 35, 88, 98, 65, 100, 95, 75, 45, 25],
-                      [16, 11,  9, 32, 80, 92, 58, 96, 88, 68, 40, 22],
-                      [14,  9,  7, 28, 72, 85, 62, 82, 75, 60, 48, 30],
-                      [20, 15, 10, 15, 30, 45, 52, 65, 70, 72, 65, 40],
-                      [18, 12,  8, 12, 25, 40, 48, 58, 68, 78, 55, 28]
-                    ],
-                    summary: '峰值窗口: 周三 14:00 (100%)'
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'chart-bar',
-            name: '📊 柱状对比图 (Bar)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_chart_bar',
-              title: '各业务集群资源利用率对比',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'bar-1',
-                  type: 'chart',
-                  version: '1',
-                  props: {
-                    chartType: 'bar',
-                    title: 'CPU 负载对比 (百分比)',
-                    series: [
-                      { label: '网关', value: 45 },
-                      { label: '推理算力', value: 88 },
-                      { label: '存储 DB', value: 62 },
-                      { label: '日志检索', value: 35 },
-                      { label: '任务调度', value: 54 }
-                    ]
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'chart-donut',
-            name: '🍩 环形占比图 (Donut)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_chart_donut',
-              title: '存储类型分布占比',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'donut-1',
-                  type: 'chart',
-                  version: '1',
-                  props: {
-                    chartType: 'donut',
-                    title: '分布式存储配额占用',
-                    series: [
-                      { label: '对象存储', value: 45 },
-                      { label: '块存储', value: 30 },
-                      { label: '缓存盘', value: 25 }
-                    ]
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'chart-scatter',
-            name: '🎯 散点分布图 (Scatter)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_chart_scatter',
-              title: '请求规模与延迟散点分布',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'sc-1',
-                  type: 'chart',
-                  version: '1',
-                  props: {
-                    chartType: 'scatter',
-                    title: 'Token 规模与端到端耗时对应关系',
-                    points: [
-                      { x: 350, y: 25 },
-                      { x: 800, y: 38 },
-                      { x: 1200, y: 46 },
-                      { x: 1800, y: 68 },
-                      { x: 2500, y: 92 },
-                      { x: 3200, y: 125 },
-                      { x: 3800, y: 148 }
-                    ]
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'chart-gauge',
-            name: '⏱️ 仪表盘 (Gauge)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_chart_gauge',
-              title: '服务可用性 SLO 仪表盘',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'g-1',
-                  type: 'chart',
-                  version: '1',
-                  props: {
-                    chartType: 'gauge',
-                    title: '生产集群可用性评分',
-                    value: 99.8,
-                    unit: '%',
-                    target: 99.9
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'chart-area',
-            name: '🌊 面积趋势图 (Area)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_chart_area',
-              title: '内存与 Token 吞吐累积趋势',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'area-1',
-                  type: 'chart',
-                  version: '1',
-                  props: {
-                    chartType: 'area',
-                    title: '小时级上下文吞吐量 (K Tokens)',
-                    yAxisUnit: 'k',
-                    series: [
-                      { label: '09:00', value: 180 },
-                      { label: '11:00', value: 340 },
-                      { label: '13:00', value: 290 },
-                      { label: '15:00', value: 520 },
-                      { label: '17:00', value: 640 },
-                      { label: '19:00', value: 470 }
-                    ]
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'chart-radar',
-            name: '🕸️ 多维雷达图 (Radar)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_chart_radar',
-              title: '系统工程成熟度五维评估',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'radar-1',
-                  type: 'chart',
-                  version: '1',
-                  props: {
-                    chartType: 'radar',
-                    title: '平台可靠性与可观测性维度得分',
-                    series: [
-                      { label: '响应速度', value: 92 },
-                      { label: '高可用容错', value: 96 },
-                      { label: '安全合规', value: 88 },
-                      { label: '可维护性', value: 84 },
-                      { label: '资源效率', value: 79 }
-                    ]
-                  }
-                }
-              ]
-            }
-          }
-        ]
-      },
-      {
-        id: 'cat-diagrams',
-        label: '🔀 图形可视化',
-        items: [
-          {
-            id: 'diag-arch',
-            name: '🏛️ 架构拓扑 (React Flow & Mermaid)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_diag_arch',
-              title: '多层分布式生产系统架构拓扑',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'arch-1',
-                  type: 'diagram',
-                  version: '1',
-                  props: {
-                    diagramType: 'architecture',
-                    title: '现代端到端服务分层拓扑架构',
-                    tiers: [
-                      { name: '接入层 (Client)', nodes: ['Web 宿主', '移动端 App', '桌面端 DSH'] },
-                      { name: '网关层 (API Gateway)', nodes: ['WAF 防护', 'Kong 网关', 'OAuth2 鉴权中心'] },
-                      { name: '服务层 (Core Services)', nodes: ['Agent Runtime', 'GenUI 渲染服务', '任务编排器'] },
-                      { name: '存储层 (Storage & DB)', nodes: ['Redis 缓存', 'PostgreSQL', '向量数据库'] }
-                    ]
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'diag-flow',
-            name: '🔄 流程图 (Flowchart)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_diag_flow',
-              title: '用户下单与自动化库存扣减工作流',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'flow-1',
-                  type: 'diagram',
-                  version: '1',
-                  props: {
-                    diagramType: 'flowchart',
-                    direction: 'LR',
-                    nodes: [
-                      { id: 'start', label: '用户发起请求' },
-                      { id: 'auth', label: '鉴权与限流' },
-                      { id: 'exec', label: '扣减库存' },
-                      { id: 'success', label: '回包成功' }
-                    ],
-                    edges: [
-                      { from: 'start', to: 'auth' },
-                      { from: 'auth', to: 'exec' },
-                      { from: 'exec', to: 'success' }
-                    ]
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'diag-seq',
-            name: '⏱️ 时序交互图 (Sequence)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_diag_seq',
-              title: 'Agent 推理与工具调用交互时序',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'seq-1',
-                  type: 'diagram',
-                  version: '1',
-                  props: {
-                    diagramType: 'sequence',
-                    actors: ['User', 'DSH', 'DeepSeekAgent', 'ToolService'],
-                    steps: [
-                      { from: 'User', to: 'DSH', msg: '提出复杂问题' },
-                      { from: 'DSH', to: 'DeepSeekAgent', msg: '分发 Prompt' },
-                      { from: 'DeepSeekAgent', to: 'ToolService', msg: '调用外部检索' },
-                      { from: 'ToolService', to: 'DeepSeekAgent', msg: '返回知识库数据' },
-                      { from: 'DeepSeekAgent', to: 'DSH', msg: '生成 GenUI 卡片' },
-                      { from: 'DSH', to: 'User', msg: '渲染高保真 UI' }
-                    ]
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'diag-er',
-            name: '🗄️ 实体关系图 (ER Diagram)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_diag_er',
-              title: '电商系统数据库实体关系',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'er-1',
-                  type: 'diagram',
-                  version: '1',
-                  props: {
-                    diagramType: 'er',
-                    tables: [
-                      { name: 'users', columns: [{ name: 'id (PK)', type: 'bigint' }, { name: 'email', type: 'varchar' }] },
-                      { name: 'orders', columns: [{ name: 'id (PK)', type: 'bigint' }, { name: 'user_id (FK)', type: 'bigint' }, { name: 'total', type: 'decimal' }] },
-                      { name: 'order_items', columns: [{ name: 'id (PK)', type: 'bigint' }, { name: 'order_id (FK)', type: 'bigint' }, { name: 'sku_id', type: 'varchar' }] }
-                    ],
-                    relations: [
-                      'USERS ||--o{ ORDERS : places',
-                      'ORDERS ||--|{ ORDER_ITEMS : contains'
-                    ]
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'diag-state',
-            name: '🚦 状态机流转图 (State Machine)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_diag_state',
-              title: '工作流订单生命周期状态机',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'state-1',
-                  type: 'diagram',
-                  version: '1',
-                  props: {
-                    diagramType: 'stateMachine',
-                    states: [
-                      { id: 's1', label: '草稿创建 (Draft)', status: 'completed' },
-                      { id: 's2', label: '审批中 (Reviewing)', status: 'running' },
-                      { id: 's3', label: '已核准 (Approved)', status: 'pending' },
-                      { id: 's4', label: '已归档 (Archived)', status: 'pending' }
-                    ],
-                    transitions: [
-                      { from: 's1', to: 's2', label: '提交审批' },
-                      { from: 's2', to: 's3', label: '通过审核' },
-                      { from: 's3', to: 's4', label: '完成归档' }
-                    ]
-                  }
-                }
-              ]
-            }
-          }
-        ]
-      },
-      {
-        id: 'cat-dev',
-        label: '💻 开发者 UI',
-        items: [
-          {
-            id: 'dev-code',
-            name: '📜 代码高亮与复制 (Code)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_dev_code',
-              title: 'Node.js 服务端安全校验逻辑',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'code-1',
-                  type: 'code',
-                  version: '1',
-                  props: {
-                    language: 'typescript',
-                    code: 'export function sanitizeInput(raw: string): string {\n  // 1. 过滤危险的脚本注入标签\n  const cleaned = raw.replace(/<script\\b[^<]*(?:(?!<\\/script>)<[^<]*)*<\\/script>/gi, "");\n  // 2. 限制最大输入长度\n  return cleaned.trim().slice(0, 10000);\n}'
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'dev-diff',
-            name: '⚖️ 代码对比 (Diff Viewer)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_dev_diff',
-              title: 'CORS 跨域安全策略配置变更',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'diff-1',
-                  type: 'diffViewer',
-                  version: '1',
-                  props: {
-                    title: '安全加固: express-cors 规则修复',
-                    oldHeader: 'v1.0 (存在通配符漏洞)',
-                    newHeader: 'v1.1 (严格域名白名单)',
-                    lines: [
-                      { type: 'same', content: 'const app = express();', oldNum: 1, newNum: 1 },
-                      { type: 'del', content: 'app.use(cors({ origin: "*" })); // 漏洞：允许任何站点跨域访问', oldNum: 2, newNum: null },
-                      { type: 'add', content: 'app.use(cors({ origin: ["https://dsh.local"], credentials: true })); // 修复：仅白名单域名放行', oldNum: null, newNum: 2 },
-                      { type: 'same', content: 'app.listen(port);', oldNum: 3, newNum: 3 }
-                    ]
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'dev-json',
-            name: '🌳 交互式 JSON 树 (JSON Viewer)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_dev_json',
-              title: 'GenUI 协议负载元数据',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'json-1',
-                  type: 'jsonViewer',
-                  version: '1',
-                  props: {
-                    title: '协议报文结构分析',
-                    data: {
-                      protocol: 'agent-genui',
-                      version: '1.0',
-                      timestamp: 1729864200000,
-                      runtime: {
-                        host: 'DSH-Desktop',
-                        isolation: 'SafeRendererHost',
-                        mermaid: '10.9.1'
-                      },
-                      features: ['HeatmapChart', 'ReactFlowArchitecture', 'SafeImage', 'DiffViewer']
-                    }
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'dev-tree',
-            name: '📁 项目目录树 (Tree View)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_dev_tree',
-              title: '插件模块目录架构',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'tree-1',
-                  type: 'treeView',
-                  version: '1',
-                  props: {
-                    title: '@civilization/deepseek-genui 源码结构'
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'dev-terminal',
-            name: '🖥️ 模拟终端日志 (Terminal)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_dev_term',
-              title: '插件热重载与编译输出',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'term-1',
-                  type: 'terminal',
-                  version: '1',
-                  props: {
-                    title: 'dsh-plugin-runtime'
-                  }
-                }
-              ]
-            }
-          }
-        ]
-      },
-      {
-        id: 'cat-media',
-        label: '🎬 多媒体组件',
-        items: [
-          {
-            id: 'media-image',
-            name: '🖼️ 安全图片与缩放 (Safe Image)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_media_image',
-              title: '云原生拓扑大图展示',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'img-1',
-                  type: 'image',
-                  version: '1',
-                  props: {
-                    src: getOfflineDemoImage('云原生多可用区架构拓扑', '核心生产集群高可用全景拓扑 (纯本地离线矢量 · 0ms加载)', '#3b82f6'),
-                    alt: '系统拓扑全景图',
-                    caption: '核心生产集群多可用区架构拓扑图 (纯本地离线矢量 · 点击可查看大图)',
-                    aspectRatio: '16/9',
-                    preview: true
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'media-gallery',
-            name: '🎞️ 多图画廊 (Image Gallery)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_media_gallery',
-              title: '系统多视图监控画廊',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'gal-1',
-                  type: 'imageGallery',
-                  version: '1',
-                  props: {
-                    title: '生产监控视图集锦 (纯本地离线矢量)',
-                    items: [
-                      { src: getOfflineDemoImage('云原生微服务拓扑', '核心集群多可用区架构全景 (纯离线矢量)', '#3b82f6'), title: '云原生拓扑大图', caption: '核心生产集群多可用区架构拓扑 (100% 纯本地离线矢量)' },
-                      { src: getOfflineDemoImage('智能监控与流量分析', '全链路延迟与微服务吞吐看板 (纯离线矢量)', '#8b5cf6'), title: '智能监控大屏', caption: '全链路延迟与微服务流量追踪 (100% 纯本地离线矢量)' },
-                      { src: getOfflineDemoImage('分布式边缘加速节点', '多副本容灾与边缘计算单元 (纯离线矢量)', '#10b981'), title: '硬件基础设施', caption: '边缘加速计算节点与缓存层 (100% 纯本地离线矢量)' }
-                    ]
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'media-audio',
-            name: '🎵 音频播放器 (Audio Player)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_media_audio',
-              title: '系统报警通知语音播报',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'aud-1',
-                  type: 'audio',
-                  version: '1',
-                  props: {
-                    title: '生产集群自动告警播报录音',
-                    author: 'DeepSeek Voice TTS Engine',
-                    duration: '01:42'
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'media-video',
-            name: '🎥 视频播放器 (Video Player)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_media_video',
-              title: '操作教学视频回放',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'vid-1',
-                  type: 'video',
-                  version: '1',
-                  props: {
-                    title: 'GenUI 组件系统操作教程',
-                    duration: '05:30'
-                  }
-                }
-              ]
-            }
-          }
-        ]
-      },
-      {
-        id: 'cat-agent',
-        label: '🤖 Agent 决策流',
-        items: [
-          {
-            id: 'agent-comparison',
-            name: '💡 方案决策智能推荐 (Comparison)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_agent_compare',
-              title: '微服务架构迁移决策评估',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'comp-1',
-                  type: 'comparison',
-                  version: '1',
-                  props: {
-                    recommendedOptionId: 'opt-b',
-                    recommendationReason: '方案 B 在改造成本与响应性能之间达到了最佳平衡，且对现有业务零停机中断。',
-                    options: [
-                      { id: 'opt-a', label: '方案 A: 原地全量重构' },
-                      { id: 'opt-b', label: '方案 B: 绞杀者灰度演进' },
-                      { id: 'opt-c', label: '方案 C: 保持单体并横向扩容' }
-                    ],
-                    criteria: [
-                      { key: 'cost', label: '实施改造周期', values: { 'opt-a': '6 个月 (高风险)', 'opt-b': '6 周 (渐进低风险)', 'opt-c': '1 周 (无改动)' } },
-                      { key: 'perf', label: '吞吐提升预期', values: { 'opt-a': '+300%', 'opt-b': '+240%', 'opt-c': '+30%' } },
-                      { key: 'downtime', label: '预期业务停机', values: { 'opt-a': '需要维护窗口', 'opt-b': '零停机', 'opt-c': '零停机' } }
-                    ]
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'agent-task-plan',
-            name: '📋 分布式任务计划 (Task Plan)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_agent_task',
-              title: '自动化构建发布流水线',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'task-1',
-                  type: 'taskPlan',
-                  version: '1',
-                  props: {
-                    title: '持续集成交付流水线 (CI/CD Pipeline)',
-                    steps: [
-                      { id: 'step-1', label: '静态代码分析与 ESLint 校验', status: 'completed' },
-                      { id: 'step-2', label: 'Mermaid 架构图与 HeatmapChart 编译', status: 'completed' },
-                      { id: 'step-3', label: 'DSH 宿主槽位错误隔离保护校验', status: 'running' },
-                      { id: 'step-4', label: '全量生产集群灰度发布生效', status: 'pending' }
-                    ]
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'agent-prompt-spec',
-            name: '🤖 大模型提示词规范 (System Prompt Kit)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_agent_prompt_spec',
-              title: 'DeepSeek 专用 System Prompt 指令套件',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'spec-md',
-                  type: 'markdown',
-                  version: '1',
-                  props: {
-                    title: 'DeepSeek-V3 / R1 专用 GenUI 提示词规范',
-                    content: '### 🎯 模型角色与行为准则\n当你需要为用户呈现数据图表、架构拓扑、技术方案选型对比或交互控件时，除了简短的文字总结外，**必须**输出符合 `agent-genui` 规范的代码块：\n\n```agent-genui\n{\n  "protocol": "agent-genui",\n  "version": "1.0",\n  "id": "ui_task_example",\n  "title": "任务结果展示",\n  "layout": { "type": "stack", "gap": "md" },\n  "children": [ ... ]\n}\n```\n\n### 📌 关键规则\n1. **图表必须配备坐标系**：输出折线/面积/散点图时必须提供 X 轴基线与刻度，热力图采用 7x24h 矩阵。\n2. **方案对比使用 `comparison`**：标明 `recommendedOptionId`，方便用户单选并一键提交采纳。\n3. **架构拓扑使用 `diagram` (architecture)**：声明分层清晰的 tiers，用户可在 React Flow 画布与 Mermaid 之间自由切换。'
-                  }
-                },
-                {
-                  id: 'spec-code',
-                  type: 'code',
-                  version: '1',
-                  props: {
-                    language: 'markdown',
-                    code: '【DeepSeek System Prompt 模板】\n你是一名高级 AI 工程师。当用户要求展示系统架构、多方案选型或数据分析时：\n1. 优先使用 ```agent-genui 标准 JSON 渲染高保真 UI；\n2. 遵循多维度组件体系：card, metric, chart, diagram, table, comparison, taskPlan, approval, timeline, checklist；\n3. 保持数据真实完整，坐标轴单位清晰。'
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'agent-approval',
-            name: '🛡️ 运维安全审批 (Approval)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_agent_approval',
-              title: '高风险远程命令执行确认',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'appr-1',
-                  type: 'approval',
-                  version: '1',
-                  props: {
-                    title: '生产集群 Nginx 配置重载确认',
-                    riskLevel: 'high',
-                    summary: '将通过 ssh-mcp 在 prod-gateway-01 上校验并热重载反向代理规则。',
-                    command: 'ssh prod-gateway-01 "sudo nginx -t && sudo systemctl reload nginx"',
-                    impact: [
-                      '影响主机：prod-gateway-01（公网入口节点）',
-                      '变更范围：/etc/nginx/conf.d/upstream.conf',
-                      '预期耗时：约 1~2 秒平滑重载，现有长连接不中断'
-                    ],
-                    approveLabel: '批准执行',
-                    rejectLabel: '拒绝操作'
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'agent-timeline',
-            name: '🕒 故障排查时间线 (Timeline)',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_agent_timeline',
-              title: '接口 P99 飙升故障复盘时间线',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'tl-1',
-                  type: 'timeline',
-                  version: '1',
-                  props: {
-                    title: '故障处置与恢复审计轨迹',
-                    items: [
-                      { id: 'e1', time: '21:14:02', title: '触发延迟告警', description: 'api-gateway P99 延迟突破 350ms 阈值。', status: 'warning', actor: 'Prometheus' },
-                      { id: 'e2', time: '21:15:18', title: '定位慢查询与锁等待', description: 'Agent 通过监控与日志排查发现订单归档任务占用数据库连接池。', status: 'completed', actor: 'DeepSeek Agent' },
-                      { id: 'e3', time: '21:16:40', title: '限流降级并清理僵死连接', description: '已将批处理并发从 32 下调至 4 并释放空闲连接。', status: 'running', actor: 'ssh-mcp' },
-                      { id: 'e4', time: '21:18:00', title: '全链路指标回归验证', description: '等待连续 3 个采样周期低于 40ms 后自动结案。', status: 'pending', actor: 'SLO Guard' }
-                    ]
-                  }
-                }
-              ]
-            }
-          }
-        ]
-      },
-      {
-        id: 'cat-composite',
-        label: '🧩 组合看板',
-        items: [
-          {
-            id: 'comp-ops-dashboard',
-            name: '🖥️ 运维监控诊断看板',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_comp_ops_dashboard',
-              title: '生产集群实时健康诊断看板',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                { id: 'dash-m1', type: 'metric', version: '1', props: { title: '当前 QPS 吞吐', value: '12,480', unit: 'req/s', change: '+16.4%', changeType: 'up' } },
-                { id: 'dash-m2', type: 'metric', version: '1', props: { title: 'P99 响应延迟', value: '26', unit: 'ms', change: '-5.2ms', changeType: 'down', invertColor: true } },
-                { id: 'dash-m3', type: 'metric', version: '1', props: { title: '5xx 错误率', value: '0.03', unit: '%', change: '-0.02%', changeType: 'down', invertColor: true } },
-                { id: 'dash-m4', type: 'metric', version: '1', props: { title: '在线节点数', value: '18 / 18', change: '100% 在线', changeType: 'up' } },
-                {
-                  id: 'dash-chart',
-                  type: 'chart',
-                  version: '1',
-                  props: {
-                    chartType: 'area',
-                    title: '近 6 小时集群请求负载走势 (k req/s)',
-                    yAxisUnit: 'k',
-                    series: [
-                      { label: '16:00', value: 7.4 },
-                      { label: '17:00', value: 8.9 },
-                      { label: '18:00', value: 10.2 },
-                      { label: '19:00', value: 11.8 },
-                      { label: '20:00', value: 13.1 },
-                      { label: '21:00', value: 12.5 }
-                    ]
-                  }
-                },
-                {
-                  id: 'dash-callout',
-                  type: 'callout',
-                  version: '1',
-                  props: {
-                    tone: 'success',
-                    title: '自动诊断结论',
-                    message: '整体吞吐稳步上升且 P99 延迟持续下降；仅 billing-worker 出现轻微慢查询波动，建议观察 10 分钟。'
-                  }
-                },
-                {
-                  id: 'dash-table',
-                  type: 'table',
-                  version: '1',
-                  props: {
-                    title: '关键接口明细',
-                    columns: [
-                      { key: 'endpoint', title: '接口路由' },
-                      { key: 'qps', title: 'QPS' },
-                      { key: 'p99', title: 'P99' },
-                      { key: 'health', title: '状态' }
-                    ],
-                    data: [
-                      { endpoint: 'POST /v1/chat/completions', qps: '6,120', p99: '29ms', health: '🟢 正常' },
-                      { endpoint: 'GET /v1/models', qps: '4,050', p99: '8ms', health: '🟢 正常' },
-                      { endpoint: 'POST /v1/billing/settle', qps: '410', p99: '118ms', health: '🟡 关注' }
-                    ]
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'comp-release-gate',
-            name: '🚀 发布变更审查与审批',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_comp_release_gate',
-              title: '生产配置发布审查总览',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                {
-                  id: 'rel-callout',
-                  type: 'callout',
-                  version: '1',
-                  props: {
-                    tone: 'warning',
-                    title: '变更影响提示',
-                    message: '本次更新将调整网关超时时间与最大连接数上限，建议先核对下方 Diff 与预检清单后再批准发布。'
-                  }
-                },
-                {
-                  id: 'rel-diff',
-                  type: 'diffViewer',
-                  version: '1',
-                  props: {
-                    title: 'nginx-upstream.conf 变更对照',
-                    oldHeader: '当前线上 (v2.3)',
-                    newHeader: '待发布 (v2.4)',
-                    oldCode: 'proxy_read_timeout 30s;\nkeepalive 64;',
-                    newCode: 'proxy_read_timeout 60s;\nkeepalive 256;'
-                  }
-                },
-                {
-                  id: 'rel-check',
-                  type: 'checklist',
-                  version: '1',
-                  props: {
-                    title: '上线前安全核验清单',
-                    description: '请确认所有必选项完成后再触发远程变更。',
-                    confirmLabel: '提交核验状态',
-                    items: [
-                      { id: 'c1', label: '已完成 nginx -t 语法校验', checked: true, required: true, tag: '必选' },
-                      { id: 'c2', label: '已完成当前配置快照备份 (/etc/nginx/backup)', checked: true, required: true, tag: '必选' },
-                      { id: 'c3', label: '已通知值班群进入发布观察窗口', checked: false, note: '建议保留 10 分钟灰度回滚观察期' }
-                    ]
-                  }
-                },
-                {
-                  id: 'rel-approval',
-                  type: 'approval',
-                  version: '1',
-                  props: {
-                    title: '执行远程热重载审批',
-                    riskLevel: 'medium',
-                    command: 'ssh prod-gateway-01 "sudo systemctl reload nginx"',
-                    summary: '确认后将下发平滑重载指令。',
-                    approveLabel: '批准并执行',
-                    rejectLabel: '暂缓发布'
-                  }
-                }
-              ]
-            }
-          },
-          {
-            id: 'comp-model-eval',
-            name: '⚖️ 多维模型能力评估',
-            dsl: {
-              protocol: 'agent-genui',
-              version: '1.0',
-              id: 'ui_comp_model_eval',
-              title: '推理模型选型与五维基准评估',
-              layout: { type: 'stack', gap: 'md' },
-              children: [
-                { id: 'ev-m1', type: 'metric', version: '1', props: { title: '候选模型', value: 'DeepSeek-V3', change: '推荐主力底座', changeType: 'up' } },
-                { id: 'ev-m2', type: 'metric', version: '1', props: { title: '平均首字延迟', value: '320', unit: 'ms', change: '-24%', changeType: 'down', invertColor: true } },
-                {
-                  id: 'ev-radar',
-                  type: 'chart',
-                  version: '1',
-                  props: {
-                    chartType: 'radar',
-                    title: '综合能力雷达评分',
-                    series: [
-                      { label: '代码生成', value: 94 },
-                      { label: '工具调用', value: 91 },
-                      { label: '长文本', value: 89 },
-                      { label: '响应速度', value: 93 },
-                      { label: '性价比', value: 97 }
-                    ]
-                  }
-                },
-                {
-                  id: 'ev-comp',
-                  type: 'comparison',
-                  version: '1',
-                  props: {
-                    recommendedOptionId: 'v3',
-                    recommendationReason: '在工具调用准确率与首字延迟之间平衡最佳，适合作为默认 Agent 主力模型。',
-                    options: [
-                      { id: 'v3', label: 'DeepSeek-V3（通用快速）', score: 94, pros: ['工具调用稳定', '延迟低、成本优'], cons: ['超复杂数学推演略弱于 R1'] },
-                      { id: 'r1', label: 'DeepSeek-R1（深度推理）', score: 92, pros: ['复杂规划与多步证明能力强'], cons: ['思考耗时与 Token 消耗更高'] }
-                    ]
-                  }
-                }
-              ]
-            }
-          }
-        ]
-      }
-    ];
 
     /**
      * Transform JSON-like text outside of double-quoted string literals.
@@ -2146,7 +840,8 @@ window.__ModuleLoader__.load({
         'card', 'metric', 'code', 'chart', 'diagram', 'table', 'form', 'comparison', 'taskPlan',
         'callout', 'text', 'markdown', 'list', 'badge', 'accordion', 'grid', 'stack', 'split',
         'container', 'button', 'input', 'select', 'switch', 'slider', 'datePicker', 'diffViewer',
-        'diff', 'jsonViewer', 'treeView', 'terminal', 'image', 'imageGallery', 'audio', 'video', 'approval', 'timeline', 'checklist', 'choice'
+        'diff', 'jsonViewer', 'treeView', 'terminal', 'image', 'imageGallery', 'audio', 'video',
+        'approval', 'timeline', 'checklist', 'choice', 'canvas', 'html', 'widget'
       ];
       const seenIds = new Set();
 
@@ -2292,7 +987,8 @@ window.__ModuleLoader__.load({
         'card', 'metric', 'code', 'chart', 'diagram', 'table', 'form', 'comparison', 'taskPlan',
         'callout', 'text', 'markdown', 'list', 'badge', 'accordion', 'grid', 'stack', 'split',
         'container', 'button', 'input', 'select', 'switch', 'slider', 'datePicker', 'diffViewer',
-        'diff', 'jsonViewer', 'treeView', 'terminal', 'image', 'imageGallery', 'audio', 'video', 'approval', 'timeline', 'checklist', 'choice'
+        'diff', 'jsonViewer', 'treeView', 'terminal', 'image', 'imageGallery', 'audio', 'video',
+        'approval', 'timeline', 'checklist', 'choice', 'canvas', 'html', 'widget'
       ];
       const seenIds = new Set();
 
@@ -2319,6 +1015,11 @@ window.__ModuleLoader__.load({
         if (cfg.actionAllowlistCheck && child.props && child.props.submitAction) {
           if (typeof child.props.submitAction !== 'string' || !/^[a-zA-Z0-9._-]+$/.test(child.props.submitAction)) {
             issues.push({ path: `${path}.props.submitAction`, message: '动作 ID 格式不符合安全规范' });
+          }
+        }
+        if ((child.type === 'canvas' || child.type === 'html' || child.type === 'widget')) {
+          if (!child.props || typeof child.props.html !== 'string' || !child.props.html.trim()) {
+            issues.push({ path: `${path}.props.html`, message: 'canvas/html 组件必须包含非空的 props.html 字符串' });
           }
         }
       });
@@ -2867,7 +1568,10 @@ window.__ModuleLoader__.load({
     }
 
     function ReactFlowArchitecture({ tiers, title, edges }) {
-      const [mode, setMode] = useState('mermaid');
+      const boxRef = useRef(null);
+      const containerWidth = useContainerWidth(boxRef, 760);
+      const isNarrow = containerWidth < 600;
+      const [mode, setMode] = useState('topology');
       const [hoveredNode, setHoveredNode] = useState(null);
       const [copied, setCopied] = useState(false);
 
@@ -2956,13 +1660,26 @@ window.__ModuleLoader__.load({
         return edgeList;
       }, [safeTiers, edges]);
 
-      // Compute dynamic SVG curves matching exact 880px handle coordinates
+      // Compute responsive SVG curves matching actual fluid container columns
+      const gridGap = 16;
+      const tierPad = 10;
+      const tierTitleH = 24;
+      const tierTitleGap = 8;
+      const nodeH = 56;
+      const nodeGap = 8;
+      const maxNodesInTier = useMemo(
+        () => Math.max(1, ...safeTiers.map((t) => (t.nodes || []).length)),
+        [safeTiers]
+      );
+      const gridInnerW = Math.max(containerWidth - 24, 320);
+      const desktopCanvasH = Math.max(220, tierPad * 2 + tierTitleH + tierTitleGap + maxNodesInTier * nodeH + Math.max(0, maxNodesInTier - 1) * nodeGap);
+
       const svgEdges = useMemo(() => {
         const T = safeTiers.length;
-        if (T === 0) return [];
+        if (T === 0 || isNarrow) return [];
 
-        const colLefts = [0, 223.33, 446.66, 670];
-        const cardYCenters = [73, 147, 221];
+        const colW = (gridInnerW - Math.max(0, T - 1) * gridGap) / T;
+        const nodeCenterY = (ni) => tierPad + tierTitleH + tierTitleGap + ni * (nodeH + nodeGap) + nodeH / 2;
 
         return dynamicEdges.map((e, idx) => {
           const [fTi, fNi] = e.from;
@@ -2974,24 +1691,22 @@ window.__ModuleLoader__.load({
 
           let d = '';
           if (tTi > fTi) {
-            // Forward inter-tier connection: from col A right handle to col B left handle
-            const x1 = (colLefts[fTi] !== undefined ? colLefts[fTi] : (fTi * 223.33)) + 202;
-            const y1 = cardYCenters[fNi] !== undefined ? cardYCenters[fNi] : (73 + fNi * 74);
-            const x2 = (colLefts[tTi] !== undefined ? colLefts[tTi] : (tTi * 223.33)) + 8;
-            const y2 = cardYCenters[tNi] !== undefined ? cardYCenters[tNi] : (73 + tNi * 74);
+            const x1 = fTi * (colW + gridGap) + colW - tierPad + 4;
+            const y1 = nodeCenterY(fNi);
+            const x2 = tTi * (colW + gridGap) + tierPad - 4;
+            const y2 = nodeCenterY(tNi);
             const dx = x2 - x1;
 
             if (Math.abs(y1 - y2) < 4) {
               d = `M ${x1} ${y1} L ${x2} ${y2}`;
             } else {
-              d = `M ${x1} ${y1} C ${x1 + dx * 0.55} ${y1}, ${x2 - dx * 0.55} ${y2}, ${x2} ${y2}`;
+              d = `M ${x1} ${y1} C ${x1 + dx * 0.52} ${y1}, ${x2 - dx * 0.52} ${y2}, ${x2} ${y2}`;
             }
           } else if (tTi === fTi) {
-            // Internal intra-tier connection (e.g. WAF -> Kong, Kong -> OAuth2 in Tier 1)
-            const colL = colLefts[fTi] !== undefined ? colLefts[fTi] : (fTi * 223.33);
-            const cardCenterX = colL + 105;
-            const y1 = (cardYCenters[fNi] !== undefined ? cardYCenters[fNi] : (73 + fNi * 74)) + 31;
-            const y2 = (cardYCenters[tNi] !== undefined ? cardYCenters[tNi] : (73 + tNi * 74)) - 31;
+            const colL = fTi * (colW + gridGap);
+            const cardCenterX = colL + colW / 2;
+            const y1 = nodeCenterY(fNi) + nodeH / 2;
+            const y2 = nodeCenterY(tNi) - nodeH / 2;
             d = `M ${cardCenterX} ${y1} L ${cardCenterX} ${y2}`;
           }
 
@@ -3004,7 +1719,7 @@ window.__ModuleLoader__.load({
             isConnected
           };
         });
-      }, [safeTiers, dynamicEdges, hoveredNode]);
+      }, [safeTiers, dynamicEdges, hoveredNode, gridInnerW, isNarrow]);
 
       const defaultRole = (ti, ni) => {
         if (ti === 0) return '客户端接入';
@@ -3015,30 +1730,10 @@ window.__ModuleLoader__.load({
 
       return h('div', { className: 'dgen-diagram-block' },
         h('div', { className: 'dgen-rf-toolbar' },
-          h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
-            h('h3', { className: 'dgen-node-title' }, title || '分布式系统架构拓扑 (Architecture)'),
-            h('span', {
-              style: {
-                fontSize: '10px',
-                padding: '2px 7px',
-                borderRadius: '4px',
-                background: mode === 'mermaid' ? 'color-mix(in srgb, var(--dsw-alias-state-business-primary,#3b82f6) 12%, transparent)' : 'color-mix(in srgb, #8b5cf6 14%, transparent)',
-                color: mode === 'mermaid' ? 'var(--dsw-alias-state-business-primary,#3b82f6)' : '#8b5cf6',
-                fontWeight: 600
-              }
-            }, mode === 'mermaid' ? 'Mermaid 规范拓扑 (精准 DAG)' : '交互式泳道拓扑')
+          h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 } },
+            h('h3', { className: 'dgen-node-title' }, title || '系统架构拓扑')
           ),
-          h('div', { style: { display: 'flex', gap: '6px' } },
-            h('button', {
-              className: 'dgen-btn-xs',
-              style: mode === 'mermaid' ? {
-                background: 'color-mix(in srgb, var(--dsw-alias-state-business-primary,#3b82f6) 12%, transparent)',
-                color: 'var(--dsw-alias-state-business-primary,#3b82f6)',
-                borderColor: 'var(--dsw-alias-state-business-primary,#3b82f6)',
-                fontWeight: 600
-              } : {},
-              onClick: () => setMode('mermaid')
-            }, '📊 Mermaid 规范视图'),
+          h('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } },
             h('button', {
               className: 'dgen-btn-xs',
               style: mode === 'topology' ? {
@@ -3048,28 +1743,41 @@ window.__ModuleLoader__.load({
                 fontWeight: 600
               } : {},
               onClick: () => setMode('topology')
-            }, '⚡ 交互泳道画布'),
+            }, '分层拓扑'),
             h('button', {
               className: 'dgen-btn-xs',
+              style: mode === 'mermaid' ? {
+                background: 'color-mix(in srgb, var(--dsw-alias-state-business-primary,#3b82f6) 12%, transparent)',
+                color: 'var(--dsw-alias-state-business-primary,#3b82f6)',
+                borderColor: 'var(--dsw-alias-state-business-primary,#3b82f6)',
+                fontWeight: 600
+              } : {},
+              onClick: () => setMode('mermaid')
+            }, 'Mermaid'),
+            mode === 'mermaid' && h('button', {
+              className: 'dgen-btn-xs',
               onClick: handleCopyMermaid
-            }, copied ? '✓ 已复制语法' : '📋 复制 Mermaid')
+            }, copied ? '✓ 已复制' : '复制')
           )
         ),
         mode === 'mermaid' ? (
-          h('div', { style: { marginTop: '12px' } },
+          h('div', { style: { marginTop: '10px' } },
             h(MermaidDiagramBody, { code: mmdCode })
           )
         ) : (
-          h('div', { className: 'dgen-rf-box' },
-            h('div', { className: 'dgen-rf-canvas-inner' },
-              h('svg', {
+          h('div', { className: 'dgen-rf-box', ref: boxRef },
+            h('div', {
+              className: 'dgen-rf-canvas-inner',
+              style: isNarrow ? undefined : { height: `${desktopCanvasH}px` }
+            },
+              !isNarrow && h('svg', {
                 className: 'dgen-rf-svg',
-                viewBox: '0 0 880 272',
+                viewBox: `0 0 ${gridInnerW} ${desktopCanvasH}`,
                 preserveAspectRatio: 'none'
               },
                 h('defs', null,
                   h('marker', { id: 'rf-arrow', viewBox: '0 0 10 10', refX: '8', refY: '5', markerWidth: '6', markerHeight: '6', orient: 'auto' },
-                    h('path', { d: 'M 0 1.5 L 8 5 L 0 8.5 z', fill: '#2563eb' })
+                    h('path', { d: 'M 0 1.5 L 8 5 L 0 8.5 z', fill: 'var(--dsw-alias-state-business-primary,#3b82f6)' })
                   )
                 ),
                 svgEdges.map((edge) => {
@@ -3078,41 +1786,49 @@ window.__ModuleLoader__.load({
                     key: edge.key,
                     d: edge.d,
                     fill: 'none',
-                    stroke: isActive ? '#2563eb' : 'var(--dsw-alias-border-l4)',
-                    strokeWidth: edge.isConnected ? '2.4' : '1.6',
+                    stroke: isActive ? 'var(--dsw-alias-state-business-primary,#3b82f6)' : 'var(--dsw-alias-border-l4)',
+                    strokeWidth: edge.isConnected ? '2.2' : '1.5',
                     strokeDasharray: edge.dashed ? '4 4' : (isActive ? '5 5' : 'none'),
                     className: isActive ? 'dgen-flow-edge dgen-flow-edge-active' : 'dgen-flow-edge-dim',
                     markerEnd: 'url(#rf-arrow)'
                   });
                 })
               ),
-              h('div', { className: 'dgen-rf-grid' },
+              h('div', {
+                className: 'dgen-rf-grid' + (isNarrow ? ' vertical' : ''),
+                style: isNarrow ? undefined : {
+                  gridTemplateColumns: `repeat(${Math.max(1, safeTiers.length)}, minmax(0, 1fr))`,
+                  minHeight: `${desktopCanvasH}px`
+                }
+              },
                 safeTiers.map((tier, ti) =>
                   h('div', { key: ti, className: 'dgen-rf-tier' },
                     h('div', { className: 'dgen-rf-tier-title', title: tier.name },
                       h('span', null, ['🌐', '🛡️', '⚙️', '🗄️'][ti % 4]),
                       tier.name
                     ),
-                    (tier.nodes || []).map((node, ni) => {
-                      const nodeKey = `${ti}-${ni}`;
-                      const isHovered = hoveredNode === nodeKey;
-                      return h('div', {
-                        key: ni,
-                        className: 'dgen-rf-node' + (isHovered ? ' active' : ''),
-                        onMouseEnter: () => setHoveredNode(nodeKey),
-                        onMouseLeave: () => setHoveredNode(null),
-                      },
-                        ti > 0 && h('span', { className: 'dgen-rf-handle dgen-rf-handle-in' }),
-                        h('div', { className: 'dgen-rf-node-head', title: node.name },
-                          h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, node.name)
-                        ),
-                        h('div', { className: 'dgen-rf-node-sub' },
-                          h('span', null, node.role || defaultRole(ti, ni)),
-                          node.badge && h('span', { className: 'dgen-rf-node-sla' }, node.badge)
-                        ),
-                        ti < safeTiers.length - 1 && h('span', { className: 'dgen-rf-handle dgen-rf-handle-out' })
-                      );
-                    })
+                    h('div', { className: 'dgen-rf-nodes' },
+                      (tier.nodes || []).map((node, ni) => {
+                        const nodeKey = `${ti}-${ni}`;
+                        const isHovered = hoveredNode === nodeKey;
+                        return h('div', {
+                          key: ni,
+                          className: 'dgen-rf-node' + (isHovered ? ' active' : ''),
+                          onMouseEnter: () => setHoveredNode(nodeKey),
+                          onMouseLeave: () => setHoveredNode(null),
+                        },
+                          ti > 0 && h('span', { className: 'dgen-rf-handle dgen-rf-handle-in' }),
+                          h('div', { className: 'dgen-rf-node-head', title: node.name },
+                            h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, node.name)
+                          ),
+                          h('div', { className: 'dgen-rf-node-sub' },
+                            h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, node.role || defaultRole(ti, ni)),
+                            node.badge && h('span', { className: 'dgen-rf-node-sla' }, node.badge)
+                          ),
+                          ti < safeTiers.length - 1 && h('span', { className: 'dgen-rf-handle dgen-rf-handle-out' })
+                        );
+                      })
+                    )
                   )
                 )
               )
@@ -3692,21 +2408,21 @@ window.__ModuleLoader__.load({
      */
     function MarkdownRenderer({ content = '', title }) {
       const renderedElements = useMemo(() => {
-        const lines = (content || '').split('\n');
+        const lines = String(content || '').split('\n');
         return lines.map((line, i) => {
           if (line.startsWith('### ')) {
-            return h('h4', { key: i, style: { margin: '8px 0 4px', fontSize: '13px', fontWeight: 600, color: 'var(--dsw-alias-label-primary)' } }, line.slice(4));
+            return h('h4', { key: i, style: { margin: '8px 0 4px', fontSize: '13px', fontWeight: 600, color: 'var(--dsw-alias-label-primary)' } }, renderSimpleInline(line.slice(4)));
           }
           if (line.startsWith('## ')) {
-            return h('h3', { key: i, style: { margin: '10px 0 6px', fontSize: '14px', fontWeight: 700, color: 'var(--dsw-alias-label-primary)' } }, line.slice(3));
+            return h('h3', { key: i, style: { margin: '10px 0 6px', fontSize: '14px', fontWeight: 700, color: 'var(--dsw-alias-label-primary)' } }, renderSimpleInline(line.slice(3)));
           }
           if (line.startsWith('# ')) {
-            return h('h2', { key: i, style: { margin: '12px 0 8px', fontSize: '16px', fontWeight: 700, color: 'var(--dsw-alias-label-primary)' } }, line.slice(2));
+            return h('h2', { key: i, style: { margin: '12px 0 8px', fontSize: '16px', fontWeight: 700, color: 'var(--dsw-alias-label-primary)' } }, renderSimpleInline(line.slice(2)));
           }
           if (line.startsWith('- ') || line.startsWith('* ')) {
-            return h('div', { key: i, style: { display: 'flex', gap: '6px', margin: '3px 0', fontSize: '12px', color: 'var(--dsw-alias-label-primary)' } },
+            return h('div', { key: i, style: { display: 'flex', gap: '6px', margin: '3px 0', fontSize: '12.5px', lineHeight: '1.6', color: 'var(--dsw-alias-label-primary)' } },
               h('span', { style: { color: 'var(--dsw-alias-state-business-primary,#3b82f6)' } }, '•'),
-              h('span', null, line.slice(2))
+              h('span', { style: { minWidth: 0, overflowWrap: 'anywhere' } }, renderSimpleInline(line.slice(2)))
             );
           }
           if (line.startsWith('> ')) {
@@ -3717,15 +2433,16 @@ window.__ModuleLoader__.load({
                 padding: '6px 12px',
                 borderLeft: '3px solid var(--dsw-alias-state-business-primary,#3b82f6)',
                 background: 'var(--dsw-alias-bg-layer-1)',
-                fontSize: '12px',
+                fontSize: '12.5px',
+                lineHeight: '1.6',
                 color: 'var(--dsw-alias-label-secondary)'
               }
-            }, line.slice(2));
+            }, renderSimpleInline(line.slice(2)));
           }
           if (!line.trim()) {
             return h('div', { key: i, style: { height: '6px' } });
           }
-          return h('p', { key: i, style: { margin: '4px 0', fontSize: '12px', lineHeight: '1.6', color: 'var(--dsw-alias-label-primary)' } }, line);
+          return h('p', { key: i, style: { margin: '4px 0', fontSize: '12.5px', lineHeight: '1.65', color: 'var(--dsw-alias-label-primary)', overflowWrap: 'anywhere' } }, renderSimpleInline(line));
         });
       }, [content]);
 
@@ -4310,6 +3027,479 @@ window.__ModuleLoader__.load({
       );
     }
 
+    function useContainerWidth(ref, fallbackWidth = 640) {
+      const [width, setWidth] = useState(fallbackWidth);
+      useEffect(() => {
+        const el = ref.current;
+        if (!el || typeof window === 'undefined') return undefined;
+        const measure = () => {
+          const next = Math.round(el.clientWidth || el.getBoundingClientRect?.().width || 0);
+          if (next > 0) setWidth(next);
+        };
+        measure();
+        if (typeof ResizeObserver === 'function') {
+          const ro = new ResizeObserver(() => measure());
+          ro.observe(el);
+          return () => ro.disconnect();
+        }
+        window.addEventListener('resize', measure);
+        return () => window.removeEventListener('resize', measure);
+      }, [ref]);
+      return width;
+    }
+
+    function computeNiceScale(minRaw, maxRaw, targetTicks = 4) {
+      const safeMin = minRaw >= 0 ? 0 : minRaw;
+      const safeMax = maxRaw <= safeMin ? safeMin + 10 : maxRaw;
+      const span = safeMax - safeMin;
+      const roughStep = span / Math.max(targetTicks, 2);
+      const mag = Math.pow(10, Math.floor(Math.log10(roughStep)));
+      const norm = roughStep / mag;
+      const niceNorm = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10;
+      const step = niceNorm * mag;
+      const niceMax = Math.ceil(safeMax / step) * step;
+      const ticks = [];
+      for (let v = safeMin; v <= niceMax + step * 0.001; v += step) {
+        ticks.push(Math.round(v * 1e6) / 1e6);
+      }
+      return { min: safeMin, max: niceMax, step, ticks };
+    }
+
+    function formatChartTick(val) {
+      if (!Number.isFinite(val)) return '0';
+      if (Math.abs(val) >= 1000 && Number.isInteger(val)) {
+        return val.toLocaleString('en-US');
+      }
+      if (Number.isInteger(val)) return String(val);
+      return Number(val.toFixed(4)).toString();
+    }
+
+    function formatStatValue(val, values = []) {
+      if (!Number.isFinite(val)) return '0';
+      const hasFraction = values.some((v) => !Number.isInteger(v));
+      if (!hasFraction && Number.isInteger(val)) {
+        return Math.abs(val) >= 1000 ? val.toLocaleString('en-US') : String(val);
+      }
+      const maxAbs = Math.max(...values.map((v) => Math.abs(v)), Math.abs(val), 0);
+      const decimals = maxAbs < 1 ? 2 : maxAbs < 20 ? 2 : 1;
+      return Number(val.toFixed(decimals)).toString();
+    }
+
+    function estimateLabelPx(text, fontSize = 10.5) {
+      const s = String(text || '');
+      let w = 0;
+      for (let i = 0; i < s.length; i++) {
+        w += s.charCodeAt(i) > 255 ? fontSize : fontSize * 0.58;
+      }
+      return Math.max(w, fontSize);
+    }
+
+    function buildSmoothLinePath(pts, minY, maxY) {
+      if (!pts.length) return '';
+      if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
+      if (pts.length === 2) return `M ${pts[0].x} ${pts[0].y} L ${pts[1].x} ${pts[1].y}`;
+      let d = `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i === 0 ? i : i - 1];
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const p3 = pts[i + 2 < pts.length ? i + 2 : i + 1];
+        const clampY = (y) => Math.max(minY, Math.min(maxY, y));
+        const cp1x = p1.x + (p2.x - p0.x) / 6;
+        const cp1y = clampY(p1.y + (p2.y - p0.y) / 6);
+        const cp2x = p2.x - (p3.x - p1.x) / 6;
+        const cp2y = clampY(p2.y - (p3.y - p1.y) / 6);
+        d += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+      }
+      return d;
+    }
+
+    function CartesianChart({ chartType = 'line', title, description, series = [], points = [], unit = '', xAxisTitle = '' }) {
+      const stageRef = useRef(null);
+      const containerW = useContainerWidth(stageRef, 640);
+      const [hoverIdx, setHoverIdx] = useState(null);
+      const gradId = useMemo(() => 'dgen_area_' + Math.random().toString(36).slice(2, 9), []);
+
+      const isScatter = chartType === 'scatter';
+      const svgW = Math.max(containerW, 280);
+      const svgH = svgW < 460 ? 205 : 232;
+
+      const rawYMax = isScatter
+        ? Math.max(...points.map((p) => Number(p?.y) || 0), 0)
+        : Math.max(...series.map((s) => Number(s?.value) || 0), 0);
+      const yMaxRaw = rawYMax > 0 ? rawYMax : 10;
+      const rawXMax = isScatter ? Math.max(...points.map((p) => Number(p?.x) || 0), 0) : 0;
+      const xMaxRaw = rawXMax > 0 ? rawXMax : 10;
+
+      const yScale = useMemo(() => computeNiceScale(0, yMaxRaw, 4), [yMaxRaw]);
+      const xScale = useMemo(() => (isScatter ? computeNiceScale(0, xMaxRaw, 4) : null), [isScatter, xMaxRaw]);
+
+      const maxTickWidth = useMemo(
+        () => Math.max(...yScale.ticks.map((v) => estimateLabelPx(formatChartTick(v), 10.5)), 24),
+        [yScale]
+      );
+      const lastLabelHalf = useMemo(() => {
+        if (isScatter) return 18;
+        const lastLbl = series.length > 0 ? series[series.length - 1]?.label : '';
+        return Math.ceil(estimateLabelPx(lastLbl, 10.5) / 2);
+      }, [isScatter, series]);
+
+      const leftX = Math.max(46, Math.ceil(maxTickWidth + 14));
+      const rightPad = Math.max(18, lastLabelHalf + 8);
+      const topY = unit ? 26 : 16;
+      const bottomPad = xAxisTitle ? 42 : 30;
+      const baseY = svgH - bottomPad;
+      const plotW = Math.max(svgW - leftX - rightPad, 120);
+      const plotH = Math.max(baseY - topY, 80);
+
+      const plottedPoints = useMemo(() => {
+        if (isScatter) {
+          return points.map((p, idx) => ({
+            idx,
+            label: p.label || `(${p.x}, ${p.y})`,
+            value: Number(p.y) || 0,
+            xVal: Number(p.x) || 0,
+            color: p.color,
+            cx: leftX + ((Number(p.x) || 0) / (xScale?.max || 1)) * plotW,
+            cy: baseY - ((Number(p.y) || 0) / (yScale.max || 1)) * plotH,
+          }));
+        }
+        const n = series.length;
+        const barBandW = chartType === 'bar' && n <= 4 ? Math.min(plotW, Math.max(n, 1) * 150) : plotW;
+        const barBandStart = leftX + (plotW - barBandW) / 2;
+        return series.map((s, idx) => {
+          const val = Number(s?.value) || 0;
+          const cx = chartType === 'bar'
+            ? barBandStart + ((idx + 0.5) / Math.max(n, 1)) * barBandW
+            : leftX + (n <= 1 ? plotW / 2 : (idx / (n - 1)) * plotW);
+          const cy = baseY - (val / (yScale.max || 1)) * plotH;
+          return { idx, label: s?.label ?? String(idx + 1), value: val, color: s?.color, cx, cy };
+        });
+      }, [isScatter, points, series, chartType, leftX, baseY, plotW, plotH, xScale, yScale.max]);
+
+      const visibleXIndices = useMemo(() => {
+        const set = new Set();
+        if (isScatter || plottedPoints.length === 0) return set;
+        const n = plottedPoints.length;
+        const minGap = 16;
+        const widths = plottedPoints.map((p) => estimateLabelPx(p.label, 10.5));
+        const lastRightEdge = plottedPoints[n - 1].cx - widths[n - 1] / 2 - minGap;
+        let prevRight = -Infinity;
+        for (let i = 0; i < n; i++) {
+          const leftEdge = plottedPoints[i].cx - widths[i] / 2;
+          const rightEdge = plottedPoints[i].cx + widths[i] / 2;
+          if (i === 0) {
+            set.add(0);
+            prevRight = rightEdge;
+          } else if (i === n - 1) {
+            set.add(n - 1);
+          } else if (leftEdge >= prevRight + minGap && rightEdge <= lastRightEdge) {
+            set.add(i);
+            prevRight = rightEdge;
+          }
+        }
+        return set;
+      }, [isScatter, plottedPoints]);
+
+      const stats = useMemo(() => {
+        if (isScatter || series.length === 0) return null;
+        const vals = series.map((s) => Number(s?.value) || 0);
+        const sum = vals.reduce((a, b) => a + b, 0);
+        const rawAvg = sum / vals.length;
+        const hasFraction = vals.some((v) => !Number.isInteger(v)) || rawAvg < 10;
+        const avg = hasFraction ? rawAvg : Math.round(rawAvg);
+        const peak = Math.max(...vals);
+        const latest = vals[vals.length - 1];
+        return {
+          latestText: formatStatValue(latest, vals),
+          avgText: formatStatValue(avg, vals),
+          peakText: formatStatValue(peak, vals),
+        };
+      }, [isScatter, series]);
+
+      const linePath = useMemo(() => {
+        if (isScatter || chartType === 'bar' || plottedPoints.length === 0) return '';
+        const coords = plottedPoints.map((p) => ({ x: p.cx, y: p.cy }));
+        return buildSmoothLinePath(coords, topY, baseY);
+      }, [isScatter, chartType, plottedPoints, topY, baseY]);
+
+      const areaPath = useMemo(() => {
+        if (!linePath || plottedPoints.length === 0) return '';
+        const first = plottedPoints[0];
+        const last = plottedPoints[plottedPoints.length - 1];
+        return `${linePath} L ${last.cx.toFixed(2)} ${baseY.toFixed(2)} L ${first.cx.toFixed(2)} ${baseY.toFixed(2)} Z`;
+      }, [linePath, plottedPoints, baseY]);
+
+      const handleMouseMove = (e) => {
+        const el = stageRef.current;
+        if (!el || plottedPoints.length === 0) return;
+        const rect = el.getBoundingClientRect();
+        const relX = e.clientX - rect.left;
+        const relY = e.clientY - rect.top;
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        plottedPoints.forEach((p, idx) => {
+          const dist = isScatter ? Math.hypot(p.cx - relX, p.cy - relY) : Math.abs(p.cx - relX);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestIdx = idx;
+          }
+        });
+        setHoverIdx(bestIdx);
+      };
+
+      const activePt = hoverIdx !== null ? plottedPoints[hoverIdx] : null;
+      const barBandW = chartType === 'bar' && series.length <= 4 ? Math.min(plotW, Math.max(series.length, 1) * 150) : plotW;
+      const barW = chartType === 'bar' ? Math.max(Math.min((barBandW / Math.max(series.length, 1)) * 0.48, 56), 10) : 0;
+
+      return h('div', { className: 'dgen-chart-block' },
+        (title || stats) && h('div', { className: 'dgen-chart-head' },
+          title ? h('h3', { className: 'dgen-node-title' }, title) : h('span'),
+          stats && h('div', { className: 'dgen-chart-stats' },
+            h('span', null, '当前 ', h('strong', null, `${stats.latestText}${unit ? ` ${unit}` : ''}`)),
+            h('span', null, '均值 ', h('strong', null, stats.avgText)),
+            h('span', null, '峰值 ', h('strong', null, stats.peakText))
+          )
+        ),
+        description && h('p', { className: 'dgen-node-desc', style: { margin: '0 0 4px' } }, description),
+        h('div', {
+          className: 'dgen-chart-stage',
+          ref: stageRef,
+          onMouseMove: handleMouseMove,
+          onMouseLeave: () => setHoverIdx(null),
+        },
+          activePt && h('div', {
+            className: 'dgen-chart-tooltip',
+            style: { left: `${Math.max(8, Math.min(activePt.cx - 56, svgW - 165))}px` }
+          },
+            h('div', { style: { fontWeight: 600, marginBottom: '2px', color: 'var(--dsw-alias-label-secondary)' } }, activePt.label),
+            h('div', { style: { fontWeight: 700, fontVariantNumeric: 'tabular-nums' } },
+              isScatter ? `X: ${activePt.xVal} · Y: ${formatChartTick(activePt.value)}${unit ? ` ${unit}` : ''}` : `${formatChartTick(activePt.value)}${unit ? ` ${unit}` : ''}`
+            )
+          ),
+          h('svg', { viewBox: `0 0 ${svgW} ${svgH}`, width: svgW, height: svgH, style: { width: '100%', height: `${svgH}px`, display: 'block', overflow: 'visible' } },
+            (chartType === 'area' || chartType === 'line') && h('defs', null,
+              h('linearGradient', { id: gradId, x1: '0', y1: '0', x2: '0', y2: '1' },
+                h('stop', { offset: '0%', stopColor: 'var(--dsw-alias-state-business-primary,#3b82f6)', stopOpacity: chartType === 'area' ? 0.34 : 0.16 }),
+                h('stop', { offset: '100%', stopColor: 'var(--dsw-alias-state-business-primary,#3b82f6)', stopOpacity: 0.01 })
+              )
+            ),
+            unit && h('text', { x: leftX, y: 14, textAnchor: 'start', fontSize: 10, fill: 'var(--dsw-alias-label-tertiary)' }, unit),
+            yScale.ticks.map((val, i) => {
+              const y = baseY - (val / (yScale.max || 1)) * plotH;
+              return h('g', { key: i },
+                h('line', { x1: leftX, y1: y, x2: leftX + plotW, y2: y, stroke: 'var(--dsw-alias-border-l4)', strokeDasharray: i === 0 ? 'none' : '3 3', strokeWidth: 1 }),
+                h('text', { x: leftX - 8, y: y + 3.5, textAnchor: 'end', fontSize: 10.5, fill: 'var(--dsw-alias-label-tertiary)', style: { fontVariantNumeric: 'tabular-nums' } }, formatChartTick(val))
+              );
+            }),
+            h('line', { x1: leftX, y1: topY - 4, x2: leftX, y2: baseY, stroke: 'var(--dsw-alias-border-l4)', strokeWidth: 1 }),
+            h('line', { x1: leftX, y1: baseY, x2: leftX + plotW, y2: baseY, stroke: 'var(--dsw-alias-border-l4)', strokeWidth: 1 }),
+            activePt && !isScatter && h('line', {
+              x1: activePt.cx,
+              y1: topY,
+              x2: activePt.cx,
+              y2: baseY,
+              stroke: 'color-mix(in srgb,var(--dsw-alias-state-business-primary,#3b82f6) 45%,transparent)',
+              strokeDasharray: '3 3',
+              strokeWidth: 1.2
+            }),
+            (chartType === 'area' || chartType === 'line') && areaPath && h('path', { d: areaPath, fill: `url(#${gradId})` }),
+            (chartType === 'area' || chartType === 'line') && linePath && h('path', {
+              d: linePath,
+              fill: 'none',
+              stroke: 'var(--dsw-alias-state-business-primary,#3b82f6)',
+              strokeWidth: 2.25,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round'
+            }),
+            chartType === 'bar' && plottedPoints.map((p) => {
+              const hVal = Math.max(baseY - p.cy, 2);
+              const isActive = hoverIdx === p.idx;
+              return h('rect', {
+                key: p.idx,
+                x: p.cx - barW / 2,
+                y: baseY - hVal,
+                width: barW,
+                height: hVal,
+                rx: 4,
+                fill: p.color || 'var(--dsw-alias-state-business-primary,#3b82f6)',
+                opacity: hoverIdx !== null && !isActive ? 0.55 : 1,
+                style: { transition: 'opacity .14s ease', cursor: 'pointer' }
+              });
+            }),
+            isScatter && xScale && xScale.ticks.map((tVal, ti) => {
+              const tx = leftX + (tVal / (xScale.max || 1)) * plotW;
+              return h('g', { key: ti },
+                h('line', { x1: tx, y1: baseY, x2: tx, y2: baseY + 4, stroke: 'var(--dsw-alias-border-l4)' }),
+                h('text', { x: tx, y: baseY + 18, textAnchor: 'middle', fontSize: 10.5, fill: 'var(--dsw-alias-label-secondary)' }, formatChartTick(tVal))
+              );
+            }),
+            plottedPoints.map((p) => {
+              const isActive = hoverIdx === p.idx;
+              const showX = visibleXIndices.has(p.idx);
+              return h('g', { key: p.idx },
+                chartType !== 'bar' && h('circle', {
+                  cx: p.cx,
+                  cy: p.cy,
+                  r: isActive ? 5.5 : (isScatter ? 4.5 : 3.2),
+                  fill: p.color || 'var(--dsw-alias-state-business-primary,#3b82f6)',
+                  stroke: 'var(--dsw-alias-bg-layer-2)',
+                  strokeWidth: isActive ? 2 : 1.5,
+                  style: { cursor: 'pointer', transition: 'r .12s ease' }
+                }),
+                showX && h('g', null,
+                  h('line', { x1: p.cx, y1: baseY, x2: p.cx, y2: baseY + 4, stroke: 'var(--dsw-alias-border-l4)' }),
+                  h('text', { x: p.cx, y: baseY + 18, textAnchor: 'middle', fill: isActive ? 'var(--dsw-alias-label-primary)' : 'var(--dsw-alias-label-secondary)', fontSize: 10.5, fontWeight: isActive ? 600 : 400 }, p.label)
+                )
+              );
+            }),
+            xAxisTitle && h('text', { x: leftX + plotW, y: baseY + 34, textAnchor: 'end', fontSize: 10, fill: 'var(--dsw-alias-label-tertiary)' }, xAxisTitle)
+          )
+        )
+      );
+    }
+
+    function readHostThemeVars(isDark = false) {
+      const darkDefaults = {
+        '--dsw-alias-bg-layer-1': '#18181b',
+        '--dsw-alias-bg-layer-2': '#232327',
+        '--dsw-alias-bg-layer-3': '#2c2c32',
+        '--dsw-alias-label-primary': '#f4f4f5',
+        '--dsw-alias-label-secondary': '#a1a1aa',
+        '--dsw-alias-label-tertiary': '#71717a',
+        '--dsw-alias-border-l3': 'rgba(255,255,255,0.14)',
+        '--dsw-alias-border-l4': 'rgba(255,255,255,0.08)',
+        '--dsw-alias-state-business-primary': '#3b82f6',
+        '--dsw-alias-state-success-primary': '#22c55e',
+        '--dsw-alias-state-warn-primary': '#f59e0b',
+        '--dsw-alias-state-error-primary': '#ef4444',
+      };
+      const lightDefaults = {
+        '--dsw-alias-bg-layer-1': '#ffffff',
+        '--dsw-alias-bg-layer-2': '#f8fafc',
+        '--dsw-alias-bg-layer-3': '#f1f5f9',
+        '--dsw-alias-label-primary': '#0f172a',
+        '--dsw-alias-label-secondary': '#475569',
+        '--dsw-alias-label-tertiary': '#64748b',
+        '--dsw-alias-border-l3': 'rgba(15,23,42,0.14)',
+        '--dsw-alias-border-l4': 'rgba(15,23,42,0.08)',
+        '--dsw-alias-state-business-primary': '#2563eb',
+        '--dsw-alias-state-success-primary': '#16a34a',
+        '--dsw-alias-state-warn-primary': '#d97706',
+        '--dsw-alias-state-error-primary': '#dc2626',
+      };
+      const out = { ...(isDark ? darkDefaults : lightDefaults) };
+      if (typeof document === 'undefined' || typeof getComputedStyle !== 'function') return out;
+      const targets = [
+        document.documentElement,
+        document.body,
+        typeof document.querySelector === 'function' ? document.querySelector('[data-ds-dark-theme]') : null,
+      ].filter(Boolean);
+      for (const el of targets) {
+        const cs = getComputedStyle(el);
+        for (let i = 0; i < cs.length; i++) {
+          const prop = cs[i];
+          if (prop && (prop.startsWith('--dsw-') || prop.startsWith('--ds-') || prop.startsWith('--dsh-'))) {
+            const val = cs.getPropertyValue(prop)?.trim();
+            if (val) out[prop] = val;
+          }
+        }
+        Object.keys(out).forEach((key) => {
+          const val = cs.getPropertyValue(key)?.trim();
+          if (val) out[key] = val;
+        });
+      }
+      return out;
+    }
+
+    const CANVAS_SEMANTIC_CSS = [
+      ':root{--bg:var(--dsw-alias-bg-layer-1);--surface:var(--dsw-alias-bg-layer-2);--surface-subtle:color-mix(in srgb,var(--dsw-alias-label-primary) 4%,transparent);--border:var(--dsw-alias-border-l3,var(--dsw-alias-border-l4));--text:var(--dsw-alias-label-primary);--text-secondary:var(--dsw-alias-label-secondary);--text-muted:var(--dsw-alias-label-tertiary);--primary:var(--dsw-alias-state-business-primary,#3b82f6);--success:var(--dsw-alias-state-success-primary,#22c55e);--warn:var(--dsw-alias-state-warn-primary,#f59e0b);--danger:var(--dsw-alias-state-error-primary,#ef4444);--radius:var(--dsw-radius-md,10px);--radius-sm:var(--dsw-radius-sm,6px)}',
+      '*{box-sizing:border-box}',
+      'html,body{margin:0;padding:0;background:transparent;color:var(--text);font-family:var(--dsw-font-sans,system-ui,-apple-system,sans-serif);font-size:13px;line-height:1.5;overflow-x:hidden;-webkit-font-smoothing:antialiased}',
+      '.g-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);padding:12px 14px}',
+      '.g-panel{background:var(--surface-subtle);border:0.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px}',
+      '.g-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}',
+      '.g-between{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}',
+      '.g-col{display:flex;flex-direction:column;gap:10px}',
+      '.g-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}',
+      '.g-title{margin:0;font-size:14px;font-weight:650;color:var(--text)}',
+      '.g-muted{font-size:12px;color:var(--text-secondary)}',
+      '.g-caption{font-size:11px;color:var(--text-muted)}',
+      '.g-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary);border:0.5px solid color-mix(in srgb,var(--primary) 30%,transparent)}',
+      '.g-badge.success{background:color-mix(in srgb,var(--success) 14%,transparent);color:var(--success);border-color:color-mix(in srgb,var(--success) 30%,transparent)}',
+      '.g-badge.warn{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 30%,transparent)}',
+      '.g-badge.danger{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger);border-color:color-mix(in srgb,var(--danger) 30%,transparent)}',
+      '.g-btn{appearance:none;border:0.5px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius-sm);padding:6px 12px;font:inherit;font-size:12px;font-weight:550;cursor:pointer;transition:border-color .15s,background-color .15s,transform .12s}',
+      '.g-btn:hover{border-color:var(--primary);background:var(--surface-subtle)}',
+      '.g-btn:active{transform:scale(.97)}',
+      '.g-btn-primary{border-color:var(--primary);background:var(--primary);color:#fff}',
+      '.g-btn-primary:hover{filter:brightness(1.08);background:var(--primary)}',
+      '.g-input{width:100%;padding:7px 10px;border:0.5px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);font:inherit;font-size:12.5px;outline:none}',
+      '.g-input:focus{border-color:var(--primary)}',
+      '.g-range{width:100%;accent-color:var(--primary);cursor:pointer}',
+      '.g-bar-track{height:6px;width:100%;border-radius:999px;background:color-mix(in srgb,var(--text) 10%,transparent);overflow:hidden}',
+      '.g-bar-fill{height:100%;border-radius:999px;background:var(--primary);transition:width .25s ease}',
+      '.g-bar-fill.success{background:var(--success)}.g-bar-fill.danger{background:var(--danger)}',
+    ].join('');
+
+    function GenuiCanvasWidget({ html = '', css = '', js = '', title, description, height = 280, maxHeight = 760, widgetId, context }) {
+      const iframeRef = useRef(null);
+      const resolvedId = useMemo(() => widgetId || ('canvas_' + Math.random().toString(36).slice(2, 9)), [widgetId]);
+      const [frameHeight, setFrameHeight] = useState(() => Math.min(Math.max(Number(height) || 280, 140), Number(maxHeight) || 760));
+      const [themeEpoch, setThemeEpoch] = useState(0);
+
+      useEffect(() => {
+        if (typeof window === 'undefined') return undefined;
+        const handleMsg = (event) => {
+          if (event.source !== iframeRef.current?.contentWindow) return;
+          const data = event.data;
+          if (!data || data.source !== 'dsh-genui-canvas' || data.widgetId !== resolvedId) return;
+          if (data.type === 'resize' && Number.isFinite(data.height) && data.height > 0) {
+            const clamped = Math.min(Math.max(Math.ceil(data.height) + 4, 140), Number(maxHeight) || 760);
+            setFrameHeight(clamped);
+          } else if (data.type === 'emit' && typeof data.actionId === 'string') {
+            emitGenuiEvent(context, resolvedId, data.actionId, data.payload || {});
+          }
+        };
+        window.addEventListener('message', handleMsg);
+
+        const mql = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+        const bumpTheme = () => setThemeEpoch((n) => n + 1);
+        if (mql && typeof mql.addEventListener === 'function') mql.addEventListener('change', bumpTheme);
+        return () => {
+          window.removeEventListener('message', handleMsg);
+          if (mql && typeof mql.removeEventListener === 'function') mql.removeEventListener('change', bumpTheme);
+        };
+      }, [resolvedId, maxHeight, context]);
+
+      const srcDoc = useMemo(() => {
+        const isDark = isHostDarkTheme();
+        const themeVars = readHostThemeVars(isDark);
+        const varDecl = Object.entries(themeVars).map(([k, v]) => `${k}:${v};`).join('');
+        const safeUserCss = String(css || '').replace(/<\/style/gi, '<\\/style');
+        const safeUserJs = String(js || '').replace(/<\/script/gi, '<\\/script');
+        const safeHtml = String(html || '');
+        const csp = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:;";
+        const bootstrap = `(function(){var id=${JSON.stringify(resolvedId)};window.genui={emit:function(a,p){window.parent.postMessage({source:'dsh-genui-canvas',widgetId:id,type:'emit',actionId:String(a||'action'),payload:p===undefined?{}:p},'*');}};function report(){var h=Math.max(document.documentElement.scrollHeight||0,document.body?document.body.scrollHeight:0);if(h>0)window.parent.postMessage({source:'dsh-genui-canvas',widgetId:id,type:'resize',height:h},'*');}if(typeof ResizeObserver==='function'){new ResizeObserver(report).observe(document.documentElement);}window.addEventListener('load',report);setTimeout(report,60);})();`;
+        return `<!doctype html><html${isDark ? ' data-ds-dark-theme="true"' : ''}><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><style>:root{color-scheme:${isDark ? 'dark' : 'light'};${varDecl}}${CANVAS_SEMANTIC_CSS}${safeUserCss}</style></head><body>${safeHtml}<script>${bootstrap}<\/script>${safeUserJs ? `<script>${safeUserJs}<\/script>` : ''}</body></html>`;
+      }, [html, css, js, resolvedId, themeEpoch]);
+
+      return h('div', { className: 'dgen-canvas-shell' },
+        (title || description) && h('div', { className: 'dgen-canvas-head' },
+          h('span', null, title || '交互画布'),
+          description && h('span', { style: { fontWeight: 400, fontSize: '11px', color: 'var(--dsw-alias-label-tertiary)' } }, description)
+        ),
+        h('iframe', {
+          ref: iframeRef,
+          className: 'dgen-canvas-frame',
+          sandbox: 'allow-scripts',
+          srcDoc,
+          title: title || 'GenUI Canvas',
+          style: { height: `${frameHeight}px` }
+        })
+      );
+    }
+
     const Renderers = {
       card(props, context) {
         const items = props.items || props.sections || [];
@@ -4447,197 +3637,17 @@ window.__ModuleLoader__.load({
           return idx % step === 0;
         };
 
-        // 1. Line Chart
-        if (chartType === 'line') {
-          const maxVal = Math.max(...series.map((s) => s.value || 0), 10);
-          const plotW = 280;
-          const plotH = 80;
-          const leftX = 45;
-          const baseY = 100;
-
-          const pts = series.map((s, idx) => {
-            const x = leftX + (idx / Math.max(series.length - 1, 1)) * plotW;
-            const y = baseY - ((s.value || 0) / maxVal) * plotH;
-            return `${x},${y}`;
-          }).join(' ');
-
-          return h('div', { className: 'dgen-chart-block' },
-            props.title && h('h3', { className: 'dgen-node-title' }, props.title),
-            props.description && h('p', { className: 'dgen-node-desc', style: { margin: '0 0 6px' } }, props.description),
-            h('svg', { viewBox: '0 0 350 140', style: { width: '100%', height: '155px', marginTop: '6px' } },
-              // Grid lines & Y scale
-              [0, 0.33, 0.66, 1].map((ratio, i) => {
-                const y = baseY - ratio * plotH;
-                const val = Math.round(ratio * maxVal);
-                return h('g', { key: i },
-                  h('line', { x1: leftX, y1: y, x2: leftX + plotW, y2: y, stroke: 'var(--dsw-alias-border-l4)', strokeDasharray: i === 0 ? 'none' : '3 3', strokeWidth: 1 }),
-                  h('text', { x: leftX - 6, y: y + 3, textAnchor: 'end', fontSize: 9, fill: 'var(--dsw-alias-label-tertiary)' }, val + (i === 3 && unit ? unit : ''))
-                );
-              }),
-              // Axes
-              h('line', { x1: leftX, y1: baseY - plotH - 5, x2: leftX, y2: baseY, stroke: 'var(--dsw-alias-border-l4)', strokeWidth: 1.2 }),
-              h('line', { x1: leftX, y1: baseY, x2: leftX + plotW + 10, y2: baseY, stroke: 'var(--dsw-alias-border-l4)', strokeWidth: 1.2 }),
-              // Line
-              h('polyline', {
-                fill: 'none',
-                stroke: 'var(--dsw-alias-state-business-primary,#3b82f6)',
-                strokeWidth: '2.5',
-                strokeLinecap: 'round',
-                points: pts,
-              }),
-              // Points & X Labels (抽样防重叠 + 原生 title 悬浮浮层)
-              series.map((s, idx) => {
-                const cx = leftX + (idx / Math.max(series.length - 1, 1)) * plotW;
-                const cy = baseY - ((s.value || 0) / maxVal) * plotH;
-                const showLabel = shouldShowXLabel(idx, series.length);
-                return h('g', { key: idx },
-                  h('circle', {
-                    cx,
-                    cy,
-                    r: 3.8,
-                    fill: 'var(--dsw-alias-state-business-primary,#3b82f6)',
-                    stroke: 'var(--dsw-alias-bg-layer-2)',
-                    strokeWidth: 1.5,
-                    style: { cursor: 'pointer' }
-                  },
-                    h('title', null, `${s.label}: ${s.value}${unit}`)
-                  ),
-                  showLabel && h('g', null,
-                    h('line', { x1: cx, y1: baseY, x2: cx, y2: baseY + 4, stroke: 'var(--dsw-alias-border-l4)' }),
-                    h('text', { x: cx, y: baseY + 16, textAnchor: 'middle', fill: 'var(--dsw-alias-label-secondary)', fontSize: 9, fontWeight: 500 }, s.label)
-                  )
-                );
-              }),
-              xAxisTitle && h('text', { x: leftX + plotW, y: baseY + 28, textAnchor: 'end', fontSize: 9, fill: 'var(--dsw-alias-label-tertiary)' }, xAxisTitle)
-            )
-          );
-        }
-
-        // 2. Area Chart
-        if (chartType === 'area') {
-          const maxVal = Math.max(...series.map((s) => s.value || 0), 10);
-          const plotW = 280;
-          const plotH = 80;
-          const leftX = 45;
-          const baseY = 100;
-          const gradId = 'dgen_area_grad_' + Math.abs(Math.random() * 100000 | 0);
-
-          const linePts = series.map((s, idx) => {
-            const x = leftX + (idx / Math.max(series.length - 1, 1)) * plotW;
-            const y = baseY - ((s.value || 0) / maxVal) * plotH;
-            return `${x},${y}`;
+        // 1. Cartesian Charts (Line / Area / Bar / Scatter) via responsive CartesianChart
+        if (chartType === 'line' || chartType === 'area' || chartType === 'bar' || chartType === 'scatter') {
+          return h(CartesianChart, {
+            chartType,
+            title: props.title,
+            description: props.description,
+            series,
+            points: props.points || [],
+            unit,
+            xAxisTitle,
           });
-          const polyPts = `${leftX},${baseY} ${linePts.join(' ')} ${leftX + plotW},${baseY}`;
-
-          return h('div', { className: 'dgen-chart-block' },
-            props.title && h('h3', { className: 'dgen-node-title' }, props.title),
-            props.description && h('p', { className: 'dgen-node-desc', style: { margin: '0 0 6px' } }, props.description),
-            h('svg', { viewBox: '0 0 350 140', style: { width: '100%', height: '155px', marginTop: '6px' } },
-              h('defs', null,
-                h('linearGradient', { id: gradId, x1: '0', y1: '0', x2: '0', y2: '1' },
-                  h('stop', { offset: '0%', stopColor: 'var(--dsw-alias-state-business-primary,#3b82f6)', stopOpacity: 0.4 }),
-                  h('stop', { offset: '100%', stopColor: 'var(--dsw-alias-state-business-primary,#3b82f6)', stopOpacity: 0.02 })
-                )
-              ),
-              [0, 0.33, 0.66, 1].map((ratio, i) => {
-                const y = baseY - ratio * plotH;
-                const val = Math.round(ratio * maxVal);
-                return h('g', { key: i },
-                  h('line', { x1: leftX, y1: y, x2: leftX + plotW, y2: y, stroke: 'var(--dsw-alias-border-l4)', strokeDasharray: i === 0 ? 'none' : '3 3', strokeWidth: 1 }),
-                  h('text', { x: leftX - 6, y: y + 3, textAnchor: 'end', fontSize: 9, fill: 'var(--dsw-alias-label-tertiary)' }, val + (i === 3 && unit ? unit : ''))
-                );
-              }),
-              h('line', { x1: leftX, y1: baseY - plotH - 5, x2: leftX, y2: baseY, stroke: 'var(--dsw-alias-border-l4)', strokeWidth: 1.2 }),
-              h('line', { x1: leftX, y1: baseY, x2: leftX + plotW + 10, y2: baseY, stroke: 'var(--dsw-alias-border-l4)', strokeWidth: 1.2 }),
-              h('polygon', { fill: `url(#${gradId})`, points: polyPts }),
-              h('polyline', {
-                fill: 'none',
-                stroke: 'var(--dsw-alias-state-business-primary,#3b82f6)',
-                strokeWidth: '2.2',
-                strokeLinecap: 'round',
-                points: linePts.join(' '),
-              }),
-              series.map((s, idx) => {
-                const cx = leftX + (idx / Math.max(series.length - 1, 1)) * plotW;
-                const cy = baseY - ((s.value || 0) / maxVal) * plotH;
-                const showLabel = shouldShowXLabel(idx, series.length);
-                return h('g', { key: idx },
-                  h('circle', {
-                    cx,
-                    cy,
-                    r: 3.5,
-                    fill: 'var(--dsw-alias-state-business-primary,#3b82f6)',
-                    stroke: 'var(--dsw-alias-bg-layer-2)',
-                    strokeWidth: 1.5,
-                    style: { cursor: 'pointer' }
-                  },
-                    h('title', null, `${s.label}: ${s.value}${unit}`)
-                  ),
-                  showLabel && h('g', null,
-                    h('line', { x1: cx, y1: baseY, x2: cx, y2: baseY + 4, stroke: 'var(--dsw-alias-border-l4)' }),
-                    h('text', { x: cx, y: baseY + 16, textAnchor: 'middle', fill: 'var(--dsw-alias-label-secondary)', fontSize: 9, fontWeight: 500 }, s.label)
-                  )
-                );
-              }),
-              xAxisTitle && h('text', { x: leftX + plotW, y: baseY + 28, textAnchor: 'end', fontSize: 9, fill: 'var(--dsw-alias-label-tertiary)' }, xAxisTitle)
-            )
-          );
-        }
-
-        // 3. Bar Chart
-        if (chartType === 'bar') {
-          const maxVal = Math.max(...series.map((s) => s.value || 0), 10);
-          const plotW = 280;
-          const plotH = 80;
-          const leftX = 45;
-          const baseY = 100;
-          const barW = Math.max(Math.min(plotW / (series.length || 1) - 8, 28), 6);
-
-          return h('div', { className: 'dgen-chart-block' },
-            props.title && h('h3', { className: 'dgen-node-title' }, props.title),
-            props.description && h('p', { className: 'dgen-node-desc', style: { margin: '0 0 6px' } }, props.description),
-            h('svg', { viewBox: '0 0 350 140', style: { width: '100%', height: '155px', marginTop: '6px' } },
-              [0, 0.33, 0.66, 1].map((ratio, i) => {
-                const y = baseY - ratio * plotH;
-                const val = Math.round(ratio * maxVal);
-                return h('g', { key: i },
-                  h('line', { x1: leftX, y1: y, x2: leftX + plotW, y2: y, stroke: 'var(--dsw-alias-border-l4)', strokeDasharray: i === 0 ? 'none' : '3 3', strokeWidth: 1 }),
-                  h('text', { x: leftX - 6, y: y + 3, textAnchor: 'end', fontSize: 9, fill: 'var(--dsw-alias-label-tertiary)' }, val + (i === 3 && unit ? unit : ''))
-                );
-              }),
-              h('line', { x1: leftX, y1: baseY - plotH - 5, x2: leftX, y2: baseY, stroke: 'var(--dsw-alias-border-l4)', strokeWidth: 1.2 }),
-              h('line', { x1: leftX, y1: baseY, x2: leftX + plotW + 10, y2: baseY, stroke: 'var(--dsw-alias-border-l4)', strokeWidth: 1.2 }),
-              series.map((s, idx) => {
-                const slotW = plotW / (series.length || 1);
-                const x = leftX + idx * slotW + (slotW - barW) / 2;
-                const hVal = Math.max(((s.value || 0) / maxVal) * plotH, 2);
-                const y = baseY - hVal;
-                const showLabel = shouldShowXLabel(idx, series.length);
-                return h('g', { key: idx },
-                  h('rect', {
-                    x,
-                    y,
-                    width: barW,
-                    height: hVal,
-                    rx: 3,
-                    fill: s.color || 'var(--dsw-alias-state-business-primary,#3b82f6)',
-                    style: { cursor: 'pointer', transition: 'opacity .15s' }
-                  },
-                    h('title', null, `${s.label}: ${s.value}${unit}`)
-                  ),
-                  showLabel && h('text', {
-                    x: x + barW / 2,
-                    y: baseY + 16,
-                    textAnchor: 'middle',
-                    fill: 'var(--dsw-alias-label-secondary)',
-                    fontSize: 9,
-                    fontWeight: 500
-                  }, s.label)
-                );
-              }),
-              xAxisTitle && h('text', { x: leftX + plotW, y: baseY + 28, textAnchor: 'end', fontSize: 9, fill: 'var(--dsw-alias-label-tertiary)' }, xAxisTitle)
-            )
-          );
         }
 
         // 4. Donut / Pie Chart (12 色调色板)
@@ -4741,60 +3751,6 @@ window.__ModuleLoader__.load({
               h('text', { x: 70, y: 72, textAnchor: 'middle', fontSize: 22, fontWeight: 700, fill: 'var(--dsw-alias-label-primary)' }, `${val}${unit}`)
             ),
             props.target && h('span', { style: { fontSize: '11px', color: 'var(--dsw-alias-label-secondary)' } }, `目标基线: ${props.target}${unit}`)
-          );
-        }
-
-        // 6. Scatter Plot (自适应 X/Y 轴坐标)
-        if (chartType === 'scatter') {
-          const pts = props.points || [];
-          const leftX = 45;
-          const baseY = 100;
-          const plotW = 280;
-          const plotH = 80;
-
-          const maxX = Math.max(...pts.map((p) => p.x || 0), 100);
-          const maxY = Math.max(...pts.map((p) => p.y || 0), 50);
-
-          return h('div', { className: 'dgen-chart-block' },
-            props.title && h('h3', { className: 'dgen-node-title' }, props.title),
-            props.description && h('p', { className: 'dgen-node-desc', style: { margin: '0 0 6px' } }, props.description),
-            h('svg', { viewBox: '0 0 350 145', style: { width: '100%', height: '160px', marginTop: '6px' } },
-              [0, 0.25, 0.5, 0.75, 1].map((ratio, i) => {
-                const y = baseY - ratio * plotH;
-                const val = Math.round(ratio * maxY);
-                return h('g', { key: i },
-                  h('line', { x1: leftX, y1: y, x2: leftX + plotW, y2: y, stroke: 'var(--dsw-alias-border-l4)', strokeDasharray: i === 0 ? 'none' : '3 3', strokeWidth: 1 }),
-                  h('text', { x: leftX - 6, y: y + 3, textAnchor: 'end', fontSize: 9, fill: 'var(--dsw-alias-label-tertiary)' }, val + (i === 4 && unit ? unit : ''))
-                );
-              }),
-              h('line', { x1: leftX, y1: baseY - plotH - 5, x2: leftX, y2: baseY, stroke: 'var(--dsw-alias-border-l4)', strokeWidth: 1.2 }),
-              h('line', { x1: leftX, y1: baseY, x2: leftX + plotW + 10, y2: baseY, stroke: 'var(--dsw-alias-border-l4)', strokeWidth: 1.2 }),
-              [0, 0.25, 0.5, 0.75, 1].map((ratio, ti) => {
-                const tVal = Math.round(ratio * maxX);
-                const tx = leftX + ratio * plotW;
-                return h('g', { key: ti },
-                  h('line', { x1: tx, y1: baseY, x2: tx, y2: baseY + 4, stroke: 'var(--dsw-alias-border-l4)' }),
-                  h('text', { x: tx, y: baseY + 16, textAnchor: 'middle', fontSize: 9, fill: 'var(--dsw-alias-label-secondary)' }, tVal)
-                );
-              }),
-              xAxisTitle && h('text', { x: leftX + plotW, y: baseY + 30, textAnchor: 'end', fontSize: 9, fill: 'var(--dsw-alias-label-tertiary)' }, xAxisTitle),
-              pts.map((p, idx) => {
-                const cx = leftX + ((p.x || 0) / maxX) * plotW;
-                const cy = baseY - ((p.y || 0) / maxY) * plotH;
-                return h('circle', {
-                  key: idx,
-                  cx,
-                  cy,
-                  r: 4.5,
-                  fill: p.color || 'var(--dsw-alias-state-business-primary,#3b82f6)',
-                  stroke: 'var(--dsw-alias-bg-layer-2)',
-                  strokeWidth: 1.5,
-                  style: { cursor: 'pointer' }
-                },
-                  h('title', null, p.label ? `${p.label}: (${p.x}, ${p.y})` : `(${p.x}, ${p.y})`)
-                );
-              })
-            )
           );
         }
 
@@ -5032,28 +3988,69 @@ window.__ModuleLoader__.load({
       },
 
       table: Object.assign(function TableCard(props) {
-        const rawRows = useMemo(() => {
+        const formatTableCell = (val) => {
+          if (val === undefined || val === null) return '—';
+          if (typeof val === 'boolean') return val ? '✓' : '✕';
+          if (Array.isArray(val)) return val.map((item) => formatTableCell(item)).join('、');
+          if (typeof val === 'object') {
+            return String(val.label ?? val.text ?? val.title ?? val.name ?? val.value ?? JSON.stringify(val));
+          }
+          return String(val);
+        };
+
+        const rawInputRows = useMemo(() => {
           if (Array.isArray(props.rows)) return props.rows;
           if (Array.isArray(props.data)) return props.data;
           if (Array.isArray(props.dataSource)) return props.dataSource;
           if (Array.isArray(props.items)) return props.items;
+          if (Array.isArray(props.records)) return props.records;
+          if (Array.isArray(props.tableData)) return props.tableData;
           return [];
-        }, [props.rows, props.data, props.dataSource, props.items]);
+        }, [props.rows, props.data, props.dataSource, props.items, props.records, props.tableData]);
 
         const normalizedColumns = useMemo(() => {
-          if (Array.isArray(props.columns) && props.columns.length > 0) {
-            return props.columns.map((c, i) => {
-              if (typeof c === 'string') return { key: c, label: c };
+          const colSpec = Array.isArray(props.columns) && props.columns.length > 0
+            ? props.columns
+            : (Array.isArray(props.headers) && props.headers.length > 0
+              ? props.headers
+              : (Array.isArray(props.cols) && props.cols.length > 0 ? props.cols : null));
+
+          if (colSpec) {
+            return colSpec.map((c, i) => {
+              if (typeof c === 'string') return { key: c, label: c, index: i };
               const key = c.key || c.dataIndex || c.id || c.field || c.name || `col_${i}`;
               const label = c.label || c.title || c.header || c.name || key;
-              return { key, label, width: c.width, align: c.align };
+              return { key, label, width: c.width, align: c.align, index: i };
             });
           }
-          if (rawRows.length > 0 && typeof rawRows[0] === 'object' && rawRows[0] !== null) {
-            return Object.keys(rawRows[0]).map((k) => ({ key: k, label: k }));
+          if (rawInputRows.length > 0) {
+            if (Array.isArray(rawInputRows[0])) {
+              return rawInputRows[0].map((_, i) => ({ key: `col_${i}`, label: `列 ${i + 1}`, index: i }));
+            }
+            if (typeof rawInputRows[0] === 'object' && rawInputRows[0] !== null) {
+              return Object.keys(rawInputRows[0]).map((k, i) => ({ key: k, label: k, index: i }));
+            }
           }
           return [];
-        }, [props.columns, rawRows]);
+        }, [props.columns, props.headers, props.cols, rawInputRows]);
+
+        // 将数组行 [["a", "b"]] 与对象行 [{ col1: "a" }] 统一成按 column.key 取值的对象
+        const rawRows = useMemo(() => {
+          return rawInputRows.map((row) => {
+            if (Array.isArray(row)) {
+              const obj = {};
+              normalizedColumns.forEach((c, idx) => {
+                obj[c.key] = row[c.index ?? idx];
+              });
+              return obj;
+            }
+            if (row && typeof row === 'object') return row;
+            if (normalizedColumns.length > 0) {
+              return { [normalizedColumns[0].key]: row };
+            }
+            return {};
+          });
+        }, [rawInputRows, normalizedColumns]);
 
         const [sortKey, setSortKey] = useState(null);
         const [sortOrder, setSortOrder] = useState('asc');
@@ -5068,8 +4065,8 @@ window.__ModuleLoader__.load({
               return sortOrder === 'asc' ? va - vb : vb - va;
             }
             return sortOrder === 'asc'
-              ? String(va).localeCompare(String(vb))
-              : String(vb).localeCompare(String(va));
+              ? formatTableCell(va).localeCompare(formatTableCell(vb))
+              : formatTableCell(vb).localeCompare(formatTableCell(va));
           });
         }, [rawRows, sortKey, sortOrder]);
 
@@ -5081,70 +4078,67 @@ window.__ModuleLoader__.load({
 
         const maxHeight = props.maxHeight || (rawRows.length > 8 ? '420px' : 'auto');
 
-        return h('div', {
-          className: 'dgen-table-wrap',
-          style: { maxHeight }
-        },
+        return h('div', { className: 'dgen-table-wrap' },
           props.title && h('div', {
             style: {
               padding: '10px 14px',
               borderBottom: '1px solid var(--dsw-alias-border-l4)',
-              background: 'color-mix(in srgb, var(--dsw-alias-bg-layer-1) 40%, transparent)',
+              background: 'color-mix(in srgb, var(--dsw-alias-bg-layer-1) 50%, transparent)',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'space-between'
+              justifyContent: 'space-between',
+              gap: '8px'
             }
           },
             h('span', { style: { fontWeight: 650, fontSize: '13px', color: 'var(--dsw-alias-label-primary)' } }, props.title),
-            h('span', { style: { fontSize: '11px', color: 'var(--dsw-alias-label-secondary)' } }, `共 ${rawRows.length} 条记录`)
+            h('span', { style: { fontSize: '11px', color: 'var(--dsw-alias-label-secondary)', flexShrink: 0 } }, `共 ${rawRows.length} 条记录`)
           ),
-          h('table', { className: 'dgen-table' },
-            h('thead', null,
-              h('tr', null,
-                normalizedColumns.map((c) =>
-                  h('th', {
-                    key: c.key,
-                    style: {
-                      textAlign: c.align || 'left',
-                      width: c.width
-                    },
-                    onClick: () => handleSort(c.key),
-                    title: '点击切换升序/降序'
-                  },
-                    c.label,
-                    sortKey === c.key ? (sortOrder === 'asc' ? ' ▲' : ' ▼') : ''
-                  )
-                )
-              )
-            ),
-            h('tbody', null,
-              sortedRows.length > 0 ? (
-                sortedRows.map((r, ri) =>
-                  h('tr', { key: ri },
-                    normalizedColumns.map((c) =>
-                      h('td', {
-                        key: c.key,
-                        style: {
-                          padding: '10px 14px',
-                          borderBottom: ri === sortedRows.length - 1 ? 'none' : '1px solid var(--dsw-alias-border-l4)',
-                          color: 'var(--dsw-alias-label-primary)',
-                          textAlign: c.align || 'left'
-                        }
+          h('div', { className: 'dgen-table-scroll', style: { maxHeight } },
+            h('table', { className: 'dgen-table' },
+              normalizedColumns.length > 0 && h('thead', null,
+                h('tr', null,
+                  normalizedColumns.map((c) =>
+                    h('th', {
+                      key: c.key,
+                      style: {
+                        textAlign: c.align || 'left',
+                        width: c.width
                       },
-                        r?.[c.key] !== undefined && r?.[c.key] !== null ? String(r[c.key]) : '—'
-                      )
+                      onClick: () => handleSort(c.key),
+                      title: '点击切换升序/降序'
+                    },
+                      c.label,
+                      sortKey === c.key ? (sortOrder === 'asc' ? ' ▲' : ' ▼') : ''
                     )
                   )
                 )
-              ) : (
-                h('tr', null,
-                  h('td', {
-                    colSpan: Math.max(normalizedColumns.length, 1),
-                    style: { textAlign: 'center', padding: '36px 14px', color: 'var(--dsw-alias-label-tertiary)', fontSize: '12px' }
-                  },
-                    h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' } },
-                      h('span', { style: { fontSize: '24px' } }, '📄'),
-                      h('span', null, props.emptyText || '暂无数据行记录')
+              ),
+              h('tbody', null,
+                sortedRows.length > 0 ? (
+                  sortedRows.map((r, ri) =>
+                    h('tr', { key: ri },
+                      normalizedColumns.map((c) =>
+                        h('td', {
+                          key: c.key,
+                          style: {
+                            textAlign: c.align || 'left'
+                          }
+                        },
+                          renderSimpleInline(formatTableCell(r?.[c.key]))
+                        )
+                      )
+                    )
+                  )
+                ) : (
+                  h('tr', null,
+                    h('td', {
+                      colSpan: Math.max(normalizedColumns.length, 1),
+                      style: { textAlign: 'center', padding: '36px 14px', color: 'var(--dsw-alias-label-tertiary)', fontSize: '12px' }
+                    },
+                      h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' } },
+                        h('span', { style: { fontSize: '24px' } }, '📄'),
+                        h('span', null, props.emptyText || '暂无数据行记录')
+                      )
                     )
                   )
                 )
@@ -5290,7 +4284,7 @@ window.__ModuleLoader__.load({
       },
 
       text(props) {
-        return h('div', { style: { fontSize: '13px', lineHeight: '1.55', color: 'var(--dsw-alias-label-primary)' } }, props.content || '');
+        return h('div', { style: { fontSize: '13px', lineHeight: '1.6', color: 'var(--dsw-alias-label-primary)', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }, renderSimpleInline(props.content || props.text || ''));
       },
 
       // --- Dimension 1: Basic Display Components ---
@@ -5514,6 +4508,18 @@ window.__ModuleLoader__.load({
         return h(ChoiceCard, { ...props, context });
       },
 
+      canvas(props, context) {
+        return h(GenuiCanvasWidget, { ...props, context });
+      },
+
+      html(props, context) {
+        return h(GenuiCanvasWidget, { ...props, context });
+      },
+
+      widget(props, context) {
+        return h(GenuiCanvasWidget, { ...props, context });
+      },
+
     };
 
     /** Render Single Node with Fallback */
@@ -5536,14 +4542,15 @@ window.__ModuleLoader__.load({
      * Component: GenuiCardTree
      * Recursively renders full DSL node tree with layout container.
      */
-    function GenuiCardTree({ dsl, onEvent }) {
+    function GenuiCardTree({ dsl, onEvent, suppressTitle }) {
       if (!dsl || !Array.isArray(dsl.children)) {
         return h('div', { style: { padding: '12px', color: 'var(--dsw-alias-label-tertiary)', fontSize: '12px' } }, '无有效子组件');
       }
       const layoutType = dsl.layout?.type || 'stack';
       const layoutClass = layoutType === 'grid' ? 'dgen-layout-grid' : (layoutType === 'row' ? 'dgen-layout-row' : 'dgen-layout-stack');
       const firstChildHasSameTitle = dsl.children.length === 1 && (dsl.children[0]?.props?.title === dsl.title || dsl.children[0]?.props?.header === dsl.title);
-      const shouldShowDslTitle = Boolean(dsl.title && !firstChildHasSameTitle);
+      const suppressedMatchesTitle = Boolean(suppressTitle && dsl.title && String(suppressTitle).trim() === String(dsl.title).trim());
+      const shouldShowDslTitle = Boolean(dsl.title && !firstChildHasSameTitle && !suppressedMatchesTitle);
 
       // Smart Auto-Grouping: Group consecutive metric nodes into a responsive KPI grid
       const renderedItems = useMemo(() => {
@@ -5601,7 +4608,6 @@ window.__ModuleLoader__.load({
             fontSize: '15px',
             fontWeight: 700,
             color: 'var(--dsw-alias-label-primary)',
-            marginBottom: '10px',
             display: 'flex',
             alignItems: 'center',
             gap: '8px'
@@ -6005,15 +5011,6 @@ window.__ModuleLoader__.load({
             title: '查看模型输出的原始 DSL 代码'
           },
             showRaw ? '🔼 收起原始数据' : '💻 查看原始数据'
-          ),
-
-          onOpenInPlayground && h('button', {
-            type: 'button',
-            className: 'dgen-retry-btn-secondary',
-            onClick: () => onOpenInPlayground(rawCode),
-            title: '在 GenUI 工作台打开'
-          },
-            '🛠️ 工作台调试'
           )
         ),
 
@@ -6025,11 +5022,11 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * Component: ChatGenuiCard (Pure, Borderless Native Component in Conversation Flow)
-     * Renders pure components directly into the conversation flow without nested wrappers or debug buttons.
+     * Component: ChatGenuiCard (Native In-Flow Card via DSH markdown.fence slot)
      */
-    function ChatGenuiCard({ rawCode, hostPre, isSettled, onOpenInPlayground }) {
+    function ChatGenuiCard({ rawCode, hostPre, isSettled, sessionId, onOpenInPlayground }) {
       const [runtimeConfig, setRuntimeConfig] = useState(() => loadRuntimeConfig());
+      const [pinned, setPinned] = useState(false);
 
       useEffect(() => {
         const refreshConfig = () => setRuntimeConfig(loadRuntimeConfig());
@@ -6071,13 +5068,9 @@ window.__ModuleLoader__.load({
         });
       }
 
-      const [pinned, setPinned] = useState(false);
-
       const handlePinToBoard = async () => {
         try {
-          const sid = typeof window !== 'undefined'
-            ? (window.__DSH_ACTIVE_SESSION_ID__ || 'default')
-            : 'default';
+          const sid = sessionId || (typeof window !== 'undefined' ? (window.__DSH_ACTIVE_SESSION_ID__ || 'default') : 'default');
           const res = await callBoardApi('board.upsert', {
             sessionId: sid,
             tabId: dsl.id || `pinned_${Date.now()}`,
@@ -6088,28 +5081,22 @@ window.__ModuleLoader__.load({
           if (res && res.ok !== false) {
             setPinned(true);
             if (typeof window !== 'undefined') {
-              window.dispatchEvent(new CustomEvent('dsh-genui:board-updated'));
+              window.dispatchEvent(new CustomEvent('dsh-genui:board-updated', { detail: { sessionId: sid } }));
             }
+            openLiveBoardPanel(sid);
           }
         } catch (_) {}
       };
 
-      // Render the GenUI tree DIRECTLY into the message stream without artificial wrappers or debug toolbars
-      return h('div', {
-        className: 'dgen-chat-direct-wrap',
-        style: {
-          margin: '8px 0',
-          width: '100%',
-          boxSizing: 'border-box'
-        }
-      },
-        h('div', { className: 'dgen-chat-pin-row' },
-          h('button', {
-            type: 'button',
-            className: 'dgen-btn-xs',
-            onClick: handlePinToBoard,
-          }, pinned ? '✓ 已固定到实时面板' : '📌 固定到实时面板')
-        ),
+      const isPureCanvasCard = Array.isArray(dsl.children) && dsl.children.length === 1 && ['canvas', 'html', 'widget'].includes(dsl.children[0]?.type);
+
+      return h('div', { className: 'dgen-chat-direct-wrap' + (isPureCanvasCard ? ' dgen-chat-canvas-wrap' : '') },
+        h('button', {
+          type: 'button',
+          className: 'dgen-chat-pin-btn' + (pinned ? ' pinned' : ''),
+          onClick: handlePinToBoard,
+          title: '固定到右侧实时面板',
+        }, pinned ? '✓ 已固定' : '固定到面板'),
         h(ComponentErrorBoundary, null,
           h(GenuiCardTree, { dsl })
         )
@@ -6117,639 +5104,238 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * Chat In-Place Codeblock Scanner & MutationObserver Engine
+     * Native DSH Markdown Fence Layer (`conversation.chat.markdown.fence`)
+     * Replaces global DOM MutationObserver hijacking inside ChatView.
      */
-    let _chatObserver = null;
-    let _scanTimer = null;
-    const _mountRoots = new WeakMap();
-    const _mountedContainers = new Set();
-    const _settleTimers = new Set();
+    function GenuiFenceLayer({ lang, code, streaming, sessionId, children }) {
+      useEffect(() => {
+        ensureGlobalStyles();
+      }, []);
+
+      const runtimeCfg = loadRuntimeConfig();
+      if (runtimeCfg.chatInPlaceEnabled === false) {
+        return children || null;
+      }
+
+      const normalizedLang = String(lang || '').toLowerCase();
+      const rawCode = String(code || '');
+
+      if (normalizedLang === 'genui-html' || normalizedLang === 'agent-genui-html') {
+        if (streaming) {
+          return h(GenuiSkeletonCard, { rawCode });
+        }
+        const handlePinHtmlToBoard = async () => {
+          try {
+            const sid = sessionId || (typeof window !== 'undefined' ? (window.__DSH_ACTIVE_SESSION_ID__ || 'default') : 'default');
+            const canvasDsl = {
+              protocol: 'agent-genui',
+              version: '1.0',
+              id: `canvas_${Date.now()}`,
+              title: '交互画布',
+              layout: { type: 'stack' },
+              children: [{ id: 'canvas-1', type: 'canvas', props: { html: rawCode } }],
+            };
+            const res = await callBoardApi('board.upsert', {
+              sessionId: sid,
+              tabId: canvasDsl.id,
+              title: canvasDsl.title,
+              icon: '🎨',
+              dsl: canvasDsl,
+            });
+            if (res && res.ok !== false) {
+              if (typeof window !== 'undefined') {
+                window.dispatchEvent(new CustomEvent('dsh-genui:board-updated', { detail: { sessionId: sid } }));
+              }
+              openLiveBoardPanel(sid);
+            }
+          } catch (_) {}
+        };
+        return h('div', { className: 'dgen-chat-direct-wrap dgen-chat-canvas-wrap' },
+          h('button', {
+            type: 'button',
+            className: 'dgen-chat-pin-btn',
+            onClick: handlePinHtmlToBoard,
+            title: '固定到右侧实时面板',
+          }, '固定到面板'),
+          h(ComponentErrorBoundary, null,
+            h(GenuiCanvasWidget, { html: rawCode })
+          )
+        );
+      }
+
+      if (normalizedLang === 'json') {
+        if (!rawCode.includes('agent-genui')) {
+          return children || null;
+        }
+        if (!streaming) {
+          const check = validateModelInput(rawCode, runtimeCfg);
+          if (!check.valid || check.dsl?.protocol !== 'agent-genui') {
+            return children || null;
+          }
+        }
+      }
+
+      return h(ChatGenuiCard, {
+        rawCode,
+        isSettled: !streaming,
+        sessionId,
+      });
+    }
+
+    /**
+     * Native DSH Tool Call Row (`tool.call.toolview`) for GenUI Live Board & Validator tools.
+     */
+    const GENUI_TOOL_LABELS = {
+      genui_board_upsert: '更新实时面板',
+      genui_board_remove: '移除面板页签',
+      genui_board_get: '读取实时面板',
+      genui_validate: '校验 GenUI 协议',
+    };
+
+    function parseToolBlockJson(raw) {
+      if (typeof raw !== 'string' || !raw.trim()) return null;
+      try {
+        return JSON.parse(raw);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    const _autoOpenedCalls = new Set();
+
+    function openLiveBoardPanel(targetSessionId) {
+      if (!_sidebarRight) return false;
+      try {
+        const sid = targetSessionId || (typeof window !== 'undefined' ? window.__DSH_ACTIVE_SESSION_ID__ : undefined);
+        if (sid && typeof _sidebarRight.openTabIn === 'function') {
+          _sidebarRight.openTabIn(sid, LIVE_BOARD_KIND);
+          return true;
+        }
+        if (typeof _sidebarRight.openTab === 'function') {
+          _sidebarRight.openTab(LIVE_BOARD_KIND);
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    function GenuiToolRow({ toolName, phase, callId, block, useDisclosure, sessionId }) {
+      const { expanded, toggle } = typeof useDisclosure === 'function'
+        ? useDisclosure()
+        : { expanded: false, toggle: () => {} };
+      const syncedRef = useRef('');
+      const sawLivePhaseRef = useRef(false);
+
+      useEffect(() => {
+        ensureGlobalStyles();
+      }, []);
+
+      const args = useMemo(() => {
+        if (block?.args && typeof block.args === 'object') return block.args;
+        if (block?.call?.args && typeof block.call.args === 'object') return block.call.args;
+        const raw = block?.call?.argsRaw || block?.argsRaw || '';
+        return parseToolBlockJson(raw) || {};
+      }, [block]);
+
+      const outputText = useMemo(() => {
+        const blocks = Array.isArray(block?.content)
+          ? block.content
+          : (Array.isArray(block?.result?.content) ? block.result.content : []);
+        const joined = blocks
+          .filter((item) => item && item.type === 'text' && typeof item.text === 'string')
+          .map((item) => item.text)
+          .join('\n');
+        if (joined) return joined;
+        return typeof block?.error === 'string' ? block.error : '';
+      }, [block]);
+
+      const resultObj = useMemo(() => parseToolBlockJson(outputText), [outputText]);
+
+      useEffect(() => {
+        const resolvedCallId = callId || block?.callId || block?.call?.callId || '';
+        if (phase === 'preparing' || phase === 'start') {
+          sawLivePhaseRef.current = true;
+          if (phase === 'start' && toolName === 'genui_board_upsert' && args?.openPanel !== false && resolvedCallId && !_autoOpenedCalls.has(resolvedCallId)) {
+            if (openLiveBoardPanel(sessionId)) {
+              _autoOpenedCalls.add(resolvedCallId);
+            }
+          }
+          return;
+        }
+        if (phase === 'result' && !block?.isError && (toolName === 'genui_board_upsert' || toolName === 'genui_board_remove')) {
+          const sig = `${resolvedCallId || toolName}:${args?.tabId || ''}:${resultObj?.version || ''}`;
+          if (syncedRef.current !== sig && typeof window !== 'undefined') {
+            syncedRef.current = sig;
+            window.dispatchEvent(new CustomEvent('dsh-genui:board-updated', { detail: { sessionId } }));
+          }
+          if (toolName === 'genui_board_upsert' && resultObj?.ok !== false && resultObj?.openPanel !== false && args?.openPanel !== false) {
+            const isRecentLiveResult = typeof resultObj?.updatedAt === 'number' && Math.abs(Date.now() - resultObj.updatedAt) < 15000;
+            if ((sawLivePhaseRef.current || isRecentLiveResult) && (!resolvedCallId || !_autoOpenedCalls.has(resolvedCallId))) {
+              if (openLiveBoardPanel(sessionId) && resolvedCallId) {
+                _autoOpenedCalls.add(resolvedCallId);
+              }
+            }
+          }
+        }
+      }, [phase, callId, block, toolName, args, resultObj, sessionId]);
+
+      const isError = Boolean(block?.isError || resultObj?.ok === false || (toolName === 'genui_validate' && resultObj?.valid === false));
+      const isRunning = phase === 'preparing' || phase === 'start';
+      const title = GENUI_TOOL_LABELS[toolName] || toolName;
+      const errLine = (resultObj?.error || outputText.split('\n').find((line) => line.trim()) || '').trim();
+
+      let summary = '';
+      if (toolName === 'genui_board_upsert') {
+        const label = resultObj?.title || args?.title || args?.tabId || '看板页签';
+        const ver = resultObj?.version ? ` · v${resultObj.version}` : '';
+        summary = isError ? (errLine || '更新失败') : `${label}${ver}`;
+      } else if (toolName === 'genui_board_remove') {
+        summary = isError ? (errLine || '移除失败') : (args?.tabId || '页签');
+      } else if (toolName === 'genui_board_get') {
+        const count = isError
+          ? (errLine || '读取失败')
+          : (Array.isArray(resultObj?.tabs) ? `${resultObj.tabs.length} 个页签` : (args?.tabId || '实时面板'));
+        summary = isRunning ? '读取中...' : count;
+      } else if (toolName === 'genui_validate') {
+        summary = isRunning ? '校验中...' : (resultObj?.valid ? '协议校验通过' : (errLine || '校验未通过'));
+      }
+
+      return h('div', { className: 'dgen-tool-row' },
+        h('button', {
+          type: 'button',
+          className: 'dgen-tool-head',
+          'aria-expanded': expanded,
+          onClick: toggle,
+        },
+          h('span', { className: 'dgen-tool-icon' }, h(GenuiBoardIcon, { size: 14 })),
+          h('span', { className: 'dgen-tool-title' }, title),
+          h('span', { className: 'dgen-tool-sep', 'aria-hidden': true }),
+          h('span', {
+            className: 'dgen-tool-summary' + (isError ? ' error' : isRunning ? ' running' : ''),
+          }, summary || (isRunning ? '执行中...' : '已完成')),
+          h('span', { className: 'dgen-tool-chevron' + (expanded ? ' open' : '') }, '▸')
+        ),
+        expanded && h('div', { className: 'dgen-tool-body' },
+          resultObj?.summary
+            ? h('div', null, resultObj.summary)
+            : h('div', null, outputText || JSON.stringify(args || {}, null, 2))
+        )
+      );
+    }
 
     function ensureGlobalStyles() {
       if (typeof document === 'undefined') return;
-      if (document.getElementById('dgen-global-styles')) return;
-      const styleEl = document.createElement('style');
-      styleEl.id = 'dgen-global-styles';
+      let styleEl = document.getElementById('dgen-global-styles');
+      if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = 'dgen-global-styles';
+        document.head.appendChild(styleEl);
+      }
       styleEl.textContent = Array.isArray(PAGE_CSS) ? PAGE_CSS.join('\n') : PAGE_CSS;
-      document.head.appendChild(styleEl);
-    }
-
-    function cleanupDetachedMounts() {
-      for (const container of Array.from(_mountedContainers)) {
-        if (!container.isConnected) {
-          const root = _mountRoots.get(container);
-          if (root) {
-            try { root.unmount(); } catch (_) {}
-            _mountRoots.delete(container);
-          }
-          _mountedContainers.delete(container);
-        }
-      }
-    }
-
-    function scheduleChatScan() {
-      if (_scanTimer) return;
-      _scanTimer = setTimeout(() => {
-        _scanTimer = null;
-        scanAndMountGenuiBlocks();
-      }, 40);
-    }
-
-    function renderMountContainer(mountContainer, raw, pre, isSettled) {
-      const Component = h(ChatGenuiCard, {
-        rawCode: raw,
-        hostPre: pre,
-        isSettled,
-        onOpenInPlayground: (targetDsl) => {
-          window.__DSH_PENDING_GENUI_DSL__ = targetDsl;
-          window.dispatchEvent(new CustomEvent('dsh-load-genui-dsl'));
-          const sidebarBtn = document.querySelector('[data-tab-id="deepseek-genui"], button[title*="GenUI"]');
-          if (sidebarBtn) {
-            sidebarBtn.click();
-          }
-        }
-      });
-
-      if (createRoot) {
-        let root = _mountRoots.get(mountContainer);
-        if (!root) {
-          root = createRoot(mountContainer);
-          _mountRoots.set(mountContainer, root);
-        }
-        _mountedContainers.add(mountContainer);
-        root.render(Component);
-      } else if (ReactDOM && ReactDOM.render) {
-        ReactDOM.render(Component, mountContainer);
-      }
-    }
-
-    function scanAndMountGenuiBlocks() {
-      if (typeof document === 'undefined') return;
-
-      ensureGlobalStyles();
-      cleanupDetachedMounts();
-
-      const runtimeCfg = loadRuntimeConfig();
-      if (runtimeCfg.chatInPlaceEnabled === false) return;
-
-      const pres = document.querySelectorAll('pre');
-      pres.forEach((pre) => {
-        // Skip elements inside GenUI Workbench itself or already mounted cards
-        if (pre.closest('.dgen-page') || pre.closest('.dgen-chat-direct-wrap') || pre.closest('.dgen-chat-block-mount')) return;
-
-        const status = pre.getAttribute('data-dgen-intercepted');
-        if (status === 'ready') return;
-
-        const codeEl = pre.querySelector('code') || pre;
-        const raw = (codeEl.textContent || '').trim();
-
-        if (!raw.includes('agent-genui')) return;
-
-        const cls = ((pre.className || '') + ' ' + (codeEl.className || '')).toLowerCase();
-        const isExplicitGenui = cls.includes('agent-genui') || cls.includes('language-genui') || cls.includes('genui');
-
-        // For non-explicit fences (e.g. ```json), only intercept if it cleanly parses as an agent-genui payload
-        const validated = validateModelInput(raw, runtimeCfg);
-        if (!isExplicitGenui && !(validated.valid && validated.dsl?.protocol === 'agent-genui')) {
-          return;
-        }
-
-        // Locate outer code block card wrapper in DSH markdown renderer
-        let hostEl = pre;
-        const banner = pre.parentElement?.querySelector('[data-code-block-banner]')
-          || pre.closest(':has(>[data-code-block-banner])');
-        if (banner && banner.parentElement) {
-          hostEl = banner.parentElement;
-        } else {
-          const cardParent = pre.closest('[data-read]') || pre.closest('[class*="card"]');
-          if (cardParent && cardParent.contains(pre) && !cardParent.closest('.dgen-chat-direct-wrap') && !cardParent.classList.contains('dgen-chat-block-mount')) {
-            hostEl = cardParent;
-          }
-        }
-
-        let mountContainer = hostEl.nextElementSibling;
-        if (!mountContainer || !mountContainer.classList.contains('dgen-chat-block-mount')) {
-          mountContainer = document.createElement('div');
-          mountContainer.className = 'dgen-chat-block-mount';
-          hostEl.parentNode.insertBefore(mountContainer, hostEl.nextSibling);
-        }
-
-        // Hide both the outer host container AND the pre element so no "代码块" header or outer border wraps the card
-        hostEl.style.display = 'none';
-        pre.style.display = 'none';
-
-        if (validated.valid) {
-          if (pre._dgenSettleTimer) {
-            clearTimeout(pre._dgenSettleTimer);
-            _settleTimers.delete(pre._dgenSettleTimer);
-            pre._dgenSettleTimer = null;
-          }
-          pre.setAttribute('data-dgen-intercepted', 'ready');
-          pre.setAttribute('data-dgen-settled', 'true');
-          renderMountContainer(mountContainer, raw, pre, true);
-          return;
-        }
-
-        // Streaming or incomplete explicit agent-genui block: wait for text to stabilize before treating as error
-        pre.setAttribute('data-dgen-intercepted', 'streaming');
-        const settled = pre.getAttribute('data-dgen-settled') === 'true' && pre._dgenLastRaw === raw;
-        if (pre._dgenLastRaw !== raw) {
-          pre._dgenLastRaw = raw;
-          pre.removeAttribute('data-dgen-settled');
-          if (pre._dgenSettleTimer) {
-            clearTimeout(pre._dgenSettleTimer);
-            _settleTimers.delete(pre._dgenSettleTimer);
-          }
-          const tId = setTimeout(() => {
-            _settleTimers.delete(tId);
-            pre._dgenSettleTimer = null;
-            if (!pre.isConnected) return;
-            pre.setAttribute('data-dgen-settled', 'true');
-            const latestRaw = ((pre.querySelector('code') || pre).textContent || '').trim();
-            if (latestRaw === pre._dgenLastRaw) {
-              pre.setAttribute('data-dgen-intercepted', 'ready');
-              renderMountContainer(mountContainer, latestRaw, pre, true);
-            }
-          }, 700);
-          pre._dgenSettleTimer = tId;
-          _settleTimers.add(tId);
-        }
-
-        renderMountContainer(mountContainer, raw, pre, settled);
-      });
-    }
-
-    /** Settings Tab View */
-    function GenuiSettingsView({ config, onSaveConfig, t }) {
-      const [localConfig, setLocalConfig] = useState(config);
-      const [showToast, setShowToast] = useState(false);
-
-      const updateField = (key, value) => {
-        setLocalConfig((prev) => ({ ...prev, [key]: value }));
-      };
-
-      const handleSave = () => {
-        onSaveConfig(localConfig);
-        setShowToast(true);
-        setTimeout(() => setShowToast(false), 2500);
-      };
-
-      const handleReset = () => {
-        setLocalConfig(DEFAULT_CONFIG);
-        onSaveConfig(DEFAULT_CONFIG);
-        setShowToast(true);
-        setTimeout(() => setShowToast(false), 2500);
-      };
-
-      return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '18px' } },
-        h('div', { className: 'dgen-panel', style: { padding: '20px' } },
-          h('h2', { style: { margin: '0 0 4px', fontSize: '16px', fontWeight: 650 } }, t('settings.title')),
-          h('p', { style: { margin: '0 0 16px', fontSize: '12px', color: 'var(--dsw-alias-label-secondary)' } }, t('settings.subtitle')),
-
-          // Chat In-Place Replacement
-          h('div', { style: { display: 'flex', justifyContent: 'space-between', padding: '12px 0', borderBottom: '1px solid var(--dsw-alias-border-l4)' } },
-            h('div', { style: { display: 'flex', flexDirection: 'column', gap: '2px' } },
-              h('span', { style: { fontSize: '13px', fontWeight: 600 } }, '聊天对话流原地组件替换 (Chat In-Place)'),
-              h('span', { style: { fontSize: '12px', color: 'var(--dsw-alias-label-secondary)' } }, '自动识别聊天流中的 ```agent-genui 代码块并就地替换渲染为高保真交互卡片')
-            ),
-            h('label', { className: 'dgen-switch' },
-              h('input', {
-                type: 'checkbox',
-                checked: localConfig.chatInPlaceEnabled !== false,
-                onChange: (e) => updateField('chatInPlaceEnabled', e.target.checked),
-              }),
-              h('span', { className: 'dgen-slider' })
-            )
-          ),
-
-          // Auto Repair
-          h('div', { style: { display: 'flex', justifyContent: 'space-between', padding: '12px 0', borderBottom: '1px solid var(--dsw-alias-border-l4)' } },
-            h('div', { style: { display: 'flex', flexDirection: 'column', gap: '2px' } },
-              h('span', { style: { fontSize: '13px', fontWeight: 600 } }, '确定性自愈修复 (Auto-Repair)'),
-              h('span', { style: { fontSize: '12px', color: 'var(--dsw-alias-label-secondary)' } }, '自动补全缺失的 stable ID、默认布局与安全非关键属性')
-            ),
-            h('label', { className: 'dgen-switch' },
-              h('input', {
-                type: 'checkbox',
-                checked: localConfig.autoRepairEnabled,
-                onChange: (e) => updateField('autoRepairEnabled', e.target.checked),
-              }),
-              h('span', { className: 'dgen-slider' })
-            )
-          ),
-
-          // Strict Mode
-          h('div', { style: { display: 'flex', justifyContent: 'space-between', padding: '12px 0', borderBottom: '1px solid var(--dsw-alias-border-l4)' } },
-            h('div', { style: { display: 'flex', flexDirection: 'column', gap: '2px' } },
-              h('span', { style: { fontSize: '13px', fontWeight: 600 } }, '严格校验模式 (Strict Mode)'),
-              h('span', { style: { fontSize: '12px', color: 'var(--dsw-alias-label-secondary)' } }, '遇到未知组件或非标字段时直接拒绝，而非进行安全降级展示')
-            ),
-            h('label', { className: 'dgen-switch' },
-              h('input', {
-                type: 'checkbox',
-                checked: localConfig.strictMode,
-                onChange: (e) => updateField('strictMode', e.target.checked),
-              }),
-              h('span', { className: 'dgen-slider' })
-            )
-          ),
-
-          // Model Input Validation & Bounded Retry
-          h('div', { style: { display: 'flex', justifyContent: 'space-between', padding: '12px 0', borderBottom: '1px solid var(--dsw-alias-border-l4)' } },
-            h('div', { style: { display: 'flex', flexDirection: 'column', gap: '2px' } },
-              h('span', { style: { fontSize: '13px', fontWeight: 600 } }, '模型输入校验与自动重试 (Model Input Validation & Retry)'),
-              h('span', { style: { fontSize: '12px', color: 'var(--dsw-alias-label-secondary)' } }, '模型输入数据无法解析或格式非法时，自动捕获错误并触发至多 3 次有界重试')
-            ),
-            h('label', { className: 'dgen-switch' },
-              h('input', {
-                type: 'checkbox',
-                checked: localConfig.modelRetryEnabled !== false,
-                onChange: (e) => updateField('modelRetryEnabled', e.target.checked),
-              }),
-              h('span', { className: 'dgen-slider' })
-            )
-          ),
-
-          // Max Attempts
-          h('div', { style: { display: 'flex', justifyContent: 'space-between', padding: '12px 0', borderBottom: '1px solid var(--dsw-alias-border-l4)' } },
-            h('div', { style: { display: 'flex', flexDirection: 'column', gap: '2px' } },
-              h('span', { style: { fontSize: '13px', fontWeight: 600 } }, '模型有界重试上限 (Max Repair Attempts)'),
-              h('span', { style: { fontSize: '12px', color: 'var(--dsw-alias-label-secondary)' } }, '向模型请求修复失败片段的最大允许次数 (默认 3 次)')
-            ),
-            h('input', {
-              type: 'number',
-              className: 'dgen-input-num',
-              min: 1,
-              max: 5,
-              value: localConfig.maxRepairAttempts || 3,
-              onChange: (e) => updateField('maxRepairAttempts', parseInt(e.target.value, 10) || 3),
-            })
-          ),
-
-          // Auto Retry Delay
-          h('div', { style: { display: 'flex', justifyContent: 'space-between', padding: '12px 0', borderBottom: '1px solid var(--dsw-alias-border-l4)' } },
-            h('div', { style: { display: 'flex', flexDirection: 'column', gap: '2px' } },
-              h('span', { style: { fontSize: '13px', fontWeight: 600 } }, '自动重试倒计时 (Auto Retry Delay)'),
-              h('span', { style: { fontSize: '12px', color: 'var(--dsw-alias-label-secondary)' } }, '解析失败后自动请求模型重新生成的缓冲倒计时（毫秒，默认 1500ms）')
-            ),
-            h('input', {
-              type: 'number',
-              className: 'dgen-input-num',
-              min: 0,
-              max: 10000,
-              step: 500,
-              value: typeof localConfig.autoRetryDelayMs === 'number' ? localConfig.autoRetryDelayMs : 1500,
-              onChange: (e) => updateField('autoRetryDelayMs', parseInt(e.target.value, 10) || 0),
-            })
-          ),
-
-          // Max Nodes
-          h('div', { style: { display: 'flex', justifyContent: 'space-between', padding: '12px 0', borderBottom: '1px solid var(--dsw-alias-border-l4)' } },
-            h('div', { style: { display: 'flex', flexDirection: 'column', gap: '2px' } },
-              h('span', { style: { fontSize: '13px', fontWeight: 600 } }, '最大节点数量配额 (Max Nodes Limit)'),
-              h('span', { style: { fontSize: '12px', color: 'var(--dsw-alias-label-secondary)' } }, '单次 DSL 允许渲染的最大组件总数，防范拒绝服务 (DoS)')
-            ),
-            h('input', {
-              type: 'number',
-              className: 'dgen-input-num',
-              min: 5,
-              max: 200,
-              value: localConfig.maxNodesLimit,
-              onChange: (e) => updateField('maxNodesLimit', parseInt(e.target.value, 10) || 50),
-            })
-          ),
-
-          // Action Allowlist
-          h('div', { style: { display: 'flex', justifyContent: 'space-between', padding: '12px 0' } },
-            h('div', { style: { display: 'flex', flexDirection: 'column', gap: '2px' } },
-              h('span', { style: { fontSize: '13px', fontWeight: 600 } }, '受信任动作白名单校验 (Action Allowlist)'),
-              h('span', { style: { fontSize: '12px', color: 'var(--dsw-alias-label-secondary)' } }, '校验所有表单与按钮动作 ID 是否符合系统注册格式，防注入')
-            ),
-            h('label', { className: 'dgen-switch' },
-              h('input', {
-                type: 'checkbox',
-                checked: localConfig.actionAllowlistCheck,
-                onChange: (e) => updateField('actionAllowlistCheck', e.target.checked),
-              }),
-              h('span', { className: 'dgen-slider' })
-            )
-          )
-        ),
-
-        // Buttons
-        h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px' } },
-          h('button', { type: 'button', className: 'dgen-btn-primary', onClick: handleSave }, t('settings.save')),
-          h('button', { type: 'button', className: 'dgen-btn-secondary', onClick: handleReset }, t('settings.reset')),
-          showToast && h('span', { className: 'dgen-toast' }, '✓ ' + t('settings.saved.toast'))
-        )
-      );
-    }
-
-    /** Feature Preview Tab View with Subcategory Tabs */
-    function GenuiPreviewView({ config, t }) {
-      const [selectedCatId, setSelectedCatId] = useState('cat-charts');
-      const currentCategory = useMemo(() => {
-        return PRESET_CATEGORIES.find((c) => c.id === selectedCatId) || PRESET_CATEGORIES[0];
-      }, [selectedCatId]);
-
-      const [currentPresetId, setCurrentPresetId] = useState(currentCategory.items[0]?.id || 'chart-line');
-      const currentPreset = useMemo(() => {
-        return currentCategory.items.find((it) => it.id === currentPresetId) || currentCategory.items[0];
-      }, [currentCategory, currentPresetId]);
-
-      const [rawJson, setRawJson] = useState(() => JSON.stringify(currentPreset.dsl, null, 2));
-      const [events, setEvents] = useState([]);
-
-      // Listen for incoming DSL dispatched from Chat in-place cards
-      useEffect(() => {
-        const checkIncoming = () => {
-          if (window.__DSH_PENDING_GENUI_DSL__) {
-            try {
-              const incoming = window.__DSH_PENDING_GENUI_DSL__;
-              window.__DSH_PENDING_GENUI_DSL__ = null;
-              const formatted = typeof incoming === 'string' ? incoming : JSON.stringify(incoming, null, 2);
-              setRawJson(formatted);
-            } catch (_) {}
-          }
-        };
-        checkIncoming();
-        window.addEventListener('dsh-load-genui-dsl', checkIncoming);
-        return () => window.removeEventListener('dsh-load-genui-dsl', checkIncoming);
-      }, []);
-
-      // Switch category
-      const handleSelectCategory = (catId) => {
-        setSelectedCatId(catId);
-        const cat = PRESET_CATEGORIES.find((c) => c.id === catId);
-        if (cat && cat.items[0]) {
-          setCurrentPresetId(cat.items[0].id);
-          setRawJson(JSON.stringify(cat.items[0].dsl, null, 2));
-        }
-      };
-
-      // Switch preset within category
-      const handleSelectPreset = (presetItem) => {
-        setCurrentPresetId(presetItem.id);
-        setRawJson(JSON.stringify(presetItem.dsl, null, 2));
-      };
-
-      const handleFormat = () => {
-        try {
-          const obj = JSON.parse(rawJson);
-          setRawJson(JSON.stringify(obj, null, 2));
-        } catch (_) {}
-      };
-
-      const handleResetPreset = () => {
-        if (currentPreset) {
-          setRawJson(JSON.stringify(currentPreset.dsl, null, 2));
-        }
-      };
-
-      // Realtime Parse, Normalize & Validate
-      const { normalizedDsl, validationResult, parseError, repairs } = useMemo(() => {
-        const norm = parseAndNormalizeDSL(rawJson, config);
-        if (!norm.valid) {
-          return { normalizedDsl: null, validationResult: { valid: false, issues: [] }, parseError: norm.error, repairs: [] };
-        }
-        const val = validateDSL(norm.dsl, config);
-        return {
-          normalizedDsl: norm.dsl,
-          validationResult: val,
-          parseError: null,
-          repairs: norm.repairs,
-        };
-      }, [rawJson, config]);
-
-      const handleEvent = useCallback((eventObj) => {
-        if (!config.logEvents) return;
-        setEvents((prev) => [eventObj, ...prev.slice(0, 49)]);
-      }, [config.logEvents]);
-
-      return h('div', { style: { display: 'flex', flexDirection: 'column' } },
-        // 1. Subcategory Tab Bar (DSH Filter Pattern)
-        h('nav', { className: 'dgen-subtabs', role: 'tablist', 'aria-label': 'Visual Categories' },
-          PRESET_CATEGORIES.map((cat) =>
-            h('button', {
-              key: cat.id,
-              type: 'button',
-              className: `dgen-subtab ${selectedCatId === cat.id ? 'active' : ''}`,
-              onClick: () => handleSelectCategory(cat.id),
-            }, cat.label)
-          )
-        ),
-
-        // 2. Presets Chips Bar under selected Category
-        h('div', { className: 'dgen-preset-bar' },
-          currentCategory.items.map((it) =>
-            h('button', {
-              key: it.id,
-              type: 'button',
-              className: `dgen-preset-chip ${currentPresetId === it.id ? 'active' : ''}`,
-              onClick: () => handleSelectPreset(it),
-            }, it.name)
-          )
-        ),
-
-        // 3. Split Grid (Editor & Live Canvas Studio)
-        h('div', { className: 'dgen-preview-grid' },
-          // Left Column: DSL Editor & Validation
-          h('div', { className: 'dgen-panel' },
-            h('div', { className: 'dgen-panel-head' },
-              h('span', { className: 'dgen-panel-title' },
-                h('svg', { viewBox: '0 0 16 16', width: 14, height: 14, fill: 'currentColor' },
-                  h('path', { d: 'M5.5 2.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 0 1H6a.5.5 0 0 1-.5-.5z' }),
-                  h('path', { d: 'M3 3.5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9zM5 3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H5z' })
-                ),
-                t('preview.editor.title')
-              ),
-              h('div', { className: 'dgen-panel-actions' },
-                h('button', { type: 'button', className: 'dgen-btn-xs', onClick: handleFormat }, t('preview.editor.format')),
-                h('button', { type: 'button', className: 'dgen-btn-xs', onClick: handleResetPreset }, t('preview.editor.reset'))
-              )
-            ),
-            h('textarea', {
-              className: 'dgen-editor-textarea',
-              value: rawJson,
-              spellCheck: false,
-              onChange: (e) => setRawJson(e.target.value),
-            }),
-            h('div', { className: 'dgen-validation-box' },
-              parseError
-                ? h('div', { className: 'dgen-badge-invalid' }, '❌ ' + parseError)
-                : validationResult.valid
-                ? h('div', { className: 'dgen-badge-valid' },
-                    '✅ 验证通过 (Valid) - 节点数: ' + (normalizedDsl?.children?.length || 0)
-                  )
-                : h('div', { className: 'dgen-badge-invalid' },
-                    '❌ 校验不通过 (' + validationResult.issues.length + ' 项异常)'
-                  ),
-              repairs.length > 0 && h('div', null,
-                h('span', { className: 'dgen-badge-repaired' }, '⚡ 已执行确定性自愈修复 (' + repairs.length + ')'),
-                h('ul', { className: 'dgen-issue-list' },
-                  repairs.map((r, i) => h('li', { key: i }, r))
-                )
-              ),
-              validationResult.issues.length > 0 && h('ul', { className: 'dgen-issue-list', style: { color: '#ef4444' } },
-                validationResult.issues.map((iss, i) => h('li', { key: i }, `${iss.path}: ${iss.message}`))
-              )
-            )
-          ),
-
-          // Right Column: Live Rendered UI Canvas
-          h('div', { className: 'dgen-panel' },
-            h('div', { className: 'dgen-panel-head' },
-              h('span', { className: 'dgen-panel-title' },
-                h('span', { className: 'dgen-live-dot' }),
-                t('preview.canvas.title')
-              ),
-              normalizedDsl && h('span', { className: 'dgen-version-badge' }, normalizedDsl.protocol + ' @ ' + normalizedDsl.version)
-            ),
-            h('div', { className: 'dgen-canvas-body' },
-              normalizedDsl && normalizedDsl.children
-                ? h(GenuiCardTree, { key: currentPresetId, dsl: normalizedDsl, onEvent: handleEvent })
-                : h('div', { style: { textAlign: 'center', padding: '60px 0', color: 'var(--dsw-alias-label-tertiary)', fontSize: '13px' } },
-                    'DSL 解析无效，无法生成预览'
-                  )
-            )
-          )
-        ),
-
-        // 4. Bottom Console: Event Audit Bus
-        h('div', { className: 'dgen-console-box' },
-          h('div', { className: 'dgen-panel-head' },
-            h('span', { className: 'dgen-panel-title' },
-              h('svg', { viewBox: '0 0 16 16', width: 14, height: 14, fill: 'currentColor' },
-                h('path', { d: 'M2 3h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm0 1v8h12V4H2z' }),
-                h('path', { d: 'M4 6h3v1H4V6zm0 2h5v1H4V8zm0 2h2v1H4v-1z' })
-              ),
-              t('preview.events.title')
-            ),
-            events.length > 0 && h('button', {
-              type: 'button',
-              className: 'dgen-btn-xs',
-              onClick: () => setEvents([]),
-            }, t('preview.events.clear'))
-          ),
-          h('div', { className: 'dgen-console-list' },
-            events.length === 0
-              ? h('div', { style: { padding: '8px', color: 'var(--dsw-alias-label-tertiary)' } }, t('preview.events.empty'))
-              : events.map((ev) =>
-                  h('div', { key: ev.eventId, className: 'dgen-event-row' },
-                    h('span', { className: 'dgen-event-time' }, ev.timestamp),
-                    h('span', { className: `dgen-event-cat dgen-event-cat-${ev.category || 'local'}` }, ev.category),
-                    h('span', { className: 'dgen-event-id' }, `${ev.componentId} -> ${ev.event}`),
-                    h('span', { className: 'dgen-event-payload' }, JSON.stringify(ev.payload))
-                  )
-                )
-          )
-        )
-      );
-    }
-
-    /** Top Tab Icons */
-    function SettingsTabIcon({ size = 15 }) {
-      return h('svg', { viewBox: '0 0 16 16', width: size, height: size, fill: 'none', 'aria-hidden': true, style: { display: 'inline-block', verticalAlign: 'middle' } },
-        h('circle', { cx: 8, cy: 8, r: 2.2, stroke: 'currentColor', strokeWidth: 1.4 }),
-        h('path', {
-          d: 'M8 1.5v1.2M8 13.3v1.2M1.5 8h1.2M13.3 8h1.2M3.4 3.4l.85.85M11.75 11.75l.85.85M3.4 12.6l.85-.85M11.75 4.25l.85-.85',
-          stroke: 'currentColor',
-          strokeWidth: 1.4,
-          strokeLinecap: 'round',
-        })
-      );
-    }
-
-    function PreviewTabIcon({ size = 15 }) {
-      return h('svg', { viewBox: '0 0 16 16', width: size, height: size, fill: 'none', 'aria-hidden': true, style: { display: 'inline-block', verticalAlign: 'middle' } },
-        h('path', {
-          d: 'M1.5 8s2.5-4.5 6.5-4.5 6.5 4.5 6.5 4.5-2.5 4.5-6.5 4.5-6.5-4.5-6.5-4.5z',
-          stroke: 'currentColor',
-          strokeWidth: 1.4,
-          strokeLinecap: 'round',
-          strokeLinejoin: 'round',
-        }),
-        h('circle', { cx: 8, cy: 8, r: 2, stroke: 'currentColor', strokeWidth: 1.4 })
-      );
-    }
-
-    function GenuiIcon({ size = 16 }) {
-      return h('svg', { viewBox: '0 0 16 16', width: size, height: size, fill: 'none', 'aria-hidden': true, style: { display: 'block' } },
-        h('rect', { x: 1.65, y: 2.4, width: 12.7, height: 11.2, rx: 2.8, stroke: 'currentColor', strokeWidth: 1.4 }),
-        h('path', { d: 'M4.6 6.1h5M4.6 8.7h3.2', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round' }),
-        h('path', { d: 'M11.15 8.4l.63 1.62 1.62.63-1.62.63-.63 1.62-.63-1.62-1.62-.63 1.62-.63z', fill: 'currentColor' })
-      );
-    }
-
-    /** Top Main Panel */
-    function GenuiPage({ t }) {
-      const [activeTab, setActiveTab] = useState('preview');
-      const [config, setConfig] = useState(() => {
-        try {
-          const raw = localStorage.getItem(STORAGE_CONFIG_KEY);
-          return raw ? { ...DEFAULT_CONFIG, ...JSON.parse(raw) } : DEFAULT_CONFIG;
-        } catch (_) {
-          return DEFAULT_CONFIG;
-        }
-      });
-
-      const handleSaveConfig = (newCfg) => {
-        setConfig(newCfg);
-        try {
-          localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(newCfg));
-          window.dispatchEvent(new CustomEvent('dsh-genui-config-updated'));
-        } catch (_) {}
-      };
-
-      return h('div', { className: 'dgen-page' },
-        h('style', null, PAGE_CSS),
-        h('header', { className: 'dgen-head' },
-          h('div', { className: 'dgen-title-row' },
-            h('h1', { className: 'dgen-title' }, t('page.title')),
-            h('span', { className: 'dgen-version-badge' }, 'v1.0.5')
-          ),
-          h('p', { className: 'dgen-intro' }, t('page.description'))
-        ),
-        h('nav', { className: 'dgen-tabs', role: 'tablist', 'aria-label': 'GenUI tabs' },
-          h('button', {
-            type: 'button',
-            role: 'tab',
-            className: `dgen-tab ${activeTab === 'preview' ? 'dgen-tab-active' : ''}`,
-            'aria-selected': activeTab === 'preview',
-            'aria-controls': 'dgen-tabpanel-preview',
-            id: 'dgen-tab-preview',
-            onClick: () => setActiveTab('preview'),
-          },
-            h(PreviewTabIcon, { size: 15 }),
-            t('tabs.preview')
-          ),
-          h('button', {
-            type: 'button',
-            role: 'tab',
-            className: `dgen-tab ${activeTab === 'settings' ? 'dgen-tab-active' : ''}`,
-            'aria-selected': activeTab === 'settings',
-            'aria-controls': 'dgen-tabpanel-settings',
-            id: 'dgen-tab-settings',
-            onClick: () => setActiveTab('settings'),
-          },
-            h(SettingsTabIcon, { size: 15 }),
-            t('tabs.settings')
-          )
-        ),
-        h('div', {
-          className: 'dgen-content',
-          role: 'tabpanel',
-          id: `dgen-tabpanel-${activeTab}`,
-          'aria-labelledby': `dgen-tab-${activeTab}`,
-        },
-          activeTab === 'settings'
-            ? h(GenuiSettingsView, { config, onSaveConfig: handleSaveConfig, t })
-            : h(GenuiPreviewView, { config, t })
-        )
-      );
     }
 
     let _liveConnection = null;
+    let _sidebarRight = null;
     const LIVE_BOARD_ID = 'deepseek-genui-live-board';
     const LIVE_BOARD_KIND = 'deepseek-genui-live-board';
 
@@ -6778,7 +5364,7 @@ window.__ModuleLoader__.load({
       throw new Error('实时面板连接不可用');
     }
 
-    function GenuiBoardIcon({ size = 16 }) {
+    function GenuiBoardIcon({ size = 16, style, className }) {
       return h('svg', {
         width: size,
         height: size,
@@ -6788,6 +5374,8 @@ window.__ModuleLoader__.load({
         strokeWidth: 1.8,
         strokeLinecap: 'round',
         strokeLinejoin: 'round',
+        className,
+        style: { flexShrink: 0, ...style },
       },
         h('rect', { x: 3, y: 3, width: 18, height: 18, rx: 3 }),
         h('path', { d: 'M3 9h18' }),
@@ -6798,136 +5386,23 @@ window.__ModuleLoader__.load({
     function LiveBoardTabTitle() {
       return h(React.Fragment, null,
         h(GenuiBoardIcon, { size: 15 }),
-        h('span', null, '实时面板')
+        h('span', {
+          style: {
+            minWidth: 0,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+            paddingRight: '26px',
+          },
+        }, '实时面板')
       );
     }
-
-    const BOARD_STARTERS = [
-      {
-        tabId: 'progress',
-        title: '任务进度',
-        icon: '🚀',
-        desc: '多步骤任务流水线与实时状态',
-        dsl: {
-          protocol: 'agent-genui',
-          version: '1.0',
-          id: 'board_progress',
-          title: '当前任务执行进度',
-          layout: { type: 'stack', gap: 'md' },
-          children: [
-            {
-              id: 'tp1',
-              type: 'taskPlan',
-              props: {
-                items: [
-                  { id: 't1', label: '需求拆解与方案确认', status: 'completed' },
-                  { id: 't2', label: '核心模块实现与联调', status: 'completed' },
-                  { id: 't3', label: '实时面板状态接入', status: 'running', details: '等待模型或用户进一步指令...' },
-                  { id: 't4', label: '回归验证与交付', status: 'pending' },
-                ],
-              },
-            },
-          ],
-        },
-      },
-      {
-        tabId: 'metrics',
-        title: '监控看板',
-        icon: '📊',
-        desc: 'KPI 指标磁贴 + 趋势折线图',
-        dsl: {
-          protocol: 'agent-genui',
-          version: '1.0',
-          id: 'board_metrics',
-          title: '系统实时监控看板',
-          layout: { type: 'stack', gap: 'md' },
-          children: [
-            { id: 'm1', type: 'metric', props: { title: '吞吐 QPS', value: '12,480', unit: 'req/s', change: '+18.2%', changeType: 'up' } },
-            { id: 'm2', type: 'metric', props: { title: '服务可用率', value: '99.98', unit: '%', change: '+0.02%', changeType: 'up' } },
-            {
-              id: 'c1',
-              type: 'chart',
-              props: {
-                chartType: 'line',
-                title: '最近请求趋势',
-                yAxisUnit: 'req/s',
-                series: [
-                  { label: '09:00', value: 6200 },
-                  { label: '10:00', value: 8900 },
-                  { label: '11:00', value: 11200 },
-                  { label: '12:00', value: 12480 },
-                ],
-              },
-            },
-          ],
-        },
-      },
-      {
-        tabId: 'arch',
-        title: '架构拓扑',
-        icon: '🏗️',
-        desc: '分层服务架构与依赖连线',
-        dsl: {
-          protocol: 'agent-genui',
-          version: '1.0',
-          id: 'board_arch',
-          title: '服务分层拓扑',
-          layout: { type: 'stack', gap: 'md' },
-          children: [
-            {
-              id: 'd1',
-              type: 'diagram',
-              props: {
-                diagramType: 'architecture',
-                title: '端到端系统拓扑',
-                tiers: [
-                  { name: '接入层', nodes: ['Web 宿主', 'API 网关'] },
-                  { name: '核心服务', nodes: ['Agent Runtime', 'GenUI 引擎'] },
-                  { name: '存储层', nodes: ['Session Store', '向量检索'] },
-                ],
-              },
-            },
-          ],
-        },
-      },
-      {
-        tabId: 'choice',
-        title: '待决策项',
-        icon: '⚖️',
-        desc: '交互式方案选择与确认卡片',
-        dsl: {
-          protocol: 'agent-genui',
-          version: '1.0',
-          id: 'board_choice',
-          title: '下一步行动确认',
-          layout: { type: 'stack', gap: 'md' },
-          children: [
-            {
-              id: 'ch1',
-              type: 'choice',
-              props: {
-                title: '请选择优先推进方向',
-                multiple: false,
-                options: [
-                  { id: 'opt1', label: '继续完善实时监控指标', badge: '推荐', description: '接入更多实时图表与告警' },
-                  { id: 'opt2', label: '补充架构与时序拓扑', description: '梳理核心调用链路' },
-                ],
-              },
-            },
-          ],
-        },
-      },
-    ];
 
     function LiveBoardTabBody({ sessionId }) {
       const effectiveSessionId = sessionId || 'default';
       const [board, setBoard] = useState({ sessionId: effectiveSessionId, activeTabId: null, tabs: [], revision: 0 });
       const [localActiveId, setLocalActiveId] = useState(null);
-      const [editOpen, setEditOpen] = useState(false);
-      const [editText, setEditText] = useState('');
-      const [editError, setEditError] = useState('');
       const [boardError, setBoardError] = useState('');
-      const [starterMenuOpen, setStarterMenuOpen] = useState(false);
       const revRef = React.useRef(-1);
 
       useEffect(() => {
@@ -6965,23 +5440,30 @@ window.__ModuleLoader__.load({
       useEffect(() => {
         revRef.current = -1;
         fetchBoard(true);
-        const onBoardUpdated = () => void fetchBoard(true);
+        const onBoardUpdated = (evt) => {
+          const targetSid = evt?.detail?.sessionId;
+          if (!targetSid || targetSid === effectiveSessionId) {
+            void fetchBoard(true);
+          }
+        };
         if (typeof window !== 'undefined') {
           window.addEventListener('dsh-genui:board-updated', onBoardUpdated);
         }
-        const timer = setInterval(() => void fetchBoard(false), 1500);
+        const timer = setInterval(() => {
+          if (typeof document === 'undefined' || !document.hidden) {
+            void fetchBoard(false);
+          }
+        }, 4000);
         return () => {
           if (typeof window !== 'undefined') {
             window.removeEventListener('dsh-genui:board-updated', onBoardUpdated);
           }
           clearInterval(timer);
         };
-      }, [fetchBoard]);
+      }, [fetchBoard, effectiveSessionId]);
 
       const handleSelectTab = async (tabId) => {
         setLocalActiveId(tabId);
-        setEditOpen(false);
-        setEditError('');
         try {
           await callBoardApi('board.setActive', { sessionId: effectiveSessionId, tabId });
         } catch (_) {}
@@ -6991,175 +5473,75 @@ window.__ModuleLoader__.load({
         e.stopPropagation();
         try {
           await callBoardApi('board.remove', { sessionId: effectiveSessionId, tabId });
-          setEditOpen(false);
           fetchBoard(true);
         } catch (err) {
           setBoardError(err?.message || '关闭页签失败');
         }
       };
 
-      const handleSpawnStarter = async (starter) => {
-        setStarterMenuOpen(false);
-        try {
-          const res = await callBoardApi('board.upsert', {
-            sessionId: effectiveSessionId,
-            tabId: starter.tabId,
-            title: starter.title,
-            icon: starter.icon,
-            dsl: starter.dsl,
-          });
-          if (res && res.ok === false) {
-            setBoardError(res.error || '创建模板失败');
-            return;
-          }
-          setBoardError('');
-          fetchBoard(true);
-        } catch (err) {
-          setBoardError(err?.message || '创建模板失败');
-        }
-      };
-
       const tabs = Array.isArray(board.tabs) ? board.tabs : [];
       const currentTab = tabs.find((t) => t.tabId === localActiveId) || tabs[0] || null;
 
-      const handleToggleEdit = () => {
-        if (!currentTab) return;
-        if (!editOpen) {
-          setEditText(JSON.stringify(currentTab.dsl, null, 2));
-          setEditError('');
-        }
-        setEditOpen(!editOpen);
-      };
-
-      const handleApplyEdit = async () => {
-        if (!currentTab) return;
-        try {
-          const res = await callBoardApi('board.upsert', {
-            sessionId: effectiveSessionId,
-            tabId: currentTab.tabId,
-            title: currentTab.title,
-            icon: currentTab.icon,
-            dsl: editText,
-          });
-          if (res && !res.ok) {
-            setEditError(res.error || 'DSL 校验未通过');
-            return;
-          }
-          setEditError('');
-          setEditOpen(false);
-          fetchBoard(true);
-        } catch (err) {
-          setEditError(err?.message || '更新失败');
-        }
-      };
-
       return h('div', { className: 'dgen-board-shell' },
-        h('div', { className: 'dgen-board-bar' },
+        tabs.length > 1 && h('div', { className: 'dgen-board-bar' },
           h('div', { className: 'dgen-board-tabs', role: 'tablist' },
-            tabs.length === 0
-              ? h('span', { style: { fontSize: '12.5px', color: 'var(--dsw-alias-label-primary)', fontWeight: 600 } }, 'GenUI 实时面板')
-              : tabs.map((tab) => {
-                  const isActive = currentTab && tab.tabId === currentTab.tabId;
-                  return h('div', {
-                    key: tab.tabId,
-                    role: 'tab',
-                    'aria-selected': isActive,
-                    className: 'dgen-board-tab' + (isActive ? ' active' : ''),
-                    onClick: () => handleSelectTab(tab.tabId),
-                  },
-                    tab.icon && h('span', null, tab.icon),
-                    h('span', null, tab.title || tab.tabId),
-                    h('span', { className: 'dgen-board-tab-ver' }, `v${tab.version || 1}`),
-                    h('button', {
-                      type: 'button',
-                      className: 'dgen-board-tab-close',
-                      title: '关闭页签',
-                      onClick: (e) => handleRemoveTab(e, tab.tabId),
-                    }, '×')
-                  );
-                })
+            tabs.map((tab) => {
+              const isActive = currentTab && tab.tabId === currentTab.tabId;
+              return h('div', {
+                key: tab.tabId,
+                role: 'tab',
+                'aria-selected': isActive,
+                className: 'dgen-board-tab' + (isActive ? ' active' : ''),
+                onClick: () => handleSelectTab(tab.tabId),
+              },
+                tab.icon && h('span', null, tab.icon),
+                h('span', null, tab.title || tab.tabId),
+                h('button', {
+                  type: 'button',
+                  className: 'dgen-board-tab-close',
+                  title: '关闭页签',
+                  onClick: (e) => handleRemoveTab(e, tab.tabId),
+                }, '×')
+              );
+            })
           ),
-          h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 } },
-            h('span', { className: 'dgen-board-live-pill', title: `会话: ${effectiveSessionId}` },
-              h('span', { className: 'dgen-board-live-dot' }),
-              'Live'
-            ),
-            tabs.length > 0 && h('button', {
-              type: 'button',
-              className: 'dgen-btn-xs',
-              onClick: () => setStarterMenuOpen((v) => !v),
-            }, '+ 模板'),
+          h('button', {
+            type: 'button',
+            className: 'dgen-board-icon-btn',
+            title: '刷新',
+            onClick: () => fetchBoard(true),
+          }, '↻')
+        ),
+        tabs.length === 1 && currentTab && h('div', { className: 'dgen-board-single-bar' },
+          h('span', { className: 'dgen-board-single-title' },
+            currentTab.icon && h('span', null, currentTab.icon),
+            h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis' } }, currentTab.title || currentTab.tabId)
+          ),
+          h('div', { style: { display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0 } },
             h('button', {
               type: 'button',
-              className: 'dgen-btn-xs',
-              title: '刷新实时面板',
+              className: 'dgen-board-icon-btn',
+              title: '刷新',
               onClick: () => fetchBoard(true),
-            }, '↻')
-          )
-        ),
-        starterMenuOpen && tabs.length > 0 && h('div', {
-          style: {
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '6px',
-            padding: '8px 12px',
-            borderBottom: '1px solid var(--dsw-alias-border-l4)',
-            background: 'var(--dsw-alias-bg-layer-2)',
-          },
-        },
-          BOARD_STARTERS.map((s) => h('button', {
-            key: s.tabId,
-            type: 'button',
-            className: 'dgen-preset-chip',
-            onClick: () => handleSpawnStarter(s),
-          }, `${s.icon} ${s.title}`))
-        ),
-        currentTab && h('div', { className: 'dgen-board-meta-bar' },
-          h('span', null, `页签 ID: ${currentTab.tabId} · 版本 v${currentTab.version || 1} · ${currentTab.updatedAt ? new Date(currentTab.updatedAt).toLocaleTimeString() : '刚刚'}`),
-          h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
-            h('button', { type: 'button', className: 'dgen-btn-xs', onClick: handleToggleEdit }, editOpen ? '收起 JSON' : '✏️ 编辑 JSON')
+            }, '↻'),
+            h('button', {
+              type: 'button',
+              className: 'dgen-board-icon-btn',
+              title: '关闭页签',
+              onClick: (e) => handleRemoveTab(e, currentTab.tabId),
+            }, '×')
           )
         ),
         h('div', { className: 'dgen-board-body' },
-          boardError && h('div', { className: 'dgen-callout dgen-callout-danger', style: { marginBottom: '10px' } }, `⚠️ 实时面板通信异常: ${boardError}`),
-          editOpen && currentTab && h('div', { className: 'dgen-board-dsl-box' },
-            h('textarea', {
-              className: 'dgen-board-dsl-textarea',
-              value: editText,
-              onChange: (e) => setEditText(e.target.value),
-            }),
-            editError && h('div', { className: 'dgen-form-error' }, `⚠️ ${editError}`),
-            h('div', { style: { display: 'flex', justifyContent: 'flex-end', gap: '8px' } },
-              h('button', { type: 'button', className: 'dgen-btn-secondary', onClick: () => setEditOpen(false) }, '取消'),
-              h('button', { type: 'button', className: 'dgen-btn-primary', onClick: handleApplyEdit }, '应用更新')
-            )
-          ),
+          boardError && h('div', { className: 'dgen-callout dgen-callout-danger', style: { marginBottom: '10px' } }, `实时面板同步异常: ${boardError}`),
           currentTab
             ? h(ComponentErrorBoundary, { key: `${currentTab.tabId}:${currentTab.version}` },
-                h(GenuiCardTree, { dsl: currentTab.dsl })
+                h(GenuiCardTree, { dsl: currentTab.dsl, suppressTitle: currentTab.title || '' })
               )
             : h('div', { className: 'dgen-board-empty' },
-                h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
-                  h(GenuiBoardIcon, { size: 22 }),
-                  h('div', null,
-                    h('div', { style: { fontSize: '14px', fontWeight: 650, color: 'var(--dsw-alias-label-primary)' } }, 'GenUI 实时面板就绪'),
-                    h('div', { style: { fontSize: '12px', marginTop: '2px' } }, '模型调用 genui_board_upsert 后会在此自动创建并持续更新页签；你也可以先点下方模板立即体验：')
-                  )
-                ),
-                h('div', { className: 'dgen-board-starter-grid' },
-                  BOARD_STARTERS.map((s) => h('button', {
-                    key: s.tabId,
-                    type: 'button',
-                    className: 'dgen-board-starter',
-                    onClick: () => handleSpawnStarter(s),
-                  },
-                    h('div', { style: { fontSize: '13px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' } },
-                      h('span', null, s.icon),
-                      h('span', null, s.title)
-                    ),
-                    h('div', { style: { fontSize: '11.5px', color: 'var(--dsw-alias-label-secondary)', lineHeight: '1.45' } }, s.desc)
-                  ))
-                )
+                h(GenuiBoardIcon, { size: 22, style: { opacity: 0.55 } }),
+                h('div', { style: { fontSize: '13px', fontWeight: 500, color: 'var(--dsw-alias-label-secondary)' } }, '暂无实时视图'),
+                h('div', { style: { fontSize: '12px', maxWidth: '280px', lineHeight: 1.5, color: 'var(--dsw-alias-label-tertiary)' } }, '对话中生成的可视化看板或固定的卡片会显示在这里')
               )
         )
       );
@@ -7179,6 +5561,15 @@ window.__ModuleLoader__.load({
             scope.effect(() => () => {
               if (_liveConnection === scope.connection) {
                 _liveConnection = null;
+              }
+            });
+          });
+
+          ctx.inject(['sidebarRight'], (scope) => {
+            _sidebarRight = scope.sidebarRight;
+            scope.effect(() => () => {
+              if (_sidebarRight === scope.sidebarRight) {
+                _sidebarRight = null;
               }
             });
           });
@@ -7217,67 +5608,36 @@ window.__ModuleLoader__.load({
           ),
         ), 'deepseek-genui: live board tab title');
 
-        // 1. Sidebar Panellist & Main Studio Panel
-        ctx.slots.inject('main', () =>
-          ctx.slots.register(
-            { name: 'main', key: PANEL_ID, locale: NS },
-            GenuiPage,
-          ),
-        );
+        // 1. Native Markdown Fence Layers (`conversation.chat.markdown.fence`)
+        for (const fenceLang of ['agent-genui', 'genui', 'json', 'genui-html', 'agent-genui-html']) {
+          ctx.effect(() => ctx.slots.inject('conversation.chat.markdown.fence', () =>
+            ctx.slots.register(
+              {
+                name: 'conversation.chat.markdown.fence',
+                key: fenceLang,
+                id: `@civilization/deepseek-genui/fence/${fenceLang}`,
+              },
+              GenuiFenceLayer,
+            ),
+          ), `deepseek-genui: fence ${fenceLang}`);
+        }
 
-        ctx.slots.inject('sidebar.panellist', () =>
-          ctx.slots.register(
-            {
-              name: 'sidebar.panellist',
-              id: PANEL_ID,
-              order: 20,
-              locale: NS,
-              label: () => t('panel'),
-            },
-            GenuiIcon,
-          ),
-        );
+        // 3. Native Tool Call Rows (`tool.call.toolview`)
+        for (const genuiTool of ['genui_board_upsert', 'genui_board_get', 'genui_board_remove', 'genui_validate']) {
+          ctx.effect(() => ctx.slots.inject('tool.call.toolview', () =>
+            ctx.slots.register(
+              {
+                name: 'tool.call.toolview',
+                key: genuiTool,
+              },
+              GenuiToolRow,
+            ),
+          ), `deepseek-genui: toolview ${genuiTool}`);
+        }
 
-        // 2. Chat In-Place Codeblock Interceptor & Live Card Replacer
         if (typeof document !== 'undefined') {
           ensureGlobalStyles();
-          _chatObserver = new MutationObserver((mutations) => {
-            const relevant = mutations.some((m) => {
-              const el = m.target && m.target.nodeType === 1 ? m.target : m.target?.parentElement;
-              return !el || (!el.closest('.dgen-chat-block-mount') && !el.closest('.dgen-page'));
-            });
-            if (relevant) scheduleChatScan();
-          });
-          _chatObserver.observe(document.body, {
-            childList: true,
-            subtree: true,
-          });
-
-          // Immediate scan on startup
-          scheduleChatScan();
-
-          // Cleanup when plugin effect unbinds
           ctx.effect(() => () => {
-            if (_chatObserver) {
-              _chatObserver.disconnect();
-              _chatObserver = null;
-            }
-            if (_scanTimer) {
-              clearTimeout(_scanTimer);
-              _scanTimer = null;
-            }
-            for (const tId of _settleTimers) {
-              clearTimeout(tId);
-            }
-            _settleTimers.clear();
-            for (const container of Array.from(_mountedContainers)) {
-              const root = _mountRoots.get(container);
-              if (root) {
-                try { root.unmount(); } catch (_) {}
-                _mountRoots.delete(container);
-              }
-              _mountedContainers.delete(container);
-            }
             const styleEl = document.getElementById('dgen-global-styles');
             if (styleEl) styleEl.remove();
           });

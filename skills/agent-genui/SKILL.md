@@ -11,6 +11,8 @@ source: bundled
 
 当你输出被 ```agent-genui 代码块包裹的标准 JSON DSL 时，DSH 聊天流会自动拦截该代码块并原地渲染为高保真、可交互的活体卡片（支持图表 Tooltip 悬停、React Flow 拓扑拖拽与缩放、表单填写、方案采纳提交等）。
 
+当你需要突破标准 JSON 卡片积木限制（例如构建多维筛选联动面板、物理/算法模拟器或强交互微应用），也可以在 DSL 中使用 `type: "canvas"`（传入 `props.html`），或直接输出 ```genui-html 代码块；沙箱已完整注入宿主 `--dsw-alias-*` 主题令牌、语义变量（`--bg`、`--surface`、`--border`、`--text`、`--text-secondary`、`--primary`、`--success`、`--warn`、`var(--danger)`）及内置类（`.g-card` / `.g-btn` / `.g-range` / `.g-badge` 等），`ResizeObserver` 自动适配高度，并支持 `window.genui?.emit(actionId, payload)` 交互回传。**注意**：严禁在 `genui-html` 中硬编码 `#ffffff` / `white` 等纯白底色，应始终使用透明底或 `var(--surface)` / `.g-card` 自动适配暗黑与浅色主题；能用标准 `metric` / `chart` / `table` 表达的常规看板优先用结构化 `agent-genui` 以获得最快流式首屏速度。
+
 ---
 
 ## 📌 输出规范（格式与约束）
@@ -416,3 +418,4 @@ source: bundled
 2. **高频组合看板范式（Dashboard Pattern）**：综合监控或排查总结推荐使用 `layout: { "type": "stack", "gap": "md" }`，将多张连续 `metric`（自动聚合为响应式 KPI 磁贴行）+ 1 个 `chart` + 1 个 `callout` 诊断结论 + 1 个 `table` 明细或 `approval` 操作确认组合在同一个卡片中。
 3. **保持 JSON 语法严谨**：属性名必须用双引号包裹，字符串内部的引号要转义，避免末尾逗号（trailing comma）。
 4. **复杂 JSON 可选预校验**：构建包含多组图表或拓扑节点的复杂 DSL 时，可先调用 `genui_validate` 工具检查 JSON 语法与组件契约，确认 `valid: true` 后再输出给用户。
+5. **自由沙箱（`genui-html` / `canvas`）主题规范**：使用 `genui-html` 或 `type: "canvas"` 时，直接复用注入的 DSH CSS 变量（`var(--bg)`、`var(--surface)`、`var(--text)`、`var(--primary)`、`var(--dsw-alias-*)`）与内置类（`.g-card`、`.g-panel`、`.g-row`、`.g-col`、`.g-btn`、`.g-btn-primary`、`.g-badge`、`.g-range`），不要手写大量重复 CSS，更不要硬编码浅白背景，这样既能秒级生成又自动融进 DSH 深/浅色模式。
