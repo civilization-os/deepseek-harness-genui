@@ -168,7 +168,7 @@ source: bundled
 ---
 
 ### 6. 决策方案对比（`type: "comparison"`）
-包含横向方案多维评分、优缺点分析、推荐原因以及单选与「确认并采纳此方案」交互提交按钮：
+只读展示。用户问“对比 A 和 B”“哪个好”“帮我选一个”时，直接给出分析和建议，不要追问用户选择，也不要附加 choice。推荐标记可选。只有用户要求“比较后让我选”时才另加一张 choice。
 ```json
 {
   "id": "comp1",
@@ -190,7 +190,7 @@ source: bundled
         "cons": ["高并发热点读易造成连接池打满", "P99 延迟较高"]
       }
     ],
-    "criteria": ["读写延迟", "高并发表现", "运维成本", "数据一致性"],
+    "criteria": [{"label":"运维成本","values":{"opt_a":"额外维护缓存","opt_b":"复用数据库"}}],
     "recommendedOptionId": "opt_a",
     "recommendationReason": "面对 P99 毫秒级高吞吐要求，方案 A 在读性能与吞吐瓶颈突破上具备显著优势。"
   }
@@ -392,13 +392,13 @@ source: bundled
 ---
 
 ### 16. 交互选择卡片（`type: "choice"`）
-用于向用户提供结构化的单选或多选选项卡片（支持图标、徽章、说明与一键确认提交）：
+仅在用户要求亲自选择或必须等待用户决定才能继续时使用。对比维度、优缺点和推荐信息放在独立的 comparison 中。
 ```json
 {
   "id": "choice1",
   "type": "choice",
   "props": {
-    "title": "请选择部署方案",
+    "title": "你要我为哪种部署方式生成配置？",
     "description": "选定后将自动生成对应配置与执行脚本",
     "multiple": false,
     "options": [
@@ -419,3 +419,15 @@ source: bundled
 3. **保持 JSON 语法严谨**：属性名必须用双引号包裹，字符串内部的引号要转义，避免末尾逗号（trailing comma）。
 4. **复杂 JSON 可选预校验**：构建包含多组图表或拓扑节点的复杂 DSL 时，可先调用 `genui_validate` 工具检查 JSON 语法与组件契约，确认 `valid: true` 后再输出给用户。
 5. **自由沙箱（`genui-html` / `canvas`）主题规范**：使用 `genui-html` 或 `type: "canvas"` 时，直接复用注入的 DSH CSS 变量（`var(--bg)`、`var(--surface)`、`var(--text)`、`var(--primary)`、`var(--dsw-alias-*)`）与内置类（`.g-card`、`.g-panel`、`.g-row`、`.g-col`、`.g-btn`、`.g-btn-primary`、`.g-badge`、`.g-range`），不要手写大量重复 CSS，更不要硬编码浅白背景，这样既能秒级生成又自动融进 DSH 深/浅色模式。
+
+## 交互与增量更新
+
+同一卡片的字段和组件使用唯一且稳定的 name 和 id。表单使用 fields 数组，每项有 name、label、type，可设 required、defaultValue；select 和 radio 提供非空 options。不要收集敏感凭据。按钮通过 action 生成包含同卡片独立控件值的结果，表单使用 submitAction。普通 choice 确认后直接向所属会话发送标题和选项文字，请使用清晰、唯一的选项标签。即时选择（instantSubmit）、表单和审批等结果先在本地预览，待用户主动发送后继续。审批选择不能代替真正的执行授权。
+
+更新已存在的页签时先用 genui_board_get 获取 tabId、title 和 version。调用 genui_board_upsert，保留 tabId 和 title，将以下对象序列化为 dsl 字符串。仅用于工具调用，不要作为聊天卡片输出。
+
+~~~json
+{"protocol":"agent-genui-update","baseVersion":2,"operations":[{"op":"patch","id":"qps","props":{"value":150}},{"op":"append","id":"logs","field":"rows","values":[["10:01","OK"]]}]}
+~~~
+
+每次操作定位一个顶层组件。patch 浅合并 props，append 追加 rows、data、logs、series、points、items 或 events 数组，replace 提供同 id 的完整 node，remove 删除节点。整批一次生效，版本冲突时重新读取再更新。

@@ -300,11 +300,11 @@ test('client factory loads cleanly, registers chat/right-pane slots only, and re
   // Evaluate internal helpers in-memory
   const injected = code.replace(
     'return {\n      inject: [\'slots\', \'locale\'],',
-    'window.__GENUI_TEST__ = { tryRepairJson, validateModelInput, validateDSL, getOfflineDemoImage, callBoardApi, openLiveBoardPanel, Renderers, computeNiceScale, CartesianChart, GenuiCanvasWidget, ReactFlowArchitecture, GenuiCardTree };\n    return {\n      inject: [\'slots\', \'locale\'],',
+    'window.__GENUI_TEST__ = { tryRepairJson, validateModelInput, validateDSL, callBoardApi, openLiveBoardPanel, Renderers, computeNiceScale, CartesianChart, GenuiCanvasWidget, ReactFlowArchitecture, GenuiCardTree, ModelRetryCard, insertRepairDraft, ChatGenuiCard, preparePlot, encodeSheet };\n    return {\n      inject: [\'slots\', \'locale\'],',
   );
   assert.notEqual(injected, code, 'test wrapper replacement should match');
   vm.runInNewContext(injected, sandbox, { filename: 'client-internals.js' });
-  const { tryRepairJson, validateModelInput, validateDSL, getOfflineDemoImage, callBoardApi, openLiveBoardPanel, Renderers, computeNiceScale, CartesianChart, GenuiCanvasWidget, ReactFlowArchitecture, GenuiCardTree } = sandbox.window.__GENUI_TEST__;
+  const { tryRepairJson, validateModelInput, validateDSL, callBoardApi, openLiveBoardPanel, Renderers, computeNiceScale, CartesianChart, GenuiCanvasWidget, ReactFlowArchitecture, GenuiCardTree, ModelRetryCard, insertRepairDraft, ChatGenuiCard, preparePlot, encodeSheet } = sandbox.window.__GENUI_TEST__;
 
   // Verify TableCard renders both array-of-arrays (headers + rows) and object-valued cells without [object Object]
   const flattenText = (node) => {
@@ -400,10 +400,100 @@ test('client factory loads cleanly, registers chat/right-pane slots only, and re
     }
     return null;
   };
+  // Old persisted settings must never start a timer, touch the composer or send messages.
+  const editor = { value: 'existing draft', getClientRects: () => [1], focus() {} };
+  let writes = 0;
+  sandbox.document = {
+    activeElement: editor,
+    querySelectorAll: () => [editor],
+    execCommand(cmd, _, text) {
+      assert.equal(cmd, 'insertText');
+      writes++;
+      editor.value = text;
+    },
+  };
+  sandbox.localStorage = { getItem: () => '{"autoTriggerModelRetry":true}' };
+  const invalid = { rawCode: 'invalid', isSettled: true };
+  const failure = ChatGenuiCard(invalid);
+  assert.equal(failure.type, ModelRetryCard);
+  assert.notEqual(ChatGenuiCard({ ...invalid, isSettled: false }).type, ModelRetryCard);
+  const card = ModelRetryCard(failure.props);
+  assert.equal(writes, 0);
+  const fill = findNode(card, n => n.type === 'button' && n.props.children.includes('填入修复指令'));
+  await fill.props.onClick();
+  assert.equal(editor.value, 'existing draft');
+  editor.value = '';
+  await fill.props.onClick();
+  assert.equal(writes, 1);
+  assert.ok(editor.value.includes('agent-genui'));
+  // The DSH Lexical composer strips standalone braces on insertText. Use its paste handler.
+  const plainEditor = editor;
+  plainEditor.value = '';
+  plainEditor.hasAttribute = key => key === 'data-lexical-editor';
+  sandbox.DataTransfer = class { setData(type, text) { this[type] = text; } };
+  sandbox.ClipboardEvent = class { constructor(type, init) { this.type = type; Object.assign(this, init); } };
+  plainEditor.dispatchEvent = event => {
+    assert.equal(event.type, 'paste');
+    plainEditor.value = event.clipboardData['text/plain'];
+  };
+  const multiline = '测试\n{\n  "ok": true\n}';
+  assert.match(await insertRepairDraft(multiline, '结果'), /已填入/);
+  assert.equal(plainEditor.value, multiline);
+  assert.equal(writes, 1);
+  sandbox.document.querySelectorAll = () => [];
+  assert.match(await insertRepairDraft('test'), /复制/);
+  assert.doesNotMatch(code, /autoTriggerModelRetry|dispatchModelRetryPrompt/);
+  delete sandbox.document;
+  delete sandbox.localStorage;
+
   const svgEl = findNode(chartNode, (c) => c.type === 'svg');
   assert.ok(svgEl, 'CartesianChart should render responsive SVG');
   assert.notEqual(svgEl.props.viewBox, '0 0 350 140', 'must not use legacy shrunk viewBox');
   assert.ok(parseInt(svgEl.props.width, 10) >= 600, 'chart SVG width should expand to container width');
+
+  const longLabel = '控制器名称' + 'OceanStor'.repeat(30);
+  const longChart = CartesianChart({ series: [{ label: 'A', value: 1 }, { label: longLabel, value: 2 }] });
+  const key = findNode(longChart, c => c.type === 'details');
+  assert.equal(key.props.open, true);
+  assert.ok(JSON.stringify(key).includes(longLabel));
+  assert.ok(!JSON.stringify(findNode(longChart, c => c.type === 'svg')).includes(longLabel));
+  const longTopology = ReactFlowArchitecture({ tiers: [{ name: 'A', nodes: [longLabel] }] });
+  assert.ok(findNode(longTopology, c => c.props?.className === 'dgen-rf-grid vertical'));
+  for (const layout of [Renderers.grid({ columns: 3 }), Renderers.split({ ratio: '1fr 2fr' })]) {
+    assert.equal(layout.props.className, 'dgen-columns');
+    assert.equal(layout.props.style.gridTemplateColumns, undefined);
+  }
+
+  const mixedInput = JSON.stringify({ protocol: 'agent-genui', version: '1.0', id: 'mixed', children: [
+    { id: 'bad', type: 'chart', props: {} }, { id: 'good', type: 'text', props: { text: 'ok' } }
+  ] });
+  const mixed = validateModelInput(mixedInput);
+  assert.equal(mixed.valid, true);
+  assert.equal(mixed.dsl.children[0].type, 'callout');
+  assert.equal(mixed.dsl.children[1].props.text, 'ok');
+  assert.equal(validateModelInput(mixedInput, { strictMode: true }).valid, false);
+  const negativeScale = computeNiceScale(-5, -2);
+  assert.equal(negativeScale.max, 0);
+  assert.ok(negativeScale.min <= -5);
+  const bars = CartesianChart({ chartType: 'bar', series: [-3, 0, 6, null, 'x'] });
+  const rects = [];
+  findNode(bars, el => { if (el.type === 'rect') rects.push(el.props); });
+  assert.equal(rects.length, 3);
+  assert.equal(rects[1].height, 0);
+  assert.equal(rects[0].y, rects[2].y + rects[2].height);
+  assert.ok(Math.abs(rects[0].height * 2 - rects[2].height) < 1e-6);
+  const dense = Array.from({ length: 20000 }, (_, i) => i === 440 ? -100 : i === 450 ? 500 : 1);
+  const sampled = preparePlot(dense, false, 200);
+  assert.ok(sampled.sample.length <= 200);
+  assert.ok(sampled.sample.some(item => item.value === -100));
+  assert.ok(sampled.sample.some(item => item.value === 500));
+  assert.ok(Math.abs(sampled.avg - 20398 / 20000) < 1e-9);
+  const scatter = preparePlot([{ x: -5, y: -1 }, { x: 0, y: null }, { x: 3, y: Infinity }], true, 100);
+  assert.equal(scatter.skipped, 2);
+  assert.equal(scatter.left, -5);
+  assert.equal(scatter.min, -1);
+  assert.equal(encodeSheet([['a"b', 'a,b', -5, '=1+1']], ','), '"a""b","a,b","-5","\'=1+1"');
+  assert.equal(encodeSheet([['a\nb', 'c']], '\t'), 'a b\tc');
 
   const decimalBar = CartesianChart({
     chartType: 'bar',
@@ -483,11 +573,7 @@ test('client factory loads cleanly, registers chat/right-pane slots only, and re
   assert.equal(repaired.protocol, 'agent-genui');
   assert.equal(repaired.children[0].props.code, '// keep comment\nconst x = { a: 1, };');
 
-  // 3. getOfflineDemoImage escapes XML characters safely
-  const dataUri = getOfflineDemoImage('A & B <test>', 'sub "quote"', '#3b82f6');
-  const decodedSvg = decodeURIComponent(dataUri.replace('data:image/svg+xml;utf8,', ''));
-  assert.ok(decodedSvg.includes('A &amp; B &lt;test&gt;'));
-  assert.ok(decodedSvg.includes('sub &quot;quote&quot;'));
+  assert.ok(!code.includes('getOfflineDemoImage'));
 });
 
 test('evaluateGenuiTrigger detects explicit intents, numeric metrics, and opt-out phrases', () => {
@@ -531,6 +617,12 @@ test('createGenuiReminderController injects notice on trigger, respects cooldown
   assert.equal(res1.messages.length, 2);
   assert.equal(res1.messages[1].source.kind, 'agent-genui');
   assert.equal(res1.messages[1].source.form, 'notice');
+
+  const comparison = await controller.onPreStep(
+    { agent: { id: 'compare' }, turn: 1, step: 0, signal: new AbortController().signal },
+    async () => ({ kind: 'enter', messages: [makeMsg('Redis 和 PostgreSQL 哪个更适合我？')] })
+  );
+  assert.match(comparison.messages.at(-1).content[0].text, /只读 comparison.*不要附加 choice/);
 
   // Same turn step 1 must not duplicate reminder
   const res1Step2 = await controller.onPreStep(
@@ -624,6 +716,18 @@ test('createLiveBoardStore manages per-session multi-tab boards and RPC integrat
   store.upsertTab('sess-1', { tabId: 'arch', title: '架构图', dsl: sampleDsl });
   assert.equal(store.getBoardSummary('sess-1').length, 2);
 
+  const rev = store.getBoard('sess-1').revision;
+  assert.equal(store.updateLayout('sess-1', { tabId: 'metrics', widthPercent: 5 }).ok, false);
+  assert.equal(store.updateLayout('sess-1', { tabId: 'arch', targetId: 'unknown' }).ok, false);
+  assert.equal(store.getBoard('sess-1').revision, rev);
+  assert.equal(store.updateLayout('sess-1', { tabId: 'arch', targetId: 'metrics' }).ok, true);
+  assert.equal(store.updateLayout('sess-1', { tabId: 'arch', widthPercent: 75 }).ok, true);
+  const moved = store.getBoard('sess-1');
+  assert.equal(moved.tabs[0].tabId, 'arch');
+  assert.equal(moved.tabs[0].widthPercent, 75);
+  assert.equal(moved.activeTabId, 'arch');
+  assert.equal(moved.revision, rev + 2);
+
   // Remove tab updates activeTabId
   const rm = store.removeTab('sess-1', 'arch');
   assert.equal(rm.removed, true);
@@ -669,10 +773,13 @@ test('createLiveBoardStore manages per-session multi-tab boards and RPC integrat
   const up = await rpcHandler('board.upsert', { sessionId: 's_rpc', tabId: 'p1', title: '进度', dsl: sampleDsl });
   assert.equal(up.ok, true);
   assert.equal(up.value.ok, true);
+  const layout = await rpcHandler('board.layout', { sessionId: 's_rpc', tabId: 'p1', widthPercent: 80 });
+  assert.equal(layout.value.ok, true);
   const got = await rpcHandler('board.get', { sessionId: 's_rpc' });
   assert.equal(got.ok, true);
   assert.equal(got.value.tabs.length, 1);
   assert.equal(got.value.tabs[0].tabId, 'p1');
+  assert.equal(got.value.tabs[0].widthPercent, 80);
 
   // End-to-end: model tool writes tab -> HTTP fallback endpoint reads the exact same tab
   const upsertTool = registeredTools.find((t) => t.name === 'genui_board_upsert');
@@ -715,4 +822,27 @@ test('createLiveBoardStore manages per-session multi-tab boards and RPC integrat
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test('versioned board updates commit atomically and reject stale or malformed edits', () => {
+  const store = createLiveBoardStore({ storageDir: null });
+  const write = dsl => store.upsertTab('demo', { tabId: 'test', title: 'Test', dsl: JSON.stringify(dsl) });
+  const update = (baseVersion, operations) => write({ protocol: 'agent-genui-update', baseVersion, operations });
+  const initial = { children: [
+    { id: 'm', type: 'metric', props: { title: 'QPS', value: 0 } },
+    { id: 't', type: 'table', props: { rows: [[1]] } },
+  ] };
+  assert.equal(write(initial).ok, true);
+  const patch = { op: 'patch', id: 'm', props: { value: 12 } };
+  assert.equal(update(1, [patch, { op: 'remove', id: 'unknown' }]).ok, false);
+  assert.equal(store.getBoard('demo').tabs[0].dsl.children[0].props.value, 0);
+  const next = update(1, [patch, { op: 'append', id: 't', field: 'rows', values: [[2]] }]);
+  assert.equal(next.tab.version, 2);
+  assert.deepEqual(next.tab.dsl.children[0].props, { title: 'QPS', value: 12 });
+  assert.deepEqual(next.tab.dsl.children[1].props.rows, [[1],[2]]);
+  assert.equal(update(1, [patch]).ok, false);
+  assert.equal(update(2, [{ op:'replace', id:'m', node:{id:'m',type:'form',props:{fields:[]}} }]).ok, false);
+  const result = update(2, [{ op:'replace',id:'m',node:{id:'m',type:'text',props:{text:'done'}} }, {op:'remove',id:'t'}]);
+  assert.equal(result.tab.dsl.children.length, 1);
+  assert.equal(result.tab.dsl.children[0].type, 'text');
 });

@@ -1,6 +1,6 @@
 {
   "name": "@civilization/deepseek-genui",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Enterprise-ready GenUI panel bundle for DeepSeek Harness (DSH >=0.3.0-0 <0.4.0) with 7-dimensional component system, offline Mermaid/ReactFlow, and host fault isolation.",
   "type": "module",
   "main": "index.js",
@@ -27,8 +27,16 @@
     "agent-ui",
     "data-visualization"
   ],
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.64.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
   "scripts": {
-    "verify": "node --check client.js && node --check index.js && node --test tests/*.test.js",
+    "test:browser": "node tests/browser.mjs",
+    "build": "node build-client.mjs",
+    "verify": "node build-client.mjs --check && node --check client.js && node --check index.js && node --test tests/*.test.js",
     "test": "node --test tests/*.test.js",
     "pack": "npm pack"
   },

@@ -161,6 +161,15 @@ export function validateGenuiDSL(raw) {
     if (!node.type) {
       return { valid: false, error: `节点 #${i} 缺少组件类型 type`, errorType: 'MISSING_NODE_TYPE', path: `${path}.type` };
     }
+    if (node.type === 'form') {
+      const fields = node.props?.fields;
+      const names = new Set();
+      if (!Array.isArray(fields) || !fields.length || fields.some(f => {
+        if (typeof f?.name !== 'string' || !f.name.trim() || names.has(f.name)) return true;
+        names.add(f.name);
+        return ['radio', 'select'].includes(f.type) && (!Array.isArray(f.options) || !f.options.length);
+      })) return { valid: false, error: '表单需要唯一的字段 name，单选和下拉字段需要 options', errorType: 'INVALID_FORM_FIELDS', path: path + '.props.fields' };
+    }
     if (node.type === 'chart') {
       const p = node.props || {};
       const hasChartData = Boolean(p.series || p.data || p.dataset || p.points || typeof p.value === 'number');
@@ -192,7 +201,8 @@ export function validateGenuiDSL(raw) {
 }
 
 const OPT_OUT_PATTERN = /只要纯?文字|不要卡片|别用图表|纯文本|markdown\s*表格即可|no\s*(chart|card|genui)/i;
-const EXPLICIT_VISUAL_PATTERN = /(对比|比较|趋势|走势|占比|分布|比例|排行|排名|统计|指标|看板|大屏|汇总|流程图?|架构图?|拓扑|时序图?|状态机|时间线|路线图|选型|优缺点|清单|核验|审批|表单|单选|多选|选项|投票|选哪种|dashboard|chart|diagram|architecture|flowchart|sequence|timeline|comparison|benchmark|choice)/i;
+const COMPARISON_GUIDANCE = '比较方案、分析优缺点、询问哪个更好或请你推荐时，用只读 comparison 给出结论，不要附加 choice。只有用户明确要求亲自选择或下一步必须等待用户决定时才使用 choice；需要先比较再让用户选时，分成两张卡。';
+const EXPLICIT_VISUAL_PATTERN = /(区别|差异|哪个更好|哪个更适合|compare\b|对比|比较|趋势|走势|占比|分布|比例|排行|排名|统计|指标|看板|大屏|汇总|流程图?|架构图?|拓扑|时序图?|状态机|时间线|路线图|选型|优缺点|清单|核验|审批|表单|单选|多选|选项|投票|选哪种|dashboard|chart|diagram|architecture|flowchart|sequence|timeline|comparison|benchmark|choice)/i;
 const NUMERIC_METRIC_PATTERN = /\b\d+(?:[.,]\d+)?(?:\s*(?:%|ms|s|MB|GB|KB|TB|req\/s|qps|tps|元|万|亿|倍|个|条|次|人|天|小时|分钟))?\b/gi;
 
 /**
@@ -229,6 +239,31 @@ export function evaluateGenuiTrigger(text) {
     return { remind: true, explicit: false, optOut: false };
   }
   return { remind: false, explicit: false, optOut: false };
+}
+
+// Apply each operation to a private copy. Commit only after the entire batch validates.
+function applyBoardUpdate(tab, update) {
+  const fail = error => ({ valid: false, error, errorType: 'INVALID_BOARD_UPDATE', path: 'operations' });
+  if (!tab || update.baseVersion !== tab.version) return fail('页签不存在或版本已变化，请先调用 genui_board_get');
+  if (!Array.isArray(update.operations) || !update.operations.length || update.operations.length > 50) return fail('需要 1–50 个操作');
+  const dsl = structuredClone(tab.dsl);
+  const record = value => value && typeof value === 'object' && !Array.isArray(value);
+  for (const op of update.operations) {
+    if (!record(op) || typeof op.id !== 'string' || !op.id) return fail('需要目标组件 id');
+    const matches = dsl.children.filter(n => n.id === op.id);
+    if (matches.length !== 1) return fail('组件 id 不存在或不唯一：' + op.id);
+    const node = matches[0];
+    const index = dsl.children.indexOf(node);
+    if (op.op === 'remove') dsl.children.splice(index, 1);
+    else if (op.op === 'replace' && record(op.node) && op.node.id === op.id) dsl.children[index] = op.node;
+    else if (op.op === 'patch' && record(op.props)) node.props = { ...node.props, ...op.props };
+    else if (op.op === 'append' && ['rows','data','logs','series','points','items','events'].includes(op.field)
+        && Array.isArray(node.props?.[op.field]) && Array.isArray(op.values)) {
+      node.props[op.field] = node.props[op.field].concat(op.values);
+    } else return fail('无效的操作或字段：' + op.id);
+    if (Buffer.byteLength(JSON.stringify(dsl)) > 131072) return fail('更新后卡片超过 128 KiB');
+  }
+  return validateGenuiDSL(dsl);
 }
 
 /**
@@ -329,7 +364,13 @@ export function createLiveBoardStore(options = {}) {
     },
 
     upsertTab(sessionId, { tabId, title, icon, dsl }) {
-      const validation = validateGenuiDSL(dsl);
+      let input = dsl;
+      if (typeof input === 'string') {
+        try { input = JSON.parse(input); } catch { /* Normal validation reports syntax errors. */ }
+      }
+      const validation = input?.protocol === 'agent-genui-update'
+        ? applyBoardUpdate(getLoadedBoard(sessionId)?.tabs.find(t => t.tabId === tabId), input)
+        : validateGenuiDSL(dsl);
       if (!validation.valid) {
         return {
           ok: false,
@@ -375,6 +416,24 @@ export function createLiveBoardStore(options = {}) {
         revision: board.revision,
         tabCount: board.tabs.length,
       };
+    },
+
+    updateLayout(sessionId, { tabId, targetId, widthPercent }) {
+      const board = getLoadedBoard(sessionId);
+      const from = board?.tabs.findIndex(t => t.tabId === tabId) ?? -1;
+      if (from < 0) return { ok: false, error: '找不到要调整的页签' };
+      const tab = board.tabs[from];
+      if (targetId !== undefined) {
+        const to = board.tabs.findIndex(t => t.tabId === targetId);
+        if (to < 0) return { ok: false, error: '目标页签不存在' };
+        board.tabs.splice(from, 1);
+        board.tabs.splice(to, 0, tab);
+      } else if (Number.isInteger(widthPercent) && widthPercent >= 50 && widthPercent <= 100) {
+        tab.widthPercent = widthPercent;
+      } else return { ok: false, error: '内容宽度应在 50% 到 100% 之间' };
+      board.revision++;
+      persistBoard(board.sessionId, board);
+      return { ok: true, revision: board.revision };
     },
 
     setActiveTab(sessionId, tabId) {
@@ -434,14 +493,15 @@ export function createGenuiReminderController(options = {}) {
     return state;
   }
 
-  function buildReminderMessage(boardTabs = []) {
+  function buildReminderMessage(boardTabs = [], userText = "") {
+    const guidance = /对比|比较|区别|差异|选型|优缺点|哪个更|选哪种|compare|comparison/i.test(userText) ? COMPARISON_GUIDANCE : '';
     const boardHint = boardTabs.length > 0
       ? ` 当前右侧实时面板已有页签：[${boardTabs.map((t) => `${t.tabId}(${t.title})`).join(', ')}]，持续演进的状态或看板优先调用 genui_board_upsert 原地更新。`
       : '';
     const payload = {
       content: [{
         type: 'text',
-        text: `<system-reminder>本轮内容适合结构化可视化展示，请优先输出 \`\`\`agent-genui JSON 卡片（常用 metric/chart/comparison/choice/diagram 可直接按系统提示模板输出，复杂组件可先调用 agent-genui skill）。${boardHint}</system-reminder>`,
+        text: `<system-reminder>本轮内容适合结构化可视化展示，请优先输出 \`\`\`agent-genui JSON 卡片（常用 metric/chart/comparison/choice/diagram 可直接按系统提示模板输出，复杂组件可先调用 agent-genui skill）。${guidance}${boardHint}</system-reminder>`,
       }],
       source: {
         kind: 'agent-genui',
@@ -518,7 +578,7 @@ export function createGenuiReminderController(options = {}) {
 
       return {
         ...decision,
-        messages: [...(decision.messages ?? []), buildReminderMessage(boardTabs)],
+        messages: [...(decision.messages ?? []), buildReminderMessage(boardTabs, userText)],
       };
     },
 
@@ -561,6 +621,8 @@ export async function apply(ctx) {
       text: [
         '## 可视化交互卡片（agent-genui）',
         '聊天界面支持将 ```agent-genui JSON 代码块就地渲染为交互式卡片、图表与拓扑图。',
+        '交互卡片用稳定且唯一的组件 id。表单 fields 每项有 name、label、type、required；不要收集密码或令牌。普通选择卡确认后直接发送问题和选项文字。即时选择、表单和审批仅在本地预览，用户发送后才能继续，审批不会执行命令。',
+        '已有看板先 genui_board_get 读版本，再用 genui_board_upsert 的 dsl 字符串传 {"protocol":"agent-genui-update","baseVersion":1,"operations":[{"op":"patch","id":"metric","props":{"value":42}}]}。局部更新支持 patch、append、replace、remove。不要把更新协议输出为聊天卡片。',
         '### 触发原则',
         '- 当回答涉及 **≥3 组可比较数值、趋势/占比数据、≥3 步流程、架构/时序拓扑、多方案对比或时间线** 时，**优先**输出 ```agent-genui 卡片（可先附 1-2 句结论）。',
         '- 流程图、时序图、架构图优先使用 `agent-genui`（`type: "diagram"`），而非纯 ```mermaid 代码块；纯代码片段或简短问答仍用标准 Markdown。',
@@ -568,8 +630,9 @@ export async function apply(ctx) {
         '外层固定：`{"protocol":"agent-genui","version":"1.0","id":"ui_1","title":"标题","layout":{"type":"stack","gap":"md"},"children":[...]}`',
         '- 指标 `metric`：`{"id":"m1","type":"metric","props":{"title":"QPS","value":"12,480","unit":"req/s","change":"+18%","changeType":"up"}}`',
         '- 图表 `chart`（`line`/`bar`/`area`/`pie`/`donut`/`radar`）：`{"id":"c1","type":"chart","props":{"chartType":"line","title":"趋势","series":[{"label":"00:00","value":3200}]}}`',
-        '- 对比 `comparison`：`{"id":"cmp1","type":"comparison","props":{"options":[{"id":"a","name":"方案A","score":92,"pros":["快"],"cons":["贵"]}],"recommendedOptionId":"a","recommendationReason":"..."}}`',
-        '- 选择 `choice`（单选/多选交互卡片）：`{"id":"ch1","type":"choice","props":{"title":"请选择部署方式","multiple":false,"options":[{"id":"docker","label":"Docker 容器","badge":"推荐","description":"开箱即用"},{"id":"k8s","label":"Kubernetes","description":"适合集群编排"}]}}`',
+        COMPARISON_GUIDANCE,
+        '- 只读对比 `comparison`：`{"id":"cmp1","type":"comparison","props":{"options":[{"id":"a","name":"方案A","pros":["快"],"cons":["贵"]},{"id":"b","name":"方案B","pros":["便宜"],"cons":["慢"]}],"recommendedOptionId":"a","recommendationReason":"..."}}`',
+        '- 选择 `choice`（单选/多选交互卡片）：`{"id":"ch1","type":"choice","props":{"title":"你要我为哪种部署方式生成配置？","multiple":false,"options":[{"id":"docker","label":"Docker 容器","badge":"推荐","description":"开箱即用"},{"id":"k8s","label":"Kubernetes","description":"适合集群编排"}]}}`',
         '- 架构/流程/时序 `diagram`：`diagramType: "architecture"` 用 `tiers: [{name, nodes}]`；`"flowchart"` 用 `nodes: [{id, label}], edges: [{from, to}]`；`"sequence"` 用 `actors, steps: [{from, to, msg}]`。',
         '- 自由交互画布 `canvas`（仅在需要强实时计算/模拟器/定制微交互且标准积木无法表达时使用；常规指标/图表优先用上面标准组件以保持极快生成速度）：`{"id":"cv1","type":"canvas","props":{"title":"标题","html":"..."}}`，或直接输出 ```genui-html 代码块。沙箱已完整注入 DSH 深/浅色主题变量（`var(--bg)`、`var(--surface)`、`var(--border)`、`var(--text)`、`var(--text-secondary)`、`var(--primary)`、`var(--success)`、`var(--warn)`、`var(--danger)` 以及宿主全部 `var(--dsw-alias-*)`）与内置原生样式类（`.g-card`/`.g-panel`/`.g-row`/`.g-between`/`.g-col`/`.g-grid`/`.g-btn`/`.g-btn-primary`/`.g-badge`/`.g-range`/`.g-input`），**严禁硬编码 `#fff`/`white`/`#f8fafc` 等固定浅色背景**，保持 HTML 精炼、优先复用 `.g-*` 与 CSS 变量，`body` 默认透明融入对话背景，交互可通过 `window.genui?.emit(actionId, payload)` 回传。',
         '### 右侧实时面板（Live Board，持久化多页签）',
@@ -632,7 +695,7 @@ export async function apply(ctx) {
         parameters: {
           tabId: { type: 'string', required: true, description: '页签唯一 ID（如 "progress"、"arch"、"metrics"），相同 ID 将原地更新' },
           title: { type: 'string', required: true, description: '页签显示标题（简短清晰）' },
-          dsl: { type: 'string', required: true, description: '符合 agent-genui 1.0 协议的 JSON 字符串' },
+          dsl: { type: 'string', required: true, description: 'agent-genui 1.0 全量卡片或 agent-genui-update 增量更新 JSON 字符串' },
           icon: { type: 'string', description: '可选 emoji 图标，如 "📊"、"🚀"' },
           openPanel: { type: 'boolean', description: '可选；是否自动在界面右侧弹出并切换到实时面板（默认 true）' },
         },
@@ -704,6 +767,7 @@ export async function apply(ctx) {
     if (method === 'board.get') value = boardStore.getBoard(sid);
     else if (method === 'board.upsert') value = boardStore.upsertTab(sid, args);
     else if (method === 'board.remove') value = boardStore.removeTab(sid, args.tabId);
+    else if (method === 'board.layout') value = boardStore.updateLayout(sid, args);
     else if (method === 'board.setActive') value = boardStore.setActiveTab(sid, args.tabId);
     else {
       return { ok: false, error: { code: 'genui/unknown-method', message: `Unknown RPC method: ${method}` } };
