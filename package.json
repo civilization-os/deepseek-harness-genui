@@ -14,9 +14,6 @@
   "bugs": {
     "url": "https://github.com/civilization-os/deepseek-harness-genui/issues"
   },
-  "publishConfig": {
-    "access": "public"
-  },
   "keywords": [
     "deepseek",
     "dsh",
